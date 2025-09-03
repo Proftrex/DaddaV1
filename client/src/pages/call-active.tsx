@@ -261,22 +261,13 @@ export default function CallActive() {
         }
       }
       
-      // Try Daily.co first (correct API usage)
+      // Check if we're using Daily.co (primary path)
       const dailyCall = (window as any).dailyCallFrame;
       if (dailyCall && typeof dailyCall.setOutputDevice === 'function') {
         await dailyCall.setOutputDevice({ speakerDeviceId: targetDeviceId });
         console.log(`Daily.co output set to ${mode} mode:`, targetDeviceId);
       }
-      // For Daily without setOutputDevice, just inform user
-      else if (dailyCall) {
-        console.log('Daily.co active but output device switching not supported');
-        toast({
-          title: "Audio Output",
-          description: `${mode === 'speaker' ? 'Speaker' : 'Handset'} mode selected. Use your device's system audio controls for output switching.`,
-        });
-        return;
-      }
-      // Fallback to direct audio element (local audio test)
+      // Use WebRTC fallback path (what we're actually using since Daily.co rooms don't exist)
       else if (remoteAudioRef.current && 'setSinkId' in remoteAudioRef.current) {
         await (remoteAudioRef.current as any).setSinkId(targetDeviceId);
         await remoteAudioRef.current.play().catch(e => console.log('Audio play failed:', e));
