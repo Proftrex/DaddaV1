@@ -22,6 +22,15 @@ export default function ProfessionalDashboard() {
     queryKey: ["/api/wallet"],
   });
 
+  // Check KYC verification status
+  const { data: kycStatus } = useQuery<{
+    status: "pending" | "approved" | "rejected" | null;
+    reviewNotes?: string;
+  }>({
+    queryKey: ["/api/kyc/status"],
+    retry: false,
+  });
+
   const { data: activeConsultations = [] } = useQuery<Array<{
     id: string;
     user?: { firstName?: string };
@@ -177,6 +186,14 @@ export default function ProfessionalDashboard() {
                   />
                 </div>
               </div>
+              
+              {kycStatus?.status !== "approved" && (
+                <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
+                  <p className="text-sm text-amber-700 dark:text-amber-300">
+                    ⚠️ You need to complete verification to go LIVE
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
