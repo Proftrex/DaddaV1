@@ -32,7 +32,8 @@ export default function Chat() {
   const { data: pendingConsultationsData = [], isError: pendingError } = useQuery({
     queryKey: ["/api/consultations/pending"], 
     queryFn: async () => {
-      const result = await apiRequest("GET", "/api/consultations/pending?userType=user");
+      const response = await apiRequest("GET", "/api/consultations/pending?userType=user");
+      const result = await response.json();
       console.log("API response for pending consultations:", result);
       return result;
     },
