@@ -72,8 +72,11 @@ export default function ProfessionalCard({ professional, onClick }: Professional
                 data-testid={`availability-${professional.id}`}
               ></span>
             </div>
-            <p className="text-sm text-muted-foreground mb-2" data-testid={`profession-${professional.id}`}>
+            <p className="text-sm text-muted-foreground mb-1" data-testid={`profession-${professional.id}`}>
               {professional.profession} • {professional.yearsOfExperience} years exp.
+            </p>
+            <p className="text-xs text-muted-foreground mb-2" data-testid={`location-${professional.id}`}>
+              {professional.user.location || "San Jose Del Monte, Bulacan"}
             </p>
             <div className="flex items-center space-x-2 mb-2">
               <div className="flex items-center">
