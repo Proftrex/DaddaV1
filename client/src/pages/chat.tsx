@@ -54,10 +54,19 @@ export default function Chat() {
   // Handle fallback case when consultationId is "pending"
   let consultation;
   if (consultationId === "pending") {
-    // Find the most recent consultation for this user (pending or active)
-    consultation = [...safePendingConsultations, ...safeActiveConsultations]
-      .filter((c: any) => c.userId === user?.id)
-      .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+    // First prioritize pending consultations, then active ones
+    const userPendingConsultations = safePendingConsultations.filter((c: any) => c.userId === user?.id);
+    const userActiveConsultations = safeActiveConsultations.filter((c: any) => c.userId === user?.id);
+    
+    if (userPendingConsultations.length > 0) {
+      // Show the most recent pending consultation
+      consultation = userPendingConsultations.sort((a: any, b: any) => 
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+    } else if (userActiveConsultations.length > 0) {
+      // Fall back to active consultation if no pending ones
+      consultation = userActiveConsultations.sort((a: any, b: any) => 
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+    }
   } else {
     consultation = consultations.find((c: any) => c.id === consultationId);
   }
