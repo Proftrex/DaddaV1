@@ -30,23 +30,18 @@ export default function ProfessionalProfile() {
 
   const startChatMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest("POST", "/api/consultations/start", {
+      const response = await apiRequest("POST", "/api/consultations/start", {
         professionalId: professional.id,
         communicationMethod: "chat",
         rate: professional.chatRate,
       });
+      return await response.json();
     },
     onSuccess: (consultation) => {
       console.log("Created consultation:", consultation);
       
-      // Fix the API response issue and redirect to chat
-      if (consultation.id) {
-        setLocation(`/chat/${consultation.id}`);
-      } else {
-        // Handle the empty object issue - get the most recent consultation
-        // Since we know the consultation was created, redirect using a fallback approach
-        setLocation(`/chat/pending`);
-      }
+      // Always redirect to pending, the chat page will handle the rest
+      setLocation(`/chat/pending`);
     },
     onError: (error) => {
       console.error("Failed to start chat:", error);
