@@ -202,10 +202,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Parse the request body without userId (we'll add it manually)
       const kycData = insertKycDocumentSchema.omit({ userId: true }).parse(req.body);
       
+      // Create KYC document
       const kycDoc = await storage.createKycDocument({
         ...kycData,
         userId,
       });
+      
+      // Update user profile with KYC personal information
+      const userUpdateData = {
+        dateOfBirth: kycData.birthday,
+        mothersMaidenName: kycData.mothersMaidenName,
+        mobileNumber: kycData.contactNumber,
+        region: kycData.region,
+        province: kycData.province,
+        municipality: kycData.municipality,
+        barangay: kycData.barangay,
+        houseNumberStreet: kycData.houseNumberStreet,
+      };
+      
+      // Filter out undefined values
+      const filteredUpdateData = Object.fromEntries(
+        Object.entries(userUpdateData).filter(([_, value]) => value !== undefined && value !== "")
+      );
+      
+      if (Object.keys(filteredUpdateData).length > 0) {
+        await storage.updateUser(userId, filteredUpdateData);
+      }
       
       res.json(kycDoc);
     } catch (error) {
