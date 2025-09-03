@@ -25,7 +25,6 @@ export default function ProfessionalSetup() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  const [selectedExpertise, setSelectedExpertise] = useState<string[]>([]);
   const [selectedIndustry, setSelectedIndustry] = useState<string>("");
   const [selectedProfession, setSelectedProfession] = useState<string>("");
 
@@ -84,7 +83,6 @@ export default function ProfessionalSetup() {
     
     const data = {
       profession: selectedProfession,
-      expertise: selectedExpertise,
       bio: formData.get("bio"),
       yearsOfExperience: parseInt(formData.get("yearsOfExperience") as string) || 1,
       chatRate: formData.get("chatRate"),
@@ -97,34 +95,6 @@ export default function ProfessionalSetup() {
   };
 
 
-  const expertiseOptions = [
-    // Health
-    "Medical Consultation", "Mental Health", "Psychology", "Nutrition", "Fitness Training", "Therapy", "Healthcare Guidance",
-    
-    // Legal
-    "Legal Advice", "Contract Law", "Family Law", "Criminal Law", "Business Law", "Labor Law", "Immigration Law",
-    
-    // Public Servants (Government Agencies)
-    "BIR (Bureau of Internal Revenue)", "SEC (Securities and Exchange Commission)", "LTO (Land Transportation Office)", 
-    "DTI (Department of Trade and Industry)", "PRC (Professional Regulation Commission)", "PSA (Philippine Statistics Authority)", 
-    "SSS (Social Security System)", "PhilHealth", "Pag-IBIG Fund", "DOLE (Department of Labor)", "DOF (Department of Finance)",
-    "BSP (Bangko Sentral ng Pilipinas)", "LTFRB (Land Transportation Franchising)", "Government Services", "Public Administration",
-    
-    // Academicians
-    "Education & Tutoring", "Academic Consultation", "Research Guidance", "Thesis Supervision", "Career Guidance", 
-    "Science & Mathematics", "Engineering", "Business Administration", "Computer Science", "Liberal Arts", "Medicine", 
-    "Law Education", "Language Teaching", "Academic Writing", "Scholarly Research", "Academic Publishing"
-  ];
-
-  const addExpertise = (expertise: string) => {
-    if (!selectedExpertise.includes(expertise)) {
-      setSelectedExpertise([...selectedExpertise, expertise]);
-    }
-  };
-
-  const removeExpertise = (expertise: string) => {
-    setSelectedExpertise(selectedExpertise.filter(e => e !== expertise));
-  };
 
   if (user?.userType !== "professional") {
     return (
