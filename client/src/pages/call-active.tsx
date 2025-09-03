@@ -730,11 +730,11 @@ export default function CallActive() {
       </div>
 
       {/* Rating Modal */}
-      {showRatingModal && ratingTarget && (activeCall || endedCallData) && (
+      {showRatingModal && ratingTarget && (
         <RatingModal
           isOpen={showRatingModal}
           onClose={handleRatingModalClose}
-          consultationId={(activeCall || endedCallData).id}
+          consultationId={endedCallData?.id || (activeCall?.id)}
           targetName={ratingTarget.name}
           isUserRating={ratingTarget.isUserRating}
           onPaymentProcessed={handlePaymentProcessed}
