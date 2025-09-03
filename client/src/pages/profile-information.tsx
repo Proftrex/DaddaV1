@@ -93,25 +93,10 @@ export default function ProfileInformation() {
                 <p className="text-sm text-muted-foreground">Basic information about yourself</p>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-sm text-muted-foreground">Full Name</Label>
-                    <p className="font-medium" data-testid="text-full-name">
-                      {user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : "Not provided"}
-                    </p>
-                  </div>
-                  <div>
-                    <Label className="text-sm text-muted-foreground">Nickname</Label>
-                    <p className="font-medium" data-testid="text-nickname">
-                      {user?.firstName || "Not set"}
-                    </p>
-                  </div>
-                </div>
-                
                 <div>
-                  <Label className="text-sm text-muted-foreground">Email Address</Label>
-                  <p className="font-medium" data-testid="text-email">
-                    {user?.email}
+                  <Label className="text-sm text-muted-foreground">Nickname</Label>
+                  <p className="font-medium" data-testid="text-nickname">
+                    {user?.firstName || "Not set"}
                   </p>
                 </div>
 

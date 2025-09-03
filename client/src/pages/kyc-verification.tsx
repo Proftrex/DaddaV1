@@ -191,6 +191,27 @@ export default function KycVerification() {
               </CardContent>
             </Card>
 
+            {/* Account Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Account Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label className="text-sm text-muted-foreground">Complete Name</Label>
+                  <p className="font-medium" data-testid="text-full-name">
+                    {user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : "Not provided"}
+                  </p>
+                </div>
+                <div>
+                  <Label className="text-sm text-muted-foreground">Email Address</Label>
+                  <p className="font-medium" data-testid="text-email">
+                    {user?.email}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Personal Information */}
             <Card>
               <CardHeader>
