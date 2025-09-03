@@ -260,7 +260,7 @@ export default function Chat() {
     showRatingModal,
     showEndConfirmation,
     showPaymentModal
-  ]);"}]
+  ]);
 
   // Handle redirect when no consultation found on pending route
   useEffect(() => {
