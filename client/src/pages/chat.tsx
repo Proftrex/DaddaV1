@@ -27,6 +27,8 @@ export default function Chat() {
   // Fetch both active and pending consultations
   const { data: activeConsultations = [] } = useQuery({
     queryKey: ["/api/consultations/active"],
+    refetchInterval: 2000, // Poll for updates
+    staleTime: 0, // Always refetch
   });
   
   const { data: pendingConsultationsData = [], isError: pendingError } = useQuery({
@@ -79,7 +81,10 @@ export default function Chat() {
       const activeUserConsultation = safeActiveConsultations.find((c: any) => c.userId === user?.id);
       if (activeUserConsultation) {
         console.log("Redirecting to active consultation:", activeUserConsultation.id);
-        setLocation(`/chat/${activeUserConsultation.id}`);
+        // Use a small delay to ensure the state is properly updated
+        setTimeout(() => {
+          setLocation(`/chat/${activeUserConsultation.id}`);
+        }, 100);
       }
     }
   }, [consultationId, safeActiveConsultations, user?.id, setLocation]);
