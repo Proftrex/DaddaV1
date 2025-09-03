@@ -60,7 +60,6 @@ export default function ProfessionalProfile() {
               ← Back
             </Button>
             <div className="flex items-center space-x-3">
-              <Button variant="ghost" size="sm" className="text-white/80 hover:bg-white/10">❤️</Button>
               <Button variant="ghost" size="sm" className="text-white/80 hover:bg-white/10">⚠️</Button>
             </div>
           </div>
