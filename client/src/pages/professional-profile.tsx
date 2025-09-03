@@ -18,18 +18,11 @@ export default function ProfessionalProfile() {
 
   const professional = professionals.find((p: any) => p.id === id);
 
-  if (!professional) {
-    return (
-      <div className="mobile-container">
-        <div className="bg-background min-h-screen flex items-center justify-center">
-          <p className="text-muted-foreground">Professional not found</p>
-        </div>
-      </div>
-    );
-  }
-
   const startChatMutation = useMutation({
     mutationFn: async () => {
+      if (!professional) {
+        throw new Error('Professional not found');
+      }
       const response = await apiRequest("/api/consultations/start", "POST", {
         professionalId: professional.id,
         communicationMethod: "chat",
@@ -57,6 +50,11 @@ export default function ProfessionalProfile() {
   });
 
   const handleStartChat = () => {
+    if (!professional) {
+      alert("Professional not found.");
+      return;
+    }
+    
     // Check if wallet exists and has sufficient balance
     if (!wallet) {
       alert("Please wait while we load your wallet information.");
@@ -76,7 +74,7 @@ export default function ProfessionalProfile() {
     startChatMutation.mutate();
   };
 
-  const initials = `${professional.user.firstName?.[0] || ''}${professional.user.lastName?.[0] || ''}`;
+  const initials = professional ? `${professional.user.firstName?.[0] || ''}${professional.user.lastName?.[0] || ''}` : '';
 
   const renderStars = (rating: string) => {
     const numRating = parseFloat(rating);
@@ -92,6 +90,16 @@ export default function ProfessionalProfile() {
       </span>
     );
   };
+
+  if (!professional) {
+    return (
+      <div className="mobile-container">
+        <div className="bg-background min-h-screen flex items-center justify-center">
+          <p className="text-muted-foreground">Professional not found</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mobile-container">
