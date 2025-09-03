@@ -189,9 +189,20 @@ export default function ProfessionalDashboard() {
               
               {kycStatus?.status !== "approved" && (
                 <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
-                  <p className="text-sm text-amber-700 dark:text-amber-300">
-                    ⚠️ You need to complete verification to go LIVE
-                  </p>
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm text-amber-700 dark:text-amber-300">
+                      ⚠️ You need to complete verification to go LIVE
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setLocation("/kyc")}
+                      className="ml-3 border-amber-300 text-amber-700 hover:bg-amber-100 dark:border-amber-600 dark:text-amber-300 dark:hover:bg-amber-900/30"
+                      data-testid="button-verify-now"
+                    >
+                      Verify Now
+                    </Button>
+                  </div>
                 </div>
               )}
             </CardContent>
