@@ -13,7 +13,8 @@ export default function CallPending() {
 
   // Get pending consultation
   const { data: pendingConsultations = [] } = useQuery({
-    queryKey: ["/api/consultations/user-pending"],
+    queryKey: ["/api/consultations/pending", "user"],
+    queryFn: () => fetch("/api/consultations/pending?userType=user").then(res => res.json()),
     refetchInterval: 1000, // Poll every second to check for acceptance
   });
 
@@ -26,7 +27,7 @@ export default function CallPending() {
       return await response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/consultations/user-pending"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/consultations/pending"] });
       setLocation("/dashboard/user");
     },
   });
