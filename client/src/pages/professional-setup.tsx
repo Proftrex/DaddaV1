@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useLocation } from "wouter";
 import { useState, useEffect } from "react";
 import { apiRequest } from "@/lib/queryClient";
@@ -385,21 +386,22 @@ export default function ProfessionalSetup() {
                       </div>
                       
                       <div className="space-y-2">
-                        <label className="flex items-center space-x-2">
-                          <input
-                            type="checkbox"
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            id={`current-job-${index}`}
                             checked={work.isCurrentJob}
-                            onChange={(e) => {
-                              updateWorkHistory(index, 'isCurrentJob', e.target.checked);
-                              if (e.target.checked) {
+                            onCheckedChange={(checked) => {
+                              updateWorkHistory(index, 'isCurrentJob', checked);
+                              if (checked) {
                                 updateWorkHistory(index, 'endDate', '');
                               }
                             }}
-                            className="rounded border-input"
                             data-testid={`checkbox-current-job-${index}`}
                           />
-                          <span>This is my current position</span>
-                        </label>
+                          <Label htmlFor={`current-job-${index}`} className="cursor-pointer">
+                            This is my current position
+                          </Label>
+                        </div>
                       </div>
                       
                       <div className="space-y-2">
