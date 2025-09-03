@@ -197,7 +197,7 @@ export default function CallActive() {
       
       source.connect(gainNode);
       gainNode.connect(destination);
-      gainNode.gain.value = 0.3;
+      gainNode.gain.value = 0.8; // Increase volume to 80%
       
       if (remoteAudioRef.current) {
         remoteAudioRef.current.srcObject = destination.stream;
