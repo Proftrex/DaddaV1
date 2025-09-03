@@ -262,6 +262,36 @@ export default function Chat() {
     showPaymentModal
   ]);
 
+  // Handle redirect after both parties have rated and no modals are showing
+  useEffect(() => {
+    if (!consultation || consultation.status !== "completed" || !user?.id) {
+      return;
+    }
+
+    // Check if both parties have rated
+    const bothPartiesRated = consultation.userRating && consultation.professionalRating;
+    
+    // If both have rated and no modals are currently showing, redirect to appropriate dashboard
+    if (bothPartiesRated && !showRatingModal && !showEndConfirmation && !showPaymentModal) {
+      const timer = setTimeout(() => {
+        const isProfessional = (user as any)?.professional;
+        const dashboardRoute = isProfessional ? "/dashboard/professional" : "/dashboard/user";
+        setLocation(dashboardRoute);
+      }, 2000); // Give 2 seconds for any remaining UI updates
+      
+      return () => clearTimeout(timer);
+    }
+  }, [
+    consultation?.status,
+    consultation?.userRating,
+    consultation?.professionalRating,
+    user?.id,
+    showRatingModal,
+    showEndConfirmation,
+    showPaymentModal,
+    setLocation
+  ]);
+
   // Handle redirect when no consultation found on pending route
   useEffect(() => {
     if (!consultation && consultationId === "pending") {
