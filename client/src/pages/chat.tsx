@@ -54,10 +54,16 @@ export default function Chat() {
   // Handle fallback case when consultationId is "pending"
   let consultation;
   if (consultationId === "pending") {
-    // Find the most recent pending consultation for this user
+    // Find the most recent consultation for this user (pending or active)
     consultation = [...safePendingConsultations, ...safeActiveConsultations]
       .filter((c: any) => c.userId === user?.id)
       .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+    
+    // If consultation became active, redirect to the actual consultation ID
+    if (consultation && consultation.status === "active") {
+      setLocation(`/chat/${consultation.id}`);
+      return null;
+    }
   } else {
     consultation = consultations.find((c: any) => c.id === consultationId);
   }
