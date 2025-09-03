@@ -492,6 +492,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get consultation history (must come before :id route)
+  app.get('/api/consultations/history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const consultations = await storage.getConsultationHistory(userId);
+      res.json(consultations);
+    } catch (error) {
+      console.error("Error fetching consultation history:", error);
+      res.status(500).json({ message: "Failed to fetch consultation history" });
+    }
+  });
+
   // Get individual consultation by ID
   app.get('/api/consultations/:id', isAuthenticated, async (req: any, res) => {
     try {
@@ -531,17 +543,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error cancelling consultation:", error);
       res.status(500).json({ message: "Failed to cancel consultation" });
-    }
-  });
-
-  app.get('/api/consultations/history', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const consultations = await storage.getConsultationHistory(userId);
-      res.json(consultations);
-    } catch (error) {
-      console.error("Error fetching consultation history:", error);
-      res.status(500).json({ message: "Failed to fetch consultation history" });
     }
   });
 
