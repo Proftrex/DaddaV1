@@ -189,15 +189,20 @@ export default function CallActive() {
         localAudioRef.current.muted = true;
       }
       
-      // Create audio feedback for testing
+      // Create audio feedback with echo cancellation for testing
       const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       const source = audioContext.createMediaStreamSource(stream);
       const gainNode = audioContext.createGain();
       const destination = audioContext.createMediaStreamDestination();
       
+      // Add delay to reduce feedback
+      const delay = audioContext.createDelay(0.5);
+      delay.delayTime.value = 0.1; // 100ms delay
+      
       source.connect(gainNode);
-      gainNode.connect(destination);
-      gainNode.gain.value = 0.8; // Increase volume to 80%
+      gainNode.connect(delay);
+      delay.connect(destination);
+      gainNode.gain.value = 0.6; // Reduce volume to prevent feedback
       
       if (remoteAudioRef.current) {
         remoteAudioRef.current.srcObject = destination.stream;
