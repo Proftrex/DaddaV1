@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Phone, PhoneOff, Mic, MicOff, Volume2, PhoneCall } from "lucide-react";
@@ -25,6 +26,7 @@ export default function CallActive() {
   const [everHadActiveCall, setEverHadActiveCall] = useState(false);
   const [pageLoadTime] = useState(Date.now());
   const [endedCallData, setEndedCallData] = useState<any>(null);
+  const [showEndCallConfirm, setShowEndCallConfirm] = useState(false);
   
   // WebRTC refs and state
   const localAudioRef = useRef<HTMLAudioElement>(null);
@@ -93,7 +95,7 @@ export default function CallActive() {
         });
         setShowRatingModal(true);
         setHasShownRatingModal(true);
-        console.log("Rating modal should now be visible");
+        console.log("Rating modal state set - showRatingModal:", true, "ratingTarget:", { name: targetName, isUserRating: isUserSession });
       } else {
         console.log("Rating modal NOT shown because:", {
           hasActiveCall: !!activeCall,
@@ -545,7 +547,16 @@ export default function CallActive() {
   };
 
   const handleEndCall = () => {
+    setShowEndCallConfirm(true);
+  };
+  
+  const confirmEndCall = () => {
+    setShowEndCallConfirm(false);
     endCallMutation.mutate();
+  };
+  
+  const cancelEndCall = () => {
+    setShowEndCallConfirm(false);
   };
 
   const toggleMute = () => {
@@ -740,6 +751,24 @@ export default function CallActive() {
           paymentMessage={paymentData.paymentMessage || ""}
         />
       )}
+
+      {/* End Call Confirmation Dialog */}
+      <AlertDialog open={showEndCallConfirm} onOpenChange={setShowEndCallConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>End Call</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to end this call? This action cannot be undone and will finalize the session billing.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={cancelEndCall}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmEndCall} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              End Call
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Hidden audio elements for WebRTC */}
       <audio ref={localAudioRef} autoPlay muted style={{ display: 'none' }} />
