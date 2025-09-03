@@ -22,6 +22,8 @@ export default function CallActive() {
   const [ratingTarget, setRatingTarget] = useState<{ name: string; isUserRating: boolean } | null>(null);
   const [paymentData, setPaymentData] = useState<any>(null);
   const [hasShownRatingModal, setHasShownRatingModal] = useState(false);
+  const [everHadActiveCall, setEverHadActiveCall] = useState(false);
+  const [pageLoadTime] = useState(Date.now());
   
   // WebRTC refs and state
   const localAudioRef = useRef<HTMLAudioElement>(null);
@@ -38,10 +40,19 @@ export default function CallActive() {
   // Get active consultation
   const { data: activeConsultations = [] } = useQuery({
     queryKey: ["/api/consultations/active"],
-    refetchInterval: 2000, // Poll every 2 seconds
+    refetchInterval: 1000, // Poll every 1 second for faster updates
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
   });
 
   const activeCall = (activeConsultations as any[]).find((c: any) => c.communicationMethod === 'voice');
+  
+  // Track if we ever had an active call
+  useEffect(() => {
+    if (activeCall && !everHadActiveCall) {
+      setEverHadActiveCall(true);
+    }
+  }, [activeCall, everHadActiveCall]);
 
   const endCallMutation = useMutation({
     mutationFn: async () => {
@@ -509,11 +520,20 @@ export default function CallActive() {
   
   // Check if call ended by other party and no active call
   useEffect(() => {
-    if (!activeCall && callDuration > 0 && !showRatingModal && !showPaymentModal) {
-      // Call was ended by the other party, go to history
+    const gracePeriod = 5000; // 5 second grace period for new sessions
+    const timeSincePageLoad = Date.now() - pageLoadTime;
+    
+    // Only redirect if:
+    // 1. We previously had an active call and now it's gone (real disconnect)
+    // 2. OR we're past the grace period and never found a call (failed to connect)
+    const shouldRedirect = !activeCall && callDuration > 0 && !showRatingModal && !showPaymentModal && 
+      (everHadActiveCall || timeSincePageLoad > gracePeriod);
+    
+    if (shouldRedirect) {
+      console.log('Call ended, redirecting to history');
       setLocation("/history");
     }
-  }, [activeCall, callDuration, showRatingModal, showPaymentModal, setLocation]);
+  }, [activeCall, callDuration, showRatingModal, showPaymentModal, setLocation, everHadActiveCall, pageLoadTime]);
 
   const formatDuration = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
@@ -562,18 +582,31 @@ export default function CallActive() {
   };
 
   if (!activeCall) {
+    const timeSincePageLoad = Date.now() - pageLoadTime;
+    const withinGracePeriod = timeSincePageLoad < 5000;
+    
     return (
       <div className="mobile-container">
         <div className="bg-background min-h-screen flex items-center justify-center p-4">
           <Card className="w-full max-w-sm">
             <CardContent className="p-6 text-center">
-              <p className="text-muted-foreground mb-4">No active call found</p>
-              <Button 
-                onClick={() => setLocation(user?.userType === 'professional' ? "/dashboard/professional" : "/dashboard/user")} 
-                className="w-full"
-              >
-                Go to Dashboard
-              </Button>
+              {withinGracePeriod ? (
+                <>
+                  <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                  <p className="text-muted-foreground mb-4">Connecting to call...</p>
+                  <p className="text-sm text-muted-foreground">Please wait while we establish the connection</p>
+                </>
+              ) : (
+                <>
+                  <p className="text-muted-foreground mb-4">No active call found</p>
+                  <Button 
+                    onClick={() => setLocation(user?.userType === 'professional' ? "/dashboard/professional" : "/dashboard/user")} 
+                    className="w-full"
+                  >
+                    Go to Dashboard
+                  </Button>
+                </>
+              )}
             </CardContent>
           </Card>
         </div>
