@@ -538,14 +538,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const professionalData = {
           userId,
           profession: 'General Professional',
-          expertise: ['General Consultation'],
+          expertise: 'General Consultation',
           bio: 'Professional consultant ready to help you.',
           yearsOfExperience: 1,
           chatRate: '10.00',
           voiceRate: '15.00',
           videoRate: '20.00',
           communicationMethods: ['chat', 'voice', 'video'] as ('chat' | 'voice' | 'video')[],
-          isAvailable: true,
           availabilityStatus: 'available' as const,
         };
         

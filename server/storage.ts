@@ -25,6 +25,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 export interface IStorage {
   // User operations (mandatory for Replit Auth)
@@ -86,7 +87,7 @@ export class DatabaseStorage implements IStorage {
       .insert(users)
       .values(userData)
       .onConflictDoUpdate({
-        target: users.id,
+        target: users.email,
         set: {
           ...userData,
           updatedAt: new Date(),
@@ -340,17 +341,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getTransactions(userId?: string): Promise<(Transaction & { user: User })[]> {
-    let query = db
+    const results = await db
       .select()
       .from(transactions)
       .innerJoin(users, eq(transactions.userId, users.id))
+      .where(userId ? eq(transactions.userId, userId) : sql`true`)
       .orderBy(desc(transactions.createdAt));
-    
-    if (userId) {
-      query = query.where(eq(transactions.userId, userId));
-    }
-    
-    const results = await query;
     
     return results.map(result => ({
       ...result.transactions,
@@ -375,23 +371,25 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getReports(status?: "pending" | "investigating" | "resolved" | "dismissed"): Promise<(Report & { reporter: User; reportedUser: User })[]> {
-    let query = db
-      .select()
+    const reporterUser = alias(users, 'reporter_user');
+    const reportedUserAlias = alias(users, 'reported_user');
+    
+    const results = await db
+      .select({
+        report: reports,
+        reporter: reporterUser,
+        reportedUser: reportedUserAlias,
+      })
       .from(reports)
-      .innerJoin(users, eq(reports.reporterId, users.id))
-      .innerJoin(users, eq(reports.reportedUserId, users.id))
+      .innerJoin(reporterUser, eq(reports.reporterId, reporterUser.id))
+      .innerJoin(reportedUserAlias, eq(reports.reportedUserId, reportedUserAlias.id))
+      .where(status ? eq(reports.status, status) : sql`true`)
       .orderBy(desc(reports.createdAt));
     
-    if (status) {
-      query = query.where(eq(reports.status, status));
-    }
-    
-    const results = await query;
-    
     return results.map(result => ({
-      ...result.reports,
-      reporter: result.users,
-      reportedUser: result.users,
+      ...result.report,
+      reporter: result.reporter,
+      reportedUser: result.reportedUser,
     }));
   }
 
