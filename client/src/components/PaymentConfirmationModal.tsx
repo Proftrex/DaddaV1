@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle, Wallet, Clock } from "lucide-react";
 import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
 
 interface PaymentConfirmationModalProps {
   isOpen: boolean;
@@ -27,6 +28,7 @@ export function PaymentConfirmationModal({
   paymentMessage,
 }: PaymentConfirmationModalProps) {
   const [, setLocation] = useLocation();
+  const { user } = useAuth();
   const startTime = new Date(consultation.startTime);
   const endTime = new Date(consultation.endTime);
   const actualDurationSeconds = Math.floor((endTime.getTime() - startTime.getTime()) / 1000);
@@ -35,8 +37,15 @@ export function PaymentConfirmationModal({
 
   const handleContinue = () => {
     onClose();
-    // Redirect to History tab
-    setLocation("/dashboard/user?tab=history");
+    // Redirect to appropriate dashboard History tab based on user type
+    const isProfessional = (user as any)?.professional;
+    if (isProfessional && !isUserView) {
+      // Professional viewing their payment - redirect to professional dashboard
+      setLocation("/dashboard/professional?tab=history");
+    } else {
+      // User viewing their payment - redirect to user dashboard
+      setLocation("/dashboard/user?tab=history");
+    }
   };
 
   return (

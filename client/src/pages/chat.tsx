@@ -249,12 +249,15 @@ export default function Chat() {
       // Add delay to allow React Query cache to update
       const timer = setTimeout(() => {
         if (!consultation) {
-          setLocation("/dashboard/user");
+          // Check if user is a professional
+          const isProfessional = (user as any)?.professional;
+          const dashboardRoute = isProfessional ? "/dashboard/professional" : "/dashboard/user";
+          setLocation(dashboardRoute);
         }
       }, 1000);
       return () => clearTimeout(timer);
     }
-  }, [consultation, consultationId, setLocation]);
+  }, [consultation, consultationId, setLocation, user]);
 
   if (!consultation) {    
     return (
