@@ -101,17 +101,20 @@ export default function ProfessionalProfile() {
             </div>
           )}
           
-          {/* Industry */}
-          {professional.industry && (
+          {/* Areas of Expertise */}
+          {professional.expertise && (
             <div>
-              <h3 className="font-semibold mb-3">Industry</h3>
+              <h3 className="font-semibold mb-3">Areas of Expertise</h3>
               <div className="flex flex-wrap gap-2">
-                <span
-                  className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm"
-                  data-testid="industry-tag"
-                >
-                  {professional.industry}
-                </span>
+                {professional.expertise.split(',').map((skill: string, index: number) => (
+                  <span
+                    key={index}
+                    className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm"
+                    data-testid={`expertise-${index}`}
+                  >
+                    {skill.trim()}
+                  </span>
+                ))}
               </div>
             </div>
           )}
