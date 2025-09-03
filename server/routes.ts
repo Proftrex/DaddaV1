@@ -67,6 +67,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update profile picture
+  app.patch('/api/users/profile-picture', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { profileImageUrl } = req.body;
+      
+      // If profileImageUrl is provided, set the ACL policy for the uploaded image
+      if (profileImageUrl) {
+        const objectStorageService = new ObjectStorageService();
+        await objectStorageService.trySetObjectEntityAclPolicy(profileImageUrl, {
+          owner: userId,
+          visibility: "public", // Profile pictures are public
+        });
+      }
+      
+      const updateData = {
+        profileImageUrl: profileImageUrl || null,
+        updatedAt: new Date(),
+      };
+      
+      const updatedUser = await storage.updateUserProfile(userId, updateData);
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating profile picture:", error);
+      res.status(500).json({ message: "Failed to update profile picture" });
+    }
+  });
+
   // User registration and profile
   app.post('/api/users/register', isAuthenticated, async (req: any, res) => {
     try {

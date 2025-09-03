@@ -7,6 +7,8 @@ import { useLocation } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import ProfilePictureUpload from "@/components/ProfilePictureUpload";
 
 export default function AccountSettings() {
   const { user } = useAuth();
@@ -103,9 +105,15 @@ export default function AccountSettings() {
           <Card className="mb-6">
             <CardContent className="p-6">
               <div className="flex items-center space-x-4">
-                <div className="w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center text-white font-bold text-xl">
-                  {user?.firstName?.[0] || "U"}
-                </div>
+                <Avatar className="w-16 h-16" data-testid="avatar-user">
+                  <AvatarImage 
+                    src={user?.profileImageUrl || undefined} 
+                    alt={`${user?.firstName || 'User'}'s profile`}
+                  />
+                  <AvatarFallback className="text-xl font-bold bg-primary/10 text-primary">
+                    {user?.firstName?.[0] || 'U'}{user?.lastName?.[0] || ''}
+                  </AvatarFallback>
+                </Avatar>
                 <div className="flex-1">
                   <h2 className="text-xl font-bold" data-testid="text-user-name">
                     {user?.firstName} {user?.lastName}
@@ -123,6 +131,9 @@ export default function AccountSettings() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Profile Picture Upload */}
+          <ProfilePictureUpload />
 
           {/* Account Type Switching */}
           {user?.userType !== "admin" && (

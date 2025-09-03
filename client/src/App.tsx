@@ -50,6 +50,7 @@ function Router() {
           <Route path="/admin" component={AdminPanel} />
           <Route path="/kyc" component={KycVerification} />
           <Route path="/settings" component={AccountSettings} />
+          <Route path="/account-settings" component={AccountSettings} />
           <Route path="/profile-information" component={ProfileInformation} />
           <Route path="/wallet" component={Wallet} />
         </>
