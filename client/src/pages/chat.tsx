@@ -25,6 +25,7 @@ export default function Chat() {
   const [ratingTarget, setRatingTarget] = useState<{ name: string; isUserRating: boolean } | null>(null);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [paymentData, setPaymentData] = useState<{ paymentMessage: string; consultation: any } | null>(null);
+  const [paymentModalTriggered, setPaymentModalTriggered] = useState(false);
   const [showEndConfirmation, setShowEndConfirmation] = useState(false);
   const [hasShownRatingModal, setHasShownRatingModal] = useState(false);
 
@@ -210,9 +211,8 @@ export default function Chat() {
       paymentMessage: data.paymentMessage,
       consultation: data.consultation
     });
-    // Force the payment modal to show
+    setPaymentModalTriggered(true);
     setShowPaymentModal(true);
-    // Also close rating modal if it's still open
     setShowRatingModal(false);
   };
 
@@ -266,7 +266,7 @@ export default function Chat() {
     showPaymentModal
   ]);
 
-  // Handle redirect after both parties have rated and no modals are showing
+  // Handle redirect after both parties have rated and payment modal is closed
   useEffect(() => {
     if (!consultation || consultation.status !== "completed" || !user?.id) {
       return;
@@ -275,13 +275,13 @@ export default function Chat() {
     // Check if both parties have rated
     const bothPartiesRated = consultation.userRating && consultation.professionalRating;
     
-    // If both have rated and no modals are currently showing, redirect to appropriate dashboard
-    if (bothPartiesRated && !showRatingModal && !showEndConfirmation && !showPaymentModal) {
+    // Only redirect if both have rated, payment modal has been shown and closed
+    if (bothPartiesRated && !showRatingModal && !showEndConfirmation && !showPaymentModal && paymentData) {
       const timer = setTimeout(() => {
         const isProfessional = (user as any)?.professional;
         const dashboardRoute = isProfessional ? "/dashboard/professional" : "/dashboard/user";
         setLocation(dashboardRoute);
-      }, 2000); // Give 2 seconds for any remaining UI updates
+      }, 1000);
       
       return () => clearTimeout(timer);
     }
@@ -293,6 +293,7 @@ export default function Chat() {
     showRatingModal,
     showEndConfirmation,
     showPaymentModal,
+    paymentData,
     setLocation
   ]);
 
@@ -526,10 +527,13 @@ export default function Chat() {
         )}
 
         {/* Payment Confirmation Modal */}
-        {showPaymentModal && paymentData && (
+        {paymentData && paymentModalTriggered && (
           <PaymentConfirmationModal
             isOpen={showPaymentModal}
-            onClose={() => setShowPaymentModal(false)}
+            onClose={() => {
+              setShowPaymentModal(false);
+              setPaymentModalTriggered(false);
+            }}
             consultation={paymentData.consultation}
             isUserView={user?.id === paymentData.consultation.userId}
             paymentMessage={paymentData.paymentMessage}
