@@ -500,11 +500,11 @@ export default function CallActive() {
   
   // Check if call ended by other party and no active call
   useEffect(() => {
-    if (!activeCall && callDuration > 0 && !showRatingModal && !showPaymentModal) {
-      // Call was ended by the other party, go to history
+    if (!activeCall && callDuration > 0 && !showRatingModal && !showPaymentModal && !hasShownRatingModal) {
+      // Call was ended by the other party and no rating modal has been shown, go to history
       setLocation("/history");
     }
-  }, [activeCall, callDuration, showRatingModal, showPaymentModal, setLocation]);
+  }, [activeCall, callDuration, showRatingModal, showPaymentModal, hasShownRatingModal, setLocation]);
 
   const formatDuration = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);

@@ -43,15 +43,8 @@ export function PaymentConfirmationModal({
 
   const handleContinue = () => {
     onClose();
-    // Redirect to appropriate dashboard History tab based on user type
-    const isProfessional = (user as any)?.professional;
-    if (isProfessional && !isUserView) {
-      // Professional viewing their payment - redirect to professional dashboard
-      setLocation("/dashboard/professional?tab=history");
-    } else {
-      // User viewing their payment - redirect to user dashboard
-      setLocation("/dashboard/user?tab=history");
-    }
+    // Always redirect to history page after payment confirmation
+    setLocation("/history");
   };
 
   return (
