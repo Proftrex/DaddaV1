@@ -212,6 +212,9 @@ export default function Register() {
 
   // Check if user already has complete profile data
   const hasCompleteProfile = user && user.firstName && user.lastName && user.mobileNumber && user.dateOfBirth && user.mothersMaidenName;
+  
+  // Check if user already has professional profile (assuming user.userType indicates this)
+  const hasCompleteProfessionalProfile = user && user.userType === "professional" && user.firstName && user.lastName;
 
   if (accountType === "personal") {
     // If user has complete profile, show their information instead of the form
@@ -463,6 +466,160 @@ export default function Register() {
     );
   }
 
+  // Check if this is professional account section
+  if (accountType === "professional") {
+    // If user has complete professional profile, show their information instead of the form
+    if (hasCompleteProfessionalProfile && (user as any)?.professional) {
+      const professional = (user as any).professional;
+      
+      return (
+        <div className="mobile-container">
+          <div className="bg-background min-h-screen">
+            <div className="flex items-center justify-between p-6 border-b border-border">
+              <Button
+                variant="ghost"
+                onClick={() => setLocation("/")}
+                className="text-muted-foreground"
+                data-testid="button-back"
+              >
+                ← Back
+              </Button>
+              <h1 className="text-xl font-semibold">Professional Account</h1>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setLocation("/professional-setup")}
+                data-testid="button-edit-professional"
+              >
+                Edit
+              </Button>
+            </div>
+            
+            <div className="p-6 space-y-6">
+              <div className="text-center mb-6">
+                <div className="text-6xl mb-4">✅</div>
+                <h2 className="text-2xl font-bold text-green-600 mb-2">Professional Profile Complete!</h2>
+                <p className="text-muted-foreground">Your professional account has been set up successfully.</p>
+              </div>
+
+              {/* Personal Details */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Personal Details</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-sm text-muted-foreground">First Name</Label>
+                      <p className="font-medium" data-testid="text-first-name">{user.firstName}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm text-muted-foreground">Last Name</Label>
+                      <p className="font-medium" data-testid="text-last-name">{user.lastName}</p>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Email</Label>
+                    <p className="font-medium" data-testid="text-email">{user.email}</p>
+                  </div>
+
+                  {user.mobileNumber && (
+                    <div>
+                      <Label className="text-sm text-muted-foreground">Mobile Number</Label>
+                      <p className="font-medium" data-testid="text-mobile">{user.mobileNumber}</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Professional Details */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Professional Information</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-sm text-muted-foreground">Profession</Label>
+                      <p className="font-medium capitalize" data-testid="text-profession">{professional.profession.replace('-', ' & ')}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm text-muted-foreground">Years of Experience</Label>
+                      <p className="font-medium" data-testid="text-experience">{professional.yearsOfExperience} years</p>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Expertise</Label>
+                    <p className="font-medium" data-testid="text-expertise">{professional.expertise}</p>
+                  </div>
+
+                  {professional.bio && (
+                    <div>
+                      <Label className="text-sm text-muted-foreground">Bio</Label>
+                      <p className="font-medium" data-testid="text-bio">{professional.bio}</p>
+                    </div>
+                  )}
+
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Service Rates</Label>
+                    <div className="grid grid-cols-3 gap-4 mt-2">
+                      <div className="text-center p-3 border rounded-lg">
+                        <div className="text-2xl mb-1">💬</div>
+                        <div className="text-sm text-muted-foreground">Chat</div>
+                        <div className="font-semibold">₱{professional.chatRate}/hr</div>
+                      </div>
+                      <div className="text-center p-3 border rounded-lg">
+                        <div className="text-2xl mb-1">📞</div>
+                        <div className="text-sm text-muted-foreground">Voice</div>
+                        <div className="font-semibold">₱{professional.voiceRate}/min</div>
+                      </div>
+                      <div className="text-center p-3 border rounded-lg">
+                        <div className="text-2xl mb-1">📹</div>
+                        <div className="text-sm text-muted-foreground">Video</div>
+                        <div className="font-semibold">₱{professional.videoRate}/min</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Communication Methods</Label>
+                    <div className="flex gap-2 mt-2">
+                      {professional.communicationMethods.map((method: string) => (
+                        <span key={method} className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm capitalize">
+                          {method}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <div className="flex gap-3">
+                <Button 
+                  onClick={() => setLocation("/")} 
+                  className="flex-1"
+                  data-testid="button-continue"
+                >
+                  Continue to Dashboard
+                </Button>
+                <Button 
+                  variant="outline"
+                  onClick={() => setLocation("/professional-setup")}
+                  data-testid="button-edit-professional-details"
+                >
+                  Edit Details
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+  }
+
+  // Show the professional registration form if profile is incomplete
   return (
     <div className="mobile-container">
       <div className="bg-background min-h-screen">
