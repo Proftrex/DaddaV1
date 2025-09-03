@@ -33,6 +33,7 @@ export default function ProfessionalProfile() {
       });
     },
     onSuccess: (consultation) => {
+      console.log("Created consultation:", consultation);
       // Redirect to chat page with the consultation ID
       setLocation(`/chat/${consultation.id}`);
     },

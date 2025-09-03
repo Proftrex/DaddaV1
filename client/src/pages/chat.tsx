@@ -11,6 +11,7 @@ import ChatBubble from "@/components/chat-bubble";
 
 export default function Chat() {
   const { consultationId } = useParams();
+  console.log("Chat page - consultationId:", consultationId);
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
