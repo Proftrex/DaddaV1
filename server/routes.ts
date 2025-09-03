@@ -364,13 +364,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/consultations/start', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      console.log("Starting consultation - request body:", req.body);
+      
       const consultationData = insertConsultationSchema.parse({
         ...req.body,
         userId,
         startTime: new Date(),
       });
       
+      console.log("Parsed consultation data:", consultationData);
+      
       const consultation = await storage.createConsultation(consultationData);
+      console.log("Created consultation:", consultation);
+      
       res.json(consultation);
     } catch (error) {
       console.error("Error starting consultation:", error);
