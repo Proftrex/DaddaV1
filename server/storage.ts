@@ -30,7 +30,7 @@ import {
   type InsertUserFavorite,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or, sql } from "drizzle-orm";
+import { eq, desc, and, or, sql, isNotNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 export interface IStorage {
@@ -192,10 +192,39 @@ export class DatabaseStorage implements IStorage {
       .where(eq(professionals.availabilityStatus, "available"))
       .orderBy(desc(professionals.averageRating));
     
-    return results.map(result => ({
-      ...result.professionals,
-      user: result.users,
-    }));
+    // Calculate actual ratings and consultation counts from consultation data
+    const professionalsWithStats = await Promise.all(
+      results.map(async (result) => {
+        // Get consultation stats for this professional
+        const statsResult = await db
+          .select({
+            totalConsultations: sql<number>`COUNT(*)::int`,
+            averageRating: sql<number>`COALESCE(AVG(user_rating::numeric), 0)::numeric`,
+          })
+          .from(consultations)
+          .where(
+            and(
+              eq(consultations.professionalId, result.professionals.id),
+              eq(consultations.status, "completed"),
+              isNotNull(consultations.userRating)
+            )
+          );
+
+        const stats = statsResult[0] || { totalConsultations: 0, averageRating: 0 };
+        
+        return {
+          ...result.professionals,
+          totalConsultations: stats.totalConsultations,
+          averageRating: stats.averageRating.toString(),
+          user: result.users,
+        };
+      })
+    );
+    
+    // Re-sort by actual average rating
+    return professionalsWithStats.sort((a, b) => 
+      parseFloat(b.averageRating) - parseFloat(a.averageRating)
+    );
   }
 
   async updateProfessionalAvailability(id: string, status: "available" | "busy" | "offline"): Promise<void> {
