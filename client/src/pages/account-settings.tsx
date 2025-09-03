@@ -4,13 +4,25 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useLocation } from "wouter";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function AccountSettings() {
   const { user } = useAuth();
+  
+  // Check if user has completed professional profile
+  const { data: professionalProfile } = useQuery<{
+    id: string;
+    profession: string;
+    bio: string;
+  } | null>({
+    queryKey: ["/api/professionals/profile"],
+    enabled: user?.userType === "professional",
+    retry: false,
+    meta: { errorPolicy: 'ignore' }
+  });
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -160,9 +172,16 @@ export default function AccountSettings() {
                       <p className="text-sm text-muted-foreground">
                         Switch to offer professional services
                       </p>
-                      <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                        💡 Note: You'll need to complete your professional profile setup to fully activate professional mode
-                      </p>
+                      {user?.userType === "personal" && (
+                        <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                          💡 Note: You'll need to complete your professional profile setup to fully activate professional mode
+                        </p>
+                      )}
+                      {user?.userType === "professional" && !professionalProfile?.profession && (
+                        <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                          ⚠️ Complete your professional profile to start receiving consultations
+                        </p>
+                      )}
                     </div>
                     <Switch
                       checked={user?.userType === "professional"}
