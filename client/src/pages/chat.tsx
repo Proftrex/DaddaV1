@@ -26,7 +26,7 @@ export default function Chat() {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [paymentData, setPaymentData] = useState<{ paymentMessage: string; consultation: any } | null>(null);
   const [showEndConfirmation, setShowEndConfirmation] = useState(false);
-  const hasShownRatingModalRef = useRef(false);
+  const hasShownRatingModalRef = useRef<string | null>(null);
 
   const { data: messages = [] } = useQuery({
     queryKey: [`/api/chat/${consultationId}/messages`],
@@ -203,7 +203,7 @@ export default function Chat() {
   const handleRatingModalClose = () => {
     setShowRatingModal(false);
     // Reset the ref when modal is manually closed
-    hasShownRatingModalRef.current = false;
+    hasShownRatingModalRef.current = null;
   };
 
   const handlePaymentProcessed = (data: { paymentProcessed: boolean; paymentMessage: string; consultation: any }) => {
@@ -229,18 +229,16 @@ export default function Chat() {
     const isUserSession = consultation.userId === user?.id;
     const hasUserRated = isUserSession ? consultation.userRating : consultation.professionalRating;
     
-    // Reset the ref when consultation changes
-    if (hasShownRatingModalRef.current && consultation.id !== hasShownRatingModalRef.current) {
-      hasShownRatingModalRef.current = false;
-    }
+    // Create unique key combining consultation ID and user ID to prevent cross-user duplicates
+    const uniqueModalKey = `${consultation.id}-${user.id}`;
     
     // Only show rating modal if:
     // 1. We haven't rated yet
     // 2. No other modals are showing
-    // 3. We haven't already shown the modal for this consultation
-    if (!hasUserRated && !showRatingModal && !showEndConfirmation && !showPaymentModal && hasShownRatingModalRef.current !== consultation.id) {
-      // Mark that we're showing the modal for this consultation ID
-      hasShownRatingModalRef.current = consultation.id;
+    // 3. We haven't already shown the modal for this specific user and consultation
+    if (!hasUserRated && !showRatingModal && !showEndConfirmation && !showPaymentModal && hasShownRatingModalRef.current !== uniqueModalKey) {
+      // Mark that we're showing the modal for this specific user and consultation
+      hasShownRatingModalRef.current = uniqueModalKey;
       
       // Determine the target name and rating type
       const targetName = isUserSession 
