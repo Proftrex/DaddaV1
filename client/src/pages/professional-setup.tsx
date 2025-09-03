@@ -25,6 +25,7 @@ export default function ProfessionalSetup() {
   const queryClient = useQueryClient();
   
   const [selectedExpertise, setSelectedExpertise] = useState<string[]>([]);
+  const [selectedProfession, setSelectedProfession] = useState<string>("");
 
   const { data: professional } = useQuery<{
     id: string;
@@ -69,7 +70,7 @@ export default function ProfessionalSetup() {
     const formData = new FormData(e.currentTarget);
     
     const data = {
-      profession: formData.get("profession"),
+      profession: selectedProfession || professional?.profession,
       expertise: selectedExpertise,
       bio: formData.get("bio"),
       yearsOfExperience: parseInt(formData.get("yearsOfExperience") as string) || 1,
@@ -81,6 +82,22 @@ export default function ProfessionalSetup() {
 
     updateProfessionalMutation.mutate(data);
   };
+
+  const professionOptions = [
+    // Health
+    "Doctor", "Nurse", "Psychiatrist", "Psychologist", "Nutritionist", "Physical Therapist", "Healthcare Professional",
+    
+    // Legal
+    "Lawyer", "Attorney", "Legal Counsel", "Paralegal", "Legal Advisor", "Judge", "Legal Consultant",
+    
+    // Public Servants (Government Agencies)
+    "BIR Officer", "SEC Officer", "LTO Officer", "DTI Officer", "PRC Officer", "PSA Officer", 
+    "SSS Officer", "PhilHealth Officer", "Pag-IBIG Officer", "DOLE Officer", "DOF Officer",
+    "BSP Officer", "LTFRB Officer", "Government Employee", "Public Administrator", "Civil Servant",
+    
+    // Professors
+    "Professor", "Associate Professor", "Assistant Professor", "Instructor", "Academic", "Researcher", "Teacher", "Educator"
+  ];
 
   const expertiseOptions = [
     // Health
@@ -165,14 +182,18 @@ export default function ProfessionalSetup() {
               <CardContent className="space-y-4">
                 <div>
                   <Label htmlFor="profession">Profession</Label>
-                  <Input
-                    id="profession"
-                    name="profession"
-                    placeholder="e.g., Doctor, Lawyer, BIR Officer, Professor"
-                    defaultValue={professional?.profession}
-                    required
-                    data-testid="input-profession"
-                  />
+                  <Select onValueChange={setSelectedProfession} defaultValue={professional?.profession}>
+                    <SelectTrigger data-testid="select-profession">
+                      <SelectValue placeholder="Select your profession" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {professionOptions.map((profession) => (
+                        <SelectItem key={profession} value={profession}>
+                          {profession}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 
                 <div>
