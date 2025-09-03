@@ -157,6 +157,14 @@ export const transactions = pgTable("transactions", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// User Favorites
+export const userFavorites = pgTable("user_favorites", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  professionalId: varchar("professional_id").references(() => professionals.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Reports
 export const reports = pgTable("reports", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -181,6 +189,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   consultations: many(consultations),
   sentMessages: many(chatMessages),
   transactions: many(transactions),
+  favorites: many(userFavorites),
   reportsMade: many(reports, { relationName: "reporter" }),
   reportsReceived: many(reports, { relationName: "reported" }),
 }));
@@ -188,6 +197,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
 export const professionalsRelations = relations(professionals, ({ one, many }) => ({
   user: one(users, { fields: [professionals.userId], references: [users.id] }),
   consultations: many(consultations),
+  favoritedBy: many(userFavorites),
 }));
 
 export const consultationsRelations = relations(consultations, ({ one, many }) => ({
@@ -222,6 +232,11 @@ export const kycDocumentsRelations = relations(kycDocuments, ({ one }) => ({
 
 export const walletsRelations = relations(wallets, ({ one }) => ({
   user: one(users, { fields: [wallets.userId], references: [users.id] }),
+}));
+
+export const userFavoritesRelations = relations(userFavorites, ({ one }) => ({
+  user: one(users, { fields: [userFavorites.userId], references: [users.id] }),
+  professional: one(professionals, { fields: [userFavorites.professionalId], references: [professionals.id] }),
 }));
 
 // Insert schemas
@@ -317,3 +332,10 @@ export type InsertReport = z.infer<typeof insertReportSchema>;
 
 export type WorkHistory = typeof workHistory.$inferSelect;
 export type InsertWorkHistory = z.infer<typeof insertWorkHistorySchema>;
+
+export const insertUserFavoriteSchema = createInsertSchema(userFavorites).omit({
+  id: true,
+  createdAt: true,
+});
+export type UserFavorite = typeof userFavorites.$inferSelect;
+export type InsertUserFavorite = z.infer<typeof insertUserFavoriteSchema>;

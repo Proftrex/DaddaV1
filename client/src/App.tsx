@@ -20,6 +20,7 @@ import ProfileInformation from "@/pages/profile-information";
 import ProfilePictureEdit from "@/pages/profile-picture-edit";
 import Wallet from "@/pages/wallet";
 import History from "@/pages/history";
+import { FavoritesPage } from "@/pages/favorites";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -59,6 +60,7 @@ function Router() {
           <Route path="/profile-picture-edit" component={ProfilePictureEdit} />
           <Route path="/wallet" component={Wallet} />
           <Route path="/history" component={History} />
+          <Route path="/favorites" component={FavoritesPage} />
         </>
       )}
       <Route component={NotFound} />

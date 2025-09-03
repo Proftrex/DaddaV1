@@ -12,6 +12,7 @@ import {
   insertTransactionSchema,
   insertReportSchema,
   insertWorkHistorySchema,
+  insertUserFavoriteSchema,
 } from "@shared/schema";
 import { payMongo } from "./paymongo";
 
@@ -989,6 +990,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error setting document:", error);
       res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Favorites routes
+  app.post('/api/favorites', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const result = insertUserFavoriteSchema.safeParse(req.body);
+      
+      if (!result.success) {
+        return res.status(400).json({ errors: result.error.errors });
+      }
+      
+      const favorite = await storage.addToFavorites(userId, result.data.professionalId);
+      res.json(favorite);
+    } catch (error: any) {
+      console.error("Error adding favorite:", error);
+      if (error.code === '23505') { // Unique constraint violation
+        return res.status(409).json({ message: "Already in favorites" });
+      }
+      res.status(500).json({ message: "Failed to add to favorites" });
+    }
+  });
+  
+  app.delete('/api/favorites/:professionalId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { professionalId } = req.params;
+      
+      await storage.removeFromFavorites(userId, professionalId);
+      res.json({ message: "Removed from favorites" });
+    } catch (error) {
+      console.error("Error removing favorite:", error);
+      res.status(500).json({ message: "Failed to remove from favorites" });
+    }
+  });
+  
+  app.get('/api/favorites', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const favorites = await storage.getUserFavorites(userId);
+      res.json(favorites);
+    } catch (error) {
+      console.error("Error fetching favorites:", error);
+      res.status(500).json({ message: "Failed to fetch favorites" });
+    }
+  });
+  
+  app.get('/api/favorites/:professionalId/check', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { professionalId } = req.params;
+      
+      const isFavorite = await storage.isFavorite(userId, professionalId);
+      res.json({ isFavorite });
+    } catch (error) {
+      console.error("Error checking favorite status:", error);
+      res.status(500).json({ message: "Failed to check favorite status" });
     }
   });
 

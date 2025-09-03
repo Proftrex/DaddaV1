@@ -8,6 +8,7 @@ import {
   transactions,
   reports,
   workHistory,
+  userFavorites,
   type User,
   type UpsertUser,
   type Professional,
@@ -25,6 +26,8 @@ import {
   type InsertReport,
   type WorkHistory,
   type InsertWorkHistory,
+  type UserFavorite,
+  type InsertUserFavorite,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql } from "drizzle-orm";
@@ -92,6 +95,12 @@ export interface IStorage {
   // User profile and consultation history operations
   checkConsultationHistoryBetweenUsers(userId1: string, userId2: string): Promise<boolean>;
   getConsultationHistoryBetweenUsers(userId1: string, userId2: string): Promise<(Consultation & { professional: Professional & { user: User } })[]>;
+  
+  // Favorites operations
+  addToFavorites(userId: string, professionalId: string): Promise<UserFavorite>;
+  removeFromFavorites(userId: string, professionalId: string): Promise<void>;
+  getUserFavorites(userId: string): Promise<(Professional & { user: User })[]>;
+  isFavorite(userId: string, professionalId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -786,6 +795,86 @@ export class DatabaseStorage implements IStorage {
         )
       )
       .orderBy(desc(consultations.endTime));
+  }
+
+  // Favorites operations
+  async addToFavorites(userId: string, professionalId: string): Promise<UserFavorite> {
+    const [favorite] = await db
+      .insert(userFavorites)
+      .values({ userId, professionalId })
+      .returning();
+    return favorite;
+  }
+
+  async removeFromFavorites(userId: string, professionalId: string): Promise<void> {
+    await db
+      .delete(userFavorites)
+      .where(
+        and(
+          eq(userFavorites.userId, userId),
+          eq(userFavorites.professionalId, professionalId)
+        )
+      );
+  }
+
+  async getUserFavorites(userId: string): Promise<(Professional & { user: User })[]> {
+    const favoriteUsers = alias(users, 'favoriteUsers');
+    
+    return await db
+      .select({
+        id: professionals.id,
+        userId: professionals.userId,
+        profession: professionals.profession,
+        expertise: professionals.expertise,
+        yearsOfExperience: professionals.yearsOfExperience,
+        bio: professionals.bio,
+        chatRate: professionals.chatRate,
+        voiceRate: professionals.voiceRate,
+        videoRate: professionals.videoRate,
+        communicationMethods: professionals.communicationMethods,
+        availabilityStatus: professionals.availabilityStatus,
+        totalConsultations: professionals.totalConsultations,
+        averageRating: professionals.averageRating,
+        createdAt: professionals.createdAt,
+        updatedAt: professionals.updatedAt,
+        user: {
+          id: favoriteUsers.id,
+          email: favoriteUsers.email,
+          firstName: favoriteUsers.firstName,
+          lastName: favoriteUsers.lastName,
+          profileImageUrl: favoriteUsers.profileImageUrl,
+          userType: favoriteUsers.userType,
+          mobileNumber: favoriteUsers.mobileNumber,
+          dateOfBirth: favoriteUsers.dateOfBirth,
+          mothersMaidenName: favoriteUsers.mothersMaidenName,
+          region: favoriteUsers.region,
+          province: favoriteUsers.province,
+          municipality: favoriteUsers.municipality,
+          barangay: favoriteUsers.barangay,
+          houseNumberStreet: favoriteUsers.houseNumberStreet,
+          location: favoriteUsers.location,
+          createdAt: favoriteUsers.createdAt,
+          updatedAt: favoriteUsers.updatedAt,
+        }
+      })
+      .from(userFavorites)
+      .innerJoin(professionals, eq(userFavorites.professionalId, professionals.id))
+      .innerJoin(favoriteUsers, eq(professionals.userId, favoriteUsers.id))
+      .where(eq(userFavorites.userId, userId))
+      .orderBy(desc(userFavorites.createdAt));
+  }
+
+  async isFavorite(userId: string, professionalId: string): Promise<boolean> {
+    const [favorite] = await db
+      .select()
+      .from(userFavorites)
+      .where(
+        and(
+          eq(userFavorites.userId, userId),
+          eq(userFavorites.professionalId, professionalId)
+        )
+      );
+    return !!favorite;
   }
 }
 

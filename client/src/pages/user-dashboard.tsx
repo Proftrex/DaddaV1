@@ -128,9 +128,19 @@ export default function UserDashboard() {
         <div className="p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold">Available Now</h3>
-            <Button variant="link" className="text-primary text-sm font-medium">
-              See all
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="link" 
+                className="text-primary text-sm font-medium"
+                onClick={() => setLocation("/favorites")}
+                data-testid="button-my-favorites"
+              >
+                MY FAVORITES
+              </Button>
+              <Button variant="link" className="text-primary text-sm font-medium">
+                See all
+              </Button>
+            </div>
           </div>
           
           <div className="space-y-4" data-testid="professionals-list">

@@ -1,4 +1,9 @@
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Heart } from "lucide-react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface Professional {
   id: string;
@@ -25,6 +30,74 @@ interface ProfessionalCardProps {
 
 export default function ProfessionalCard({ professional, onClick }: ProfessionalCardProps) {
   const initials = `${professional.user.firstName[0]}${professional.user.lastName[0]}`;
+  const { toast } = useToast();
+  
+  // Check if this professional is favorited
+  const { data: favoriteStatus, isLoading: isFavoriteLoading } = useQuery<{ isFavorite: boolean }>({
+    queryKey: [`/api/favorites/${professional.id}/check`],
+  });
+  
+  // Add to favorites mutation
+  const addToFavoritesMutation = useMutation({
+    mutationFn: () => apiRequest(`/api/favorites`, {
+      method: "POST",
+      body: { professionalId: professional.id },
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/favorites/${professional.id}/check`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/favorites'] });
+      toast({
+        title: "Added to favorites",
+        description: "Professional added to your favorites list.",
+      });
+    },
+    onError: (error: any) => {
+      if (error.message?.includes("Already in favorites")) {
+        toast({
+          title: "Already favorited",
+          description: "This professional is already in your favorites.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to add to favorites. Please try again.",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+  
+  // Remove from favorites mutation
+  const removeFromFavoritesMutation = useMutation({
+    mutationFn: () => apiRequest(`/api/favorites/${professional.id}`, {
+      method: "DELETE",
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/favorites/${professional.id}/check`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/favorites'] });
+      toast({
+        title: "Removed from favorites",
+        description: "Professional removed from your favorites list.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to remove from favorites. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  const handleFavoriteClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (favoriteStatus?.isFavorite) {
+      removeFromFavoritesMutation.mutate();
+    } else {
+      addToFavoritesMutation.mutate();
+    }
+  };
   
   const getAvailabilityColor = (status: string) => {
     switch (status) {
@@ -59,8 +132,23 @@ export default function ProfessionalCard({ professional, onClick }: Professional
       <CardContent className="p-4">
         <div className="flex items-start space-x-3">
           {/* Professional profile image placeholder */}
-          <div className="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center text-white font-semibold">
-            {initials}
+          <div className="relative">
+            <div className="w-12 h-12 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center text-white font-semibold">
+              {initials}
+            </div>
+            {/* Favorite Button */}
+            <Button
+              size="icon"
+              variant="ghost"
+              className="absolute -top-2 -right-2 w-6 h-6 p-0 hover:bg-background"
+              onClick={handleFavoriteClick}
+              disabled={isFavoriteLoading || addToFavoritesMutation.isPending || removeFromFavoritesMutation.isPending}
+              data-testid={`button-favorite-${professional.id}`}
+            >
+              <Heart 
+                className={`w-4 h-4 ${favoriteStatus?.isFavorite ? 'fill-red-500 text-red-500' : 'text-muted-foreground'}`} 
+              />
+            </Button>
           </div>
           <div className="flex-1">
             <div className="flex items-center space-x-2 mb-1">
