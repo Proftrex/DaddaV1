@@ -95,7 +95,7 @@ export default function ProfessionalDashboard() {
       color: "text-primary",
     },
     {
-      value: professional?.averageRating ? professional.averageRating.toFixed(1) : "0.0",
+      value: professional?.averageRating ? parseFloat(professional.averageRating).toFixed(1) : "0.0",
       label: "Average Rating",
       color: "text-secondary",
     },
