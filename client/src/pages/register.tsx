@@ -384,10 +384,35 @@ export default function Register() {
                     <SelectValue placeholder="Select your profession" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="health">Health Professional</SelectItem>
-                    <SelectItem value="legal">Legal Professional</SelectItem>
-                    <SelectItem value="public-servant">Public Servant (Government Agencies)</SelectItem>
-                    <SelectItem value="academician">Academician</SelectItem>
+                    {/* Highlighted Categories */}
+                    <SelectItem value="health">🩺 Health Professional</SelectItem>
+                    <SelectItem value="legal">⚖️ Legal Professional</SelectItem>
+                    <SelectItem value="public-servant">🏛️ Public Servant (Government Agencies)</SelectItem>
+                    <SelectItem value="academician">🎓 Academician</SelectItem>
+                    
+                    {/* Additional Professional Categories */}
+                    <SelectItem value="accounting-finance">💰 Accounting & Finance</SelectItem>
+                    <SelectItem value="architecture-engineering">🏗️ Architecture & Engineering</SelectItem>
+                    <SelectItem value="business-consultant">📊 Business Consultant</SelectItem>
+                    <SelectItem value="creative-arts">🎨 Creative Arts & Design</SelectItem>
+                    <SelectItem value="culinary">👨‍🍳 Culinary Arts</SelectItem>
+                    <SelectItem value="fitness-wellness">💪 Fitness & Wellness</SelectItem>
+                    <SelectItem value="information-technology">💻 Information Technology</SelectItem>
+                    <SelectItem value="insurance-real-estate">🏠 Insurance & Real Estate</SelectItem>
+                    <SelectItem value="journalism-media">📺 Journalism & Media</SelectItem>
+                    <SelectItem value="language-translation">🌐 Language & Translation</SelectItem>
+                    <SelectItem value="marketing-advertising">📢 Marketing & Advertising</SelectItem>
+                    <SelectItem value="music-performing-arts">🎭 Music & Performing Arts</SelectItem>
+                    <SelectItem value="photography-videography">📸 Photography & Videography</SelectItem>
+                    <SelectItem value="psychology-counseling">🧠 Psychology & Counseling</SelectItem>
+                    <SelectItem value="religious-spiritual">⛪ Religious & Spiritual</SelectItem>
+                    <SelectItem value="research-science">🔬 Research & Science</SelectItem>
+                    <SelectItem value="social-work">🤝 Social Work</SelectItem>
+                    <SelectItem value="sports-recreation">⚽ Sports & Recreation</SelectItem>
+                    <SelectItem value="tourism-hospitality">✈️ Tourism & Hospitality</SelectItem>
+                    <SelectItem value="transportation-logistics">🚚 Transportation & Logistics</SelectItem>
+                    <SelectItem value="veterinary">🐕 Veterinary</SelectItem>
+                    <SelectItem value="other">🔧 Other Professional Services</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
