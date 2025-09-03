@@ -531,7 +531,7 @@ export default function Register() {
               
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <Label htmlFor="chatRate">Chat Rate ($/hr)</Label>
+                  <Label htmlFor="chatRate">Chat Rate (₱/hr)</Label>
                   <Input
                     id="chatRate"
                     name="chatRate"
@@ -543,7 +543,7 @@ export default function Register() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="voiceRate">Voice ($/min)</Label>
+                  <Label htmlFor="voiceRate">Voice (₱/min)</Label>
                   <Input
                     id="voiceRate"
                     name="voiceRate"
@@ -555,7 +555,7 @@ export default function Register() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="videoRate">Video ($/min)</Label>
+                  <Label htmlFor="videoRate">Video (₱/min)</Label>
                   <Input
                     id="videoRate"
                     name="videoRate"

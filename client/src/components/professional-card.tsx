@@ -90,17 +90,17 @@ export default function ProfessionalCard({ professional, onClick }: Professional
             <div className="flex items-center space-x-3 text-sm">
               {professional.communicationMethods.includes('chat') && (
                 <span className="bg-muted px-2 py-1 rounded" data-testid={`chat-rate-${professional.id}`}>
-                  💬 ${professional.chatRate}/hr
+                  💬 ₱${professional.chatRate}/hr
                 </span>
               )}
               {professional.communicationMethods.includes('voice') && (
                 <span className="bg-muted px-2 py-1 rounded" data-testid={`voice-rate-${professional.id}`}>
-                  📞 ${professional.voiceRate}/min
+                  📞 ₱${professional.voiceRate}/min
                 </span>
               )}
               {professional.communicationMethods.includes('video') && (
                 <span className="bg-muted px-2 py-1 rounded" data-testid={`video-rate-${professional.id}`}>
-                  📹 ${professional.videoRate}/min
+                  📹 ₱${professional.videoRate}/min
                 </span>
               )}
             </div>

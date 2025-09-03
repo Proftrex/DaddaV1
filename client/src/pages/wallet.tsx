@@ -262,7 +262,7 @@ export default function Wallet() {
                       <div className="text-right">
                         <p className={`font-semibold ${getTransactionColor(transaction.type)}`} data-testid={`transaction-amount-${transaction.id}`}>
                           {transaction.type === "withdrawal" || transaction.type === "payment" ? "-" : "+"}
-                          ${parseFloat(transaction.amount).toFixed(2)}
+                          ₱${parseFloat(transaction.amount).toFixed(2)}
                         </p>
                         <Badge 
                           variant={transaction.status === "completed" ? "default" : transaction.status === "failed" ? "destructive" : "secondary"}
