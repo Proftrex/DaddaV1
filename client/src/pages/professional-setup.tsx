@@ -27,9 +27,6 @@ export default function ProfessionalSetup() {
   
   const [selectedIndustry, setSelectedIndustry] = useState<string>("");
   const [selectedProfession, setSelectedProfession] = useState<string>("");
-  
-  // Edit states for individual sections
-  const [editingSection, setEditingSection] = useState<string | null>(null);
 
   const { data: professional } = useQuery<{
     id: string;
@@ -37,7 +34,6 @@ export default function ProfessionalSetup() {
     expertise: string[];
     bio: string;
     yearsOfExperience: number;
-    workingHistory: string;
     chatRate: string;
     voiceRate: string;
     videoRate: string;
@@ -89,7 +85,6 @@ export default function ProfessionalSetup() {
       profession: selectedProfession,
       bio: formData.get("bio"),
       yearsOfExperience: parseInt(formData.get("yearsOfExperience") as string) || 1,
-      workingHistory: formData.get("workingHistory"),
       chatRate: formData.get("chatRate"),
       voiceRate: formData.get("voiceRate"),
       videoRate: formData.get("videoRate"),
@@ -138,234 +133,175 @@ export default function ProfessionalSetup() {
           <div></div>
         </div>
 
-        <div className="p-6 space-y-6">
-          {/* Industry & Profession */}
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Industry & Specialization</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label className="text-sm text-muted-foreground">Industry</Label>
-                <p className="font-medium" data-testid="text-industry">
-                  {selectedIndustry ? industryOptions.find(i => i.id === selectedIndustry)?.label : "Not set"}
-                </p>
-              </div>
-              <div>
-                <Label className="text-sm text-muted-foreground">Specialization</Label>
-                <p className="font-medium" data-testid="text-profession">
-                  {selectedProfession || "Not set"}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+        <div className="p-6">
+          <div className="text-center mb-6">
+            <h2 className="text-2xl font-bold mb-2">Complete Your Profile</h2>
+            <p className="text-muted-foreground">
+              Set up your professional profile to start receiving consultation requests
+            </p>
+          </div>
 
-          {/* Bio */}
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Bio</CardTitle>
-              <Button variant="outline" size="sm" onClick={() => setEditingSection("bio")}>
-                Edit
-              </Button>
-            </CardHeader>
-            <CardContent>
-              {editingSection === "bio" ? (
-                <form onSubmit={(e) => {
-                  e.preventDefault();
-                  const formData = new FormData(e.currentTarget);
-                  updateProfessionalMutation.mutate({ bio: formData.get("bio") });
-                  setEditingSection(null);
-                }} className="space-y-3">
-                  <Textarea
-                    name="bio"
-                    placeholder="Tell clients about yourself, your experience, and how you can help them..."
-                    rows={4}
-                    defaultValue={professional?.bio}
-                    required
-                  />
-                  <div className="flex gap-2">
-                    <Button type="submit" size="sm" disabled={updateProfessionalMutation.isPending}>
-                      {updateProfessionalMutation.isPending ? "Saving..." : "Save"}
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" onClick={() => setEditingSection(null)}>
-                      Cancel
-                    </Button>
-                  </div>
-                </form>
-              ) : (
-                <p className="text-muted-foreground" data-testid="text-bio">
-                  {professional?.bio || "No bio provided"}
-                </p>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Years of Experience */}
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Years of Experience</CardTitle>
-              <Button variant="outline" size="sm" onClick={() => setEditingSection("experience")}>
-                Edit
-              </Button>
-            </CardHeader>
-            <CardContent>
-              {editingSection === "experience" ? (
-                <form onSubmit={(e) => {
-                  e.preventDefault();
-                  const formData = new FormData(e.currentTarget);
-                  updateProfessionalMutation.mutate({ 
-                    yearsOfExperience: parseInt(formData.get("yearsOfExperience") as string) || 1 
-                  });
-                  setEditingSection(null);
-                }} className="space-y-3">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Basic Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Basic Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="industry">Industry</Label>
+                  <Select onValueChange={(value) => {
+                    setSelectedIndustry(value);
+                    setSelectedProfession(""); // Reset profession when industry changes
+                  }} defaultValue={selectedIndustry}>
+                    <SelectTrigger data-testid="select-industry">
+                      <SelectValue placeholder="Select your industry" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {industryOptions.map((industry) => (
+                        <SelectItem key={industry.id} value={industry.id}>
+                          {industry.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div>
+                  <Label htmlFor="profession">Specific Profession</Label>
+                  <Select 
+                    onValueChange={setSelectedProfession} 
+                    value={selectedProfession}
+                    disabled={!selectedIndustry}
+                  >
+                    <SelectTrigger data-testid="select-profession">
+                      <SelectValue placeholder={selectedIndustry ? "Select your specific profession" : "Select industry first"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {getAvailableProfessions(selectedIndustry).map((profession) => (
+                        <SelectItem key={profession} value={profession}>
+                          {profession}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div>
+                  <Label htmlFor="yearsOfExperience">Years of Experience</Label>
                   <Input
+                    id="yearsOfExperience"
                     name="yearsOfExperience"
                     type="number"
                     min="1"
                     max="50"
                     defaultValue={professional?.yearsOfExperience}
                     required
+                    data-testid="input-experience"
                   />
-                  <div className="flex gap-2">
-                    <Button type="submit" size="sm" disabled={updateProfessionalMutation.isPending}>
-                      {updateProfessionalMutation.isPending ? "Saving..." : "Save"}
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" onClick={() => setEditingSection(null)}>
-                      Cancel
-                    </Button>
-                  </div>
-                </form>
-              ) : (
-                <p className="font-medium" data-testid="text-experience">
-                  {professional?.yearsOfExperience} years
-                </p>
-              )}
-            </CardContent>
-          </Card>
+                </div>
 
-          {/* Working History */}
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Working History</CardTitle>
-              <Button variant="outline" size="sm" onClick={() => setEditingSection("history")}>
-                Edit
-              </Button>
-            </CardHeader>
-            <CardContent>
-              {editingSection === "history" ? (
-                <form onSubmit={(e) => {
-                  e.preventDefault();
-                  const formData = new FormData(e.currentTarget);
-                  updateProfessionalMutation.mutate({ workingHistory: formData.get("workingHistory") });
-                  setEditingSection(null);
-                }} className="space-y-3">
+                <div>
+                  <Label htmlFor="bio">Bio</Label>
                   <Textarea
-                    name="workingHistory"
-                    placeholder="Describe your work experience and career history..."
+                    id="bio"
+                    name="bio"
+                    placeholder="Tell clients about yourself, your experience, and how you can help them..."
                     rows={4}
-                    defaultValue={professional?.workingHistory}
+                    defaultValue={professional?.bio}
+                    required
+                    data-testid="textarea-bio"
                   />
-                  <div className="flex gap-2">
-                    <Button type="submit" size="sm" disabled={updateProfessionalMutation.isPending}>
-                      {updateProfessionalMutation.isPending ? "Saving..." : "Save"}
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" onClick={() => setEditingSection(null)}>
-                      Cancel
-                    </Button>
-                  </div>
-                </form>
-              ) : (
-                <p className="text-muted-foreground" data-testid="text-history">
-                  {professional?.workingHistory || "No working history provided"}
-                </p>
-              )}
-            </CardContent>
-          </Card>
+                </div>
+              </CardContent>
+            </Card>
 
-          {/* Service Rates */}
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Service Rates</CardTitle>
-              <Button variant="outline" size="sm" onClick={() => setEditingSection("rates")}>
-                Edit
-              </Button>
-            </CardHeader>
-            <CardContent>
-              {editingSection === "rates" ? (
-                <form onSubmit={(e) => {
-                  e.preventDefault();
-                  const formData = new FormData(e.currentTarget);
-                  updateProfessionalMutation.mutate({
-                    chatRate: formData.get("chatRate"),
-                    voiceRate: formData.get("voiceRate"),
-                    videoRate: formData.get("videoRate"),
-                  });
-                  setEditingSection(null);
-                }} className="space-y-3">
-                  <div className="grid grid-cols-3 gap-4">
-                    <div>
-                      <Label>Chat (₱/hr)</Label>
-                      <Input
-                        name="chatRate"
-                        type="number"
-                        step="0.01"
-                        min="1"
-                        defaultValue={professional?.chatRate}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <Label>Voice (₱/min)</Label>
-                      <Input
-                        name="voiceRate"
-                        type="number"
-                        step="0.01"
-                        min="1"
-                        defaultValue={professional?.voiceRate}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <Label>Video (₱/min)</Label>
-                      <Input
-                        name="videoRate"
-                        type="number"
-                        step="0.01"
-                        min="1"
-                        defaultValue={professional?.videoRate}
-                        required
-                      />
-                    </div>
+
+            {/* Rates */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Service Rates (₱ per minute)</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <Label htmlFor="chatRate">Chat Rate (₱/hr)</Label>
+                    <Input
+                      id="chatRate"
+                      name="chatRate"
+                      type="number"
+                      step="0.01"
+                      min="1"
+                      placeholder="10.00"
+                      defaultValue={professional?.chatRate}
+                      required
+                      data-testid="input-chat-rate"
+                    />
                   </div>
-                  <div className="flex gap-2">
-                    <Button type="submit" size="sm" disabled={updateProfessionalMutation.isPending}>
-                      {updateProfessionalMutation.isPending ? "Saving..." : "Save"}
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" onClick={() => setEditingSection(null)}>
-                      Cancel
-                    </Button>
+                  <div>
+                    <Label htmlFor="voiceRate">Voice (₱/min)</Label>
+                    <Input
+                      id="voiceRate"
+                      name="voiceRate"
+                      type="number"
+                      step="0.01"
+                      min="1"
+                      placeholder="15.00"
+                      defaultValue={professional?.voiceRate}
+                      required
+                      data-testid="input-voice-rate"
+                    />
                   </div>
-                </form>
-              ) : (
-                <div className="space-y-2">
-                  <div className="grid grid-cols-3 gap-4">
-                    <div>
-                      <Label className="text-sm text-muted-foreground">Chat Rate</Label>
-                      <p className="font-medium">₱{professional?.chatRate}/hr</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm text-muted-foreground">Voice Rate</Label>
-                      <p className="font-medium">₱{professional?.voiceRate}/min</p>
-                    </div>
-                    <div>
-                      <Label className="text-sm text-muted-foreground">Video Rate</Label>
-                      <p className="font-medium">₱{professional?.videoRate}/min</p>
-                    </div>
+                  <div>
+                    <Label htmlFor="videoRate">Video (₱/min)</Label>
+                    <Input
+                      id="videoRate"
+                      name="videoRate"
+                      type="number"
+                      step="0.01"
+                      min="1"
+                      placeholder="20.00"
+                      defaultValue={professional?.videoRate}
+                      required
+                      data-testid="input-video-rate"
+                    />
                   </div>
                 </div>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+
+            {/* Communication Methods */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Preferred Communication Methods</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {["chat", "voice", "video"].map((method) => (
+                    <label key={method} className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        name="communicationMethods"
+                        value={method}
+                        defaultChecked={professional?.preferredCommunicationMethods?.includes(method) ?? true}
+                        data-testid={`checkbox-${method}`}
+                      />
+                      <span className="capitalize">{method} Consultation</span>
+                    </label>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={updateProfessionalMutation.isPending}
+              data-testid="button-save-profile"
+            >
+              {updateProfessionalMutation.isPending ? "Saving..." : "Save Professional Profile"}
+            </Button>
+          </form>
         </div>
       </div>
     </div>
