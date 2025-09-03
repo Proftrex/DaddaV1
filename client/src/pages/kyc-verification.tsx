@@ -6,8 +6,7 @@ import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { ObjectUploader } from "@/components/ObjectUploader";
-import type { UploadResult } from "@uppy/core";
+import { SimpleFileUploader } from "@/components/SimpleFileUploader";
 
 export default function KycVerification() {
   const [, setLocation] = useLocation();
@@ -38,42 +37,11 @@ export default function KycVerification() {
     },
   });
 
-  const getUploadParameters = async () => {
-    const response = await apiRequest("POST", "/api/objects/upload");
-    const data = await response.json();
-    return {
-      method: "PUT" as const,
-      url: data.uploadURL,
-    };
-  };
-
-  const handleUploadComplete = (documentType: string) => (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
-    if (result.successful && result.successful.length > 0) {
-      const uploadURL = result.successful[0].uploadURL as string;
-      
-      // Set ACL policy for the uploaded document
-      apiRequest("PUT", "/api/documents/kyc", { documentURL: uploadURL })
-        .then(response => response.json())
-        .then(data => {
-          setUploadedDocuments(prev => ({
-            ...prev,
-            [documentType]: data.objectPath,
-          }));
-          
-          toast({
-            title: "Document uploaded",
-            description: "Document uploaded successfully",
-          });
-        })
-        .catch(error => {
-          console.error("Error setting document ACL:", error);
-          toast({
-            title: "Upload error",
-            description: "Failed to process uploaded document",
-            variant: "destructive",
-          });
-        });
-    }
+  const handleUploadComplete = (documentType: string) => (filePath: string) => {
+    setUploadedDocuments(prev => ({
+      ...prev,
+      [documentType]: filePath,
+    }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -130,15 +98,12 @@ export default function KycVerification() {
                   <p className="font-medium mb-1">Upload ID Document</p>
                   <p className="text-sm text-muted-foreground mb-3">Driver's license, passport, or national ID</p>
                   
-                  <ObjectUploader
-                    maxNumberOfFiles={1}
-                    maxFileSize={10485760}
-                    onGetUploadParameters={getUploadParameters}
-                    onComplete={handleUploadComplete("idDocument")}
-                    buttonClassName="bg-primary text-primary-foreground"
+                  <SimpleFileUploader
+                    onUploadComplete={handleUploadComplete("idDocument")}
+                    acceptedTypes="image/*,.pdf"
                   >
                     <span data-testid="button-upload-id">Choose File</span>
-                  </ObjectUploader>
+                  </SimpleFileUploader>
                   
                   {uploadedDocuments.idDocument && (
                     <p className="text-sm text-secondary mt-2" data-testid="text-id-uploaded">✓ Document uploaded</p>
@@ -156,15 +121,12 @@ export default function KycVerification() {
                   <p className="font-medium mb-1">Take a Selfie</p>
                   <p className="text-sm text-muted-foreground mb-3">Hold your ID next to your face</p>
                   
-                  <ObjectUploader
-                    maxNumberOfFiles={1}
-                    maxFileSize={10485760}
-                    onGetUploadParameters={getUploadParameters}
-                    onComplete={handleUploadComplete("selfie")}
-                    buttonClassName="bg-secondary text-secondary-foreground"
+                  <SimpleFileUploader
+                    onUploadComplete={handleUploadComplete("selfie")}
+                    acceptedTypes="image/*"
                   >
                     <span data-testid="button-upload-selfie">Upload Selfie</span>
-                  </ObjectUploader>
+                  </SimpleFileUploader>
                   
                   {uploadedDocuments.selfie && (
                     <p className="text-sm text-secondary mt-2" data-testid="text-selfie-uploaded">✓ Selfie uploaded</p>
@@ -182,15 +144,12 @@ export default function KycVerification() {
                   <p className="font-medium mb-1">License/Certificate</p>
                   <p className="text-sm text-muted-foreground mb-3">Upload professional credentials</p>
                   
-                  <ObjectUploader
-                    maxNumberOfFiles={1}
-                    maxFileSize={10485760}
-                    onGetUploadParameters={getUploadParameters}
-                    onComplete={handleUploadComplete("professionalCredential")}
-                    buttonClassName="bg-primary text-primary-foreground"
+                  <SimpleFileUploader
+                    onUploadComplete={handleUploadComplete("professionalCredential")}
+                    acceptedTypes="image/*,.pdf"
                   >
                     <span data-testid="button-upload-credential">Choose File</span>
-                  </ObjectUploader>
+                  </SimpleFileUploader>
                   
                   {uploadedDocuments.professionalCredential && (
                     <p className="text-sm text-secondary mt-2" data-testid="text-credential-uploaded">✓ Credential uploaded</p>
