@@ -124,9 +124,6 @@ export default function AccountSettings() {
                     {user?.userType} Account
                   </p>
                 </div>
-                <Button variant="outline" size="sm" data-testid="button-edit-profile">
-                  Edit
-                </Button>
               </div>
             </CardContent>
           </Card>
