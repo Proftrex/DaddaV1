@@ -23,6 +23,15 @@ export default function AccountSettings() {
     retry: false,
     meta: { errorPolicy: 'ignore' }
   });
+
+  // Check KYC verification status
+  const { data: kycStatus } = useQuery<{
+    status: "pending" | "approved" | "rejected" | null;
+    reviewNotes?: string;
+  }>({
+    queryKey: ["/api/kyc/status"],
+    retry: false,
+  });
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -79,6 +88,35 @@ export default function AccountSettings() {
     },
   });
 
+  // Get verification button text and action based on KYC status
+  const getVerificationButton = () => {
+    if (kycStatus?.status === "approved") {
+      return {
+        label: "ACCOUNT VERIFIED",
+        action: () => setLocation("/kyc"),
+        description: "✓ Your account is fully verified",
+      };
+    } else if (kycStatus?.status === "pending") {
+      return {
+        label: "VERIFICATION PENDING",
+        action: () => setLocation("/kyc"),
+        description: "📋 Documents under review",
+      };
+    } else if (kycStatus?.status === "rejected") {
+      return {
+        label: "COMPLETE ACCOUNT VERIFICATION",
+        action: () => setLocation("/kyc"),
+        description: "❌ Resubmit verification documents",
+      };
+    } else {
+      return {
+        label: "COMPLETE ACCOUNT VERIFICATION",
+        action: () => setLocation("/kyc"),
+        description: "📝 Complete verification to access all features",
+      };
+    }
+  };
+
   const settingsGroups = [
     {
       title: "Account Information",
@@ -90,7 +128,7 @@ export default function AccountSettings() {
     {
       title: "Verification",
       items: [
-        { label: "KYC Verification", action: () => setLocation("/kyc"), description: user?.accountStatus === "active" ? "✓ Verified" : "Complete verification to access all features" },
+        getVerificationButton(),
       ],
     },
     {

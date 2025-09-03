@@ -9,6 +9,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { SimpleFileUploader } from "@/components/SimpleFileUploader";
 import { PhilippineAddressForm } from "@/components/PhilippineAddressForm";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { Badge } from "@/components/ui/badge";
 
@@ -16,6 +17,7 @@ export default function KycVerification() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [formData, setFormData] = useState({
     birthday: "",
     mothersMaidenName: "",
@@ -307,7 +309,10 @@ export default function KycVerification() {
 
             {kycStatus.status === "rejected" && (
               <Button 
-                onClick={() => window.location.reload()} 
+                onClick={() => {
+                  // Clear the kyc status query cache to allow resubmission
+                  queryClient.setQueryData(["/api/kyc/status"], null);
+                }} 
                 className="w-full"
                 data-testid="button-resubmit"
               >
