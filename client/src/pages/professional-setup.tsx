@@ -120,9 +120,16 @@ export default function ProfessionalSetup() {
   };
 
   const updateWorkHistory = (index: number, field: string, value: any) => {
-    const updated = workHistories.map((work, i) => 
-      i === index ? { ...work, [field]: value } : work
-    );
+    console.log('updateWorkHistory called:', { index, field, value });
+    const updated = workHistories.map((work, i) => {
+      if (i === index) {
+        const newWork = { ...work, [field]: value };
+        console.log('Updated work history item:', newWork);
+        return newWork;
+      }
+      return work;
+    });
+    console.log('All work histories after update:', updated);
     setWorkHistories(updated);
   };
 
@@ -393,10 +400,12 @@ export default function ProfessionalSetup() {
                             checked={work.isCurrentJob}
                             onChange={(e) => {
                               console.log('Checkbox clicked:', e.target.checked);
+                              console.log('Before update:', work.isCurrentJob);
                               updateWorkHistory(index, 'isCurrentJob', e.target.checked);
                               if (e.target.checked) {
                                 updateWorkHistory(index, 'endDate', '');
                               }
+                              console.log('After update should be:', e.target.checked);
                             }}
                             className="w-4 h-4 rounded"
                             data-testid={`checkbox-current-job-${index}`}
