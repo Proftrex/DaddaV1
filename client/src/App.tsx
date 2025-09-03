@@ -12,6 +12,7 @@ import ProfessionalDashboard from "@/pages/professional-dashboard";
 import ProfessionalSetup from "@/pages/professional-setup";
 import Chat from "@/pages/chat";
 import ProfessionalProfile from "@/pages/professional-profile";
+import UserProfile from "@/pages/user-profile";
 import AdminPanel from "@/pages/admin-panel";
 import KycVerification from "@/pages/kyc-verification";
 import AccountSettings from "@/pages/account-settings";
@@ -49,6 +50,7 @@ function Router() {
           <Route path="/professional-setup" component={ProfessionalSetup} />
           <Route path="/chat/:consultationId" component={Chat} />
           <Route path="/professional/:id" component={ProfessionalProfile} />
+          <Route path="/user-profile/:userId" component={UserProfile} />
           <Route path="/admin" component={AdminPanel} />
           <Route path="/kyc" component={KycVerification} />
           <Route path="/settings" component={AccountSettings} />

@@ -3,9 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Star } from "lucide-react";
+import { Star, Heart, Flag, BookOpen, MessageSquare, Phone, Video } from "lucide-react";
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { RatingModal } from "@/components/RatingModal";
+import BottomNav from "@/components/bottom-nav";
 
 interface Consultation {
   id: string;
@@ -36,6 +38,7 @@ interface Consultation {
 
 export default function History() {
   const { user } = useAuth();
+  const [, setLocation] = useLocation();
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [selectedConsultation, setSelectedConsultation] = useState<Consultation | null>(null);
 
@@ -114,21 +117,64 @@ export default function History() {
   };
 
   const renderStars = (rating: number | null) => {
-    if (!rating) return <span className="text-muted-foreground text-sm">Not rated</span>;
+    if (!rating) return <span className="text-muted-foreground text-xs">No rating</span>;
     
     return (
       <div className="flex items-center space-x-1">
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`w-4 h-4 ${
+            className={`w-3 h-3 ${
               star <= rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
             }`}
           />
         ))}
-        <span className="text-sm text-muted-foreground ml-1">({rating})</span>
+        <span className="text-xs text-muted-foreground ml-1">{rating}</span>
       </div>
     );
+  };
+
+  const getCommunicationIcon = (method: string) => {
+    switch (method) {
+      case 'chat':
+        return <MessageSquare className="w-3 h-3" />;
+      case 'voice':
+        return <Phone className="w-3 h-3" />;
+      case 'video':
+        return <Video className="w-3 h-3" />;
+      default:
+        return <MessageSquare className="w-3 h-3" />;
+    }
+  };
+
+  const handleCardClick = (consultation: Consultation) => {
+    // Navigate to profile page based on user type
+    const isUserSession = consultation.userId === user?.id;
+    if (isUserSession) {
+      // User viewing professional's profile
+      setLocation(`/professional/${consultation.professional.id}`);
+    } else {
+      // Professional viewing user's profile (we'll create this later)
+      setLocation(`/user-profile/${consultation.userId}`);
+    }
+  };
+
+  const handleFavoriteClick = (e: React.MouseEvent, consultationId: string) => {
+    e.stopPropagation();
+    // TODO: Implement favorites functionality
+    console.log('Add to favorites:', consultationId);
+  };
+
+  const handleReportClick = (e: React.MouseEvent, consultationId: string) => {
+    e.stopPropagation();
+    // TODO: Implement report functionality
+    console.log('Report:', consultationId);
+  };
+
+  const handleBookAgainClick = (e: React.MouseEvent, consultation: Consultation) => {
+    e.stopPropagation();
+    // Navigate to professional booking page
+    setLocation(`/professional/${consultation.professional.id}`);
   };
 
   return (
@@ -143,96 +189,85 @@ export default function History() {
             const isUserSession = consultation.userId === user?.id;
             const otherParty = isUserSession 
               ? consultation.professional.user
-              : { firstName: "Client", lastName: "" }; // For professionals viewing client sessions
+              : { firstName: "Client", lastName: "" };
 
-            const myRating = isUserSession ? consultation.userRating : consultation.professionalRating;
             const otherRating = isUserSession ? consultation.professionalRating : consultation.userRating;
-            const myReview = isUserSession ? consultation.userReview : consultation.professionalReview;
-            const otherReview = isUserSession ? consultation.professionalReview : consultation.userReview;
+            const displayName = isProfessional ? "Client" : `${otherParty.firstName} ${otherParty.lastName}`;
+            const amountText = isUserSession 
+              ? `Amount Spent: ₱${parseFloat(consultation.totalCost).toFixed(2)}`
+              : `Amount Earned: ₱${parseFloat(consultation.totalCost).toFixed(2)}`;
 
             return (
-              <Card key={consultation.id} className="border border-border" data-testid={`card-consultation-${consultation.id}`}>
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div className="space-y-1">
-                      <CardTitle className="text-lg" data-testid="text-other-party-name">
-                        {isProfessional ? "Client Consultation" : `${otherParty.firstName} ${otherParty.lastName}`}
-                      </CardTitle>
-                      <p className="text-sm text-muted-foreground">
-                        {consultation.professional.profession} • {consultation.professional.expertise}
-                      </p>
-                      <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                        <Badge variant="outline" className="text-xs">
-                          {consultation.communicationMethod}
-                        </Badge>
-                        <span>{formatDate(consultation.endTime)}</span>
-                        <span>•</span>
-                        <span>{formatDuration(consultation.durationMinutes)}</span>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-semibold text-primary" data-testid="text-total-cost">
-                        ₱{parseFloat(consultation.totalCost).toLocaleString()}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        ₱{consultation.rate}/{consultation.communicationMethod === 'chat' ? 'hr' : 'min'}
-                      </p>
-                    </div>
-                  </div>
-                </CardHeader>
-
-                <CardContent className="pt-0 space-y-4">
-                  {/* Ratings Section */}
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-1">
-                        <p className="text-sm font-medium">Your Rating:</p>
-                        {renderStars(myRating)}
-                      </div>
-                      {!myRating && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleRateClick(consultation)}
-                          data-testid={`button-rate-${consultation.id}`}
-                        >
-                          Rate Now
-                        </Button>
-                      )}
-                    </div>
-
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium">
-                        {isUserSession ? "Professional's Rating:" : "Client's Rating:"}
-                      </p>
-                      {renderStars(otherRating)}
-                    </div>
-                  </div>
-
-                  {/* Reviews Section */}
-                  {(myReview || otherReview) && (
-                    <div className="space-y-3 pt-3 border-t border-border">
-                      {myReview && (
-                        <div className="space-y-1">
-                          <p className="text-sm font-medium">Your Review:</p>
-                          <p className="text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg" data-testid="text-my-review">
-                            "{myReview}"
-                          </p>
-                        </div>
-                      )}
+              <Card 
+                key={consultation.id} 
+                className="border border-border cursor-pointer hover:bg-muted/20 transition-colors" 
+                onClick={() => handleCardClick(consultation)}
+                data-testid={`card-consultation-${consultation.id}`}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    {/* Left side: Name, Rating, Date/Time + Mode */}
+                    <div className="flex-1 space-y-2">
+                      {/* Name */}
+                      <h3 className="font-semibold text-base" data-testid="text-other-party-name">
+                        {displayName}
+                      </h3>
                       
-                      {otherReview && (
-                        <div className="space-y-1">
-                          <p className="text-sm font-medium">
-                            {isUserSession ? "Professional's Review:" : "Client's Review:"}
-                          </p>
-                          <p className="text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg" data-testid="text-other-review">
-                            "{otherReview}"
-                          </p>
+                      {/* Rating */}
+                      <div className="flex items-center space-x-1">
+                        <span className="text-xs text-muted-foreground">Rating:</span>
+                        {renderStars(otherRating)}
+                      </div>
+                      
+                      {/* Date/Time + Mode */}
+                      <div className="flex items-center space-x-2 text-xs text-muted-foreground">
+                        <div className="flex items-center space-x-1">
+                          {getCommunicationIcon(consultation.communicationMethod)}
+                          <span className="capitalize">{consultation.communicationMethod}</span>
                         </div>
-                      )}
+                        <span>•</span>
+                        <span>{formatDate(consultation.endTime)}</span>
+                      </div>
+                      
+                      {/* Amount */}
+                      <p className="text-sm font-medium text-primary" data-testid="text-amount">
+                        {amountText}
+                      </p>
                     </div>
-                  )}
+
+                    {/* Right side: Action Icons */}
+                    <div className="flex flex-col space-y-2 ml-4">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600"
+                        onClick={(e) => handleFavoriteClick(e, consultation.id)}
+                        data-testid={`button-favorite-${consultation.id}`}
+                      >
+                        <Heart className="w-4 h-4" />
+                      </Button>
+                      
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0 hover:bg-orange-50 hover:text-orange-600"
+                        onClick={(e) => handleReportClick(e, consultation.id)}
+                        data-testid={`button-report-${consultation.id}`}
+                      >
+                        <Flag className="w-4 h-4" />
+                      </Button>
+                      
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0 hover:bg-blue-50 hover:text-blue-600"
+                        onClick={(e) => handleBookAgainClick(e, consultation)}
+                        data-testid={`button-book-again-${consultation.id}`}
+                      >
+                        <BookOpen className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             );
@@ -253,6 +288,10 @@ export default function History() {
             isUserRating={selectedConsultation.userId === user?.id}
           />
         )}
+        
+        <BottomNav activeTab="history" userType={isProfessional ? "professional" : "personal"} />
+        
+        <div className="h-20"></div> {/* Spacer for fixed bottom nav */}
       </div>
     </div>
   );

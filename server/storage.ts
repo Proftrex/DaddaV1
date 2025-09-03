@@ -88,6 +88,10 @@ export interface IStorage {
   getWorkHistory(professionalId: string): Promise<WorkHistory[]>;
   updateWorkHistory(id: string, workHistoryData: Partial<InsertWorkHistory>): Promise<WorkHistory>;
   deleteWorkHistory(id: string): Promise<void>;
+  
+  // User profile and consultation history operations
+  checkConsultationHistoryBetweenUsers(userId1: string, userId2: string): Promise<boolean>;
+  getConsultationHistoryBetweenUsers(userId1: string, userId2: string): Promise<(Consultation & { professional: Professional & { user: User } })[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -694,6 +698,94 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(workHistory)
       .where(eq(workHistory.id, id));
+  }
+
+  // User profile and consultation history operations
+  async checkConsultationHistoryBetweenUsers(userId1: string, userId2: string): Promise<boolean> {
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(consultations)
+      .where(
+        or(
+          and(eq(consultations.userId, userId1), eq(consultations.professionalId, userId2)),
+          and(eq(consultations.userId, userId2), eq(consultations.professionalId, userId1))
+        )
+      );
+    
+    return (result[0]?.count || 0) > 0;
+  }
+
+  async getConsultationHistoryBetweenUsers(userId1: string, userId2: string): Promise<(Consultation & { professional: Professional & { user: User } })[]> {
+    const professionalUsers = alias(users, "professionalUsers");
+    
+    return await db
+      .select({
+        id: consultations.id,
+        userId: consultations.userId,
+        professionalId: consultations.professionalId,
+        communicationMethod: consultations.communicationMethod,
+        status: consultations.status,
+        startTime: consultations.startTime,
+        endTime: consultations.endTime,
+        durationMinutes: consultations.durationMinutes,
+        rate: consultations.rate,
+        totalCost: consultations.totalCost,
+        userRating: consultations.userRating,
+        professionalRating: consultations.professionalRating,
+        userReview: consultations.userReview,
+        professionalReview: consultations.professionalReview,
+        createdAt: consultations.createdAt,
+        updatedAt: consultations.updatedAt,
+        professional: {
+          id: professionals.id,
+          userId: professionals.userId,
+          profession: professionals.profession,
+          expertise: professionals.expertise,
+          yearsOfExperience: professionals.yearsOfExperience,
+          bio: professionals.bio,
+          chatRate: professionals.chatRate,
+          voiceRate: professionals.voiceRate,
+          videoRate: professionals.videoRate,
+          communicationMethods: professionals.communicationMethods,
+          availabilityStatus: professionals.availabilityStatus,
+          totalConsultations: professionals.totalConsultations,
+          averageRating: professionals.averageRating,
+          createdAt: professionals.createdAt,
+          updatedAt: professionals.updatedAt,
+          user: {
+            id: professionalUsers.id,
+            email: professionalUsers.email,
+            firstName: professionalUsers.firstName,
+            lastName: professionalUsers.lastName,
+            profileImageUrl: professionalUsers.profileImageUrl,
+            userType: professionalUsers.userType,
+            mobileNumber: professionalUsers.mobileNumber,
+            dateOfBirth: professionalUsers.dateOfBirth,
+            mothersMaidenName: professionalUsers.mothersMaidenName,
+            region: professionalUsers.region,
+            province: professionalUsers.province,
+            municipality: professionalUsers.municipality,
+            barangay: professionalUsers.barangay,
+            houseNumberStreet: professionalUsers.houseNumberStreet,
+            location: professionalUsers.location,
+            createdAt: professionalUsers.createdAt,
+            updatedAt: professionalUsers.updatedAt,
+          }
+        }
+      })
+      .from(consultations)
+      .innerJoin(professionals, eq(consultations.professionalId, professionals.id))
+      .innerJoin(professionalUsers, eq(professionals.userId, professionalUsers.id))
+      .where(
+        and(
+          or(
+            and(eq(consultations.userId, userId1), eq(consultations.professionalId, userId2)),
+            and(eq(consultations.userId, userId2), eq(consultations.professionalId, userId1))
+          ),
+          eq(consultations.status, "completed")
+        )
+      )
+      .orderBy(desc(consultations.endTime));
   }
 }
 

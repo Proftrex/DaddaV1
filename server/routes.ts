@@ -41,6 +41,81 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get user profile by ID (for viewing other user's profiles)
+  app.get('/api/users/:userId', isAuthenticated, async (req: any, res) => {
+    try {
+      const currentUserId = req.user.claims.sub;
+      const targetUserId = req.params.userId;
+      
+      // Users can only view profiles if they have had consultations together
+      // or if they are viewing their own profile
+      if (currentUserId === targetUserId) {
+        const user = await storage.getUser(targetUserId);
+        if (!user) {
+          return res.status(404).json({ message: "User not found" });
+        }
+        return res.json(user);
+      }
+      
+      // Check if they have consultation history together
+      const hasHistory = await storage.checkConsultationHistoryBetweenUsers(currentUserId, targetUserId);
+      if (!hasHistory) {
+        return res.status(403).json({ message: "Unauthorized to view this profile" });
+      }
+      
+      const user = await storage.getUser(targetUserId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Return limited profile information for privacy
+      const limitedProfile = {
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        profileImageUrl: user.profileImageUrl,
+        userType: user.userType,
+        createdAt: user.createdAt,
+        location: user.location,
+        barangay: user.barangay,
+        municipality: user.municipality,
+        province: user.province,
+      };
+      
+      res.json(limitedProfile);
+    } catch (error) {
+      console.error("Error fetching user profile:", error);
+      res.status(500).json({ message: "Failed to fetch user profile" });
+    }
+  });
+
+  // Get consultation history for a specific user (for professionals viewing clients)
+  app.get('/api/users/:userId/consultation-history', isAuthenticated, async (req: any, res) => {
+    try {
+      const currentUserId = req.user.claims.sub;
+      const targetUserId = req.params.userId;
+      const currentUser = await storage.getUser(currentUserId);
+      
+      // Only professionals can view client history, and only for their own clients
+      if (currentUser?.userType !== 'professional') {
+        return res.status(403).json({ message: "Only professionals can view client consultation history" });
+      }
+      
+      // Check if the professional has consultation history with this client
+      const hasHistory = await storage.checkConsultationHistoryBetweenUsers(currentUserId, targetUserId);
+      if (!hasHistory) {
+        return res.status(403).json({ message: "No consultation history with this user" });
+      }
+      
+      const consultations = await storage.getConsultationHistoryBetweenUsers(currentUserId, targetUserId);
+      res.json(consultations);
+    } catch (error) {
+      console.error("Error fetching user consultation history:", error);
+      res.status(500).json({ message: "Failed to fetch consultation history" });
+    }
+  });
+
   // Update user profile
   app.patch('/api/users/profile', isAuthenticated, async (req: any, res) => {
     try {
