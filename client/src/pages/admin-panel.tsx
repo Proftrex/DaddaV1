@@ -71,7 +71,7 @@ export default function AdminPanel() {
   const stats = [
     { label: "Total Users", value: "1,247", color: "text-primary" },
     { label: "Professionals", value: "89", color: "text-secondary" },
-    { label: "Total Revenue", value: "$47,892", color: "text-accent" },
+    { label: "Total Revenue", value: "₱47,892", color: "text-accent" },
     { label: "Pending Reports", value: "12", color: "text-destructive" },
   ];
 
@@ -279,7 +279,7 @@ export default function AdminPanel() {
       header: "Amount",
       accessorKey: "amount",
       cell: ({ row }: any) => (
-        <span className="font-medium">${parseFloat(row.original.amount).toFixed(2)}</span>
+        <span className="font-medium">₱{parseFloat(row.original.amount).toFixed(2)}</span>
       ),
     },
     {

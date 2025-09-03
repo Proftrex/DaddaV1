@@ -261,7 +261,7 @@ export default function ProfessionalDashboard() {
                       <div className="text-right">
                         <p className="font-semibold text-accent">Active</p>
                         <p className="text-sm text-muted-foreground">
-                          ${consultation.rate}/{consultation.communicationMethod === 'chat' ? 'hr' : 'min'}
+                          ₱{consultation.rate}/{consultation.communicationMethod === 'chat' ? 'hr' : 'min'}
                         </p>
                       </div>
                     </div>
