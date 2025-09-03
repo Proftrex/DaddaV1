@@ -306,59 +306,6 @@ export default function ProfessionalSetup() {
             </Card>
 
 
-            {/* Rates */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Service Rates (₱ per minute)</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div>
-                    <Label htmlFor="chatRate">Chat Rate (₱/hr)</Label>
-                    <Input
-                      id="chatRate"
-                      name="chatRate"
-                      type="number"
-                      step="0.01"
-                      min="1"
-                      placeholder="10.00"
-                      defaultValue={professional?.chatRate}
-                      required
-                      data-testid="input-chat-rate"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="voiceRate">Voice (₱/min)</Label>
-                    <Input
-                      id="voiceRate"
-                      name="voiceRate"
-                      type="number"
-                      step="0.01"
-                      min="1"
-                      placeholder="15.00"
-                      defaultValue={professional?.voiceRate}
-                      required
-                      data-testid="input-voice-rate"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="videoRate">Video (₱/min)</Label>
-                    <Input
-                      id="videoRate"
-                      name="videoRate"
-                      type="number"
-                      step="0.01"
-                      min="1"
-                      placeholder="20.00"
-                      defaultValue={professional?.videoRate}
-                      required
-                      data-testid="input-video-rate"
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
             {/* Work History */}
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
@@ -484,6 +431,59 @@ export default function ProfessionalSetup() {
                     </div>
                   ))
                 )}
+              </CardContent>
+            </Card>
+
+            {/* Service Rates */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Service Rates (₱ per minute)</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <Label htmlFor="chatRate">Chat Rate (₱/hr)</Label>
+                    <Input
+                      id="chatRate"
+                      name="chatRate"
+                      type="number"
+                      step="0.01"
+                      min="1"
+                      placeholder="10.00"
+                      defaultValue={professional?.chatRate}
+                      required
+                      data-testid="input-chat-rate"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="voiceRate">Voice (₱/min)</Label>
+                    <Input
+                      id="voiceRate"
+                      name="voiceRate"
+                      type="number"
+                      step="0.01"
+                      min="1"
+                      placeholder="15.00"
+                      defaultValue={professional?.voiceRate}
+                      required
+                      data-testid="input-voice-rate"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="videoRate">Video (₱/min)</Label>
+                    <Input
+                      id="videoRate"
+                      name="videoRate"
+                      type="number"
+                      step="0.01"
+                      min="1"
+                      placeholder="20.00"
+                      defaultValue={professional?.videoRate}
+                      required
+                      data-testid="input-video-rate"
+                    />
+                  </div>
+                </div>
               </CardContent>
             </Card>
 
