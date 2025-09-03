@@ -38,7 +38,11 @@ export function RatingModal({
         review: data.review,
         isUserRating,
       }),
-    onSuccess: async (response: any) => {
+    onSuccess: async (response: Response) => {
+      // Parse the response JSON
+      const responseData = await response.json();
+      console.log("Rating submission response:", responseData);
+      
       // Invalidate queries to update UI
       queryClient.invalidateQueries({ queryKey: ["/api/consultations/active"] });
       queryClient.invalidateQueries({ queryKey: ["/api/consultations/history"] });
@@ -49,22 +53,25 @@ export function RatingModal({
       onClose();
 
       // If payment was processed and callback provided, trigger payment modal
-      if (response.paymentProcessed && onPaymentProcessed) {
+      if (responseData.paymentProcessed && onPaymentProcessed) {
+        console.log("Payment was processed, triggering payment modal");
         // Get updated consultation details
         try {
-          const consultationData = await apiRequest(`/api/consultations/${consultationId}`, "GET");
+          const consultationResponse = await apiRequest(`/api/consultations/${consultationId}`, "GET");
+          const consultationData = await consultationResponse.json();
           onPaymentProcessed({
-            paymentProcessed: response.paymentProcessed,
-            paymentMessage: response.paymentMessage,
+            paymentProcessed: responseData.paymentProcessed,
+            paymentMessage: responseData.paymentMessage,
             consultation: consultationData
           });
         } catch (error) {
           console.error("Failed to fetch consultation details:", error);
         }
-      } else if (response.paymentMessage) {
+      } else if (responseData.paymentMessage) {
+        console.log("Payment not yet processed, showing toast");
         toast({
           title: "Rating Submitted",
-          description: response.paymentMessage,
+          description: responseData.paymentMessage,
           duration: 5000,
         });
       } else {
