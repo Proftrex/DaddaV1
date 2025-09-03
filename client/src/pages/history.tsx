@@ -193,6 +193,15 @@ export default function History() {
 
             const otherRating = isUserSession ? consultation.professionalRating : consultation.userRating;
             const displayName = isProfessional ? "Client" : `${otherParty.firstName} ${otherParty.lastName}`;
+            // Debug: Log the consultation data to see what's available
+            console.log('Consultation data:', {
+              id: consultation.id,
+              totalCost: consultation.totalCost,
+              rate: consultation.rate,
+              durationMinutes: consultation.durationMinutes,
+              status: consultation.status
+            });
+            
             // Use totalCost directly since payment was already processed
             const amount = consultation.totalCost ? parseFloat(consultation.totalCost.toString()) : 0;
             
