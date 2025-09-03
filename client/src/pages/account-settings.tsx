@@ -160,6 +160,9 @@ export default function AccountSettings() {
                       <p className="text-sm text-muted-foreground">
                         Switch to offer professional services
                       </p>
+                      <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                        💡 Note: You'll need to complete your professional profile setup to fully activate professional mode
+                      </p>
                     </div>
                     <Switch
                       checked={user?.userType === "professional"}
