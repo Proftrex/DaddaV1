@@ -49,9 +49,10 @@ export default function AccountSettings() {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       toast({
         title: "Professional mode activated",
-        description: "You can now offer professional services",
+        description: "Complete your professional profile to start receiving consultations",
       });
-      setLocation("/professional-dashboard");
+      // Redirect to professional setup instead of dashboard
+      setLocation("/professional-setup");
     },
     onError: (error: any) => {
       toast({
@@ -210,16 +211,6 @@ export default function AccountSettings() {
                       <p className="text-sm text-muted-foreground">
                         Switch to offer professional services
                       </p>
-                      {user?.userType === "personal" && (
-                        <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                          💡 Note: You'll need to complete your professional profile setup to fully activate professional mode
-                        </p>
-                      )}
-                      {user?.userType === "professional" && !professionalProfile?.profession && (
-                        <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                          ⚠️ Complete your professional profile to start receiving consultations
-                        </p>
-                      )}
                     </div>
                     <Switch
                       checked={user?.userType === "professional"}
