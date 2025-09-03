@@ -272,7 +272,7 @@ export default function ProfessionalSetup() {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <Label htmlFor="chatRate">Chat Rate</Label>
+                    <Label htmlFor="chatRate">Chat Rate (₱/hr)</Label>
                     <Input
                       id="chatRate"
                       name="chatRate"
@@ -286,7 +286,7 @@ export default function ProfessionalSetup() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="voiceRate">Voice Rate</Label>
+                    <Label htmlFor="voiceRate">Voice (₱/min)</Label>
                     <Input
                       id="voiceRate"
                       name="voiceRate"
@@ -300,7 +300,7 @@ export default function ProfessionalSetup() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="videoRate">Video Rate</Label>
+                    <Label htmlFor="videoRate">Video (₱/min)</Label>
                     <Input
                       id="videoRate"
                       name="videoRate"
