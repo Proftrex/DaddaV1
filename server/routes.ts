@@ -94,7 +94,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/professionals/register', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const professionalData = insertProfessionalSchema.parse(req.body);
+      
+      // Transform data to ensure correct types before validation
+      const transformedData = {
+        ...req.body,
+        yearsOfExperience: parseInt(req.body.yearsOfExperience),
+        chatRate: req.body.chatRate.toString(),
+        voiceRate: req.body.voiceRate.toString(),
+        videoRate: req.body.videoRate.toString(),
+      };
+      
+      const professionalData = insertProfessionalSchema.parse(transformedData);
       
       const professional = await storage.createProfessional({
         ...professionalData,
