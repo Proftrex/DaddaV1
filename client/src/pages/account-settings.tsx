@@ -69,28 +69,24 @@ export default function AccountSettings() {
 
   const settingsGroups = [
     {
-      title: "Account",
+      title: "Account Information",
       items: [
-        { label: "Profile Information", action: () => setLocation("/profile-information") },
-        ...(user?.userType === "professional" ? [{ label: "Professional Profile", action: () => setLocation("/professional-setup") }] : []),
+        { label: "Personal Details", action: () => setLocation("/profile-information"), description: "Full name, nickname, profile picture" },
+        ...(user?.userType === "professional" ? [{ label: "Professional Profile", action: () => setLocation("/professional-setup"), description: "Industry, specialization, rates" }] : []),
+      ],
+    },
+    {
+      title: "Verification",
+      items: [
+        { label: "KYC Verification", action: () => setLocation("/kyc"), description: user?.accountStatus === "active" ? "✓ Verified" : "Complete verification to access all features" },
+      ],
+    },
+    {
+      title: "Settings",
+      items: [
+        { label: "Notifications", action: () => {}, toggle: true, checked: true },
+        { label: "Privacy Settings", action: () => {} },
         { label: "Change Password", action: () => {} },
-        { label: "Two-Factor Authentication", action: () => {} },
-      ],
-    },
-    {
-      title: "Notifications",
-      items: [
-        { label: "Push Notifications", toggle: true, checked: true },
-        { label: "Email Notifications", toggle: true, checked: true },
-        { label: "SMS Notifications", toggle: true, checked: false },
-      ],
-    },
-    {
-      title: "Privacy",
-      items: [
-        { label: "Profile Visibility", action: () => {} },
-        { label: "Location Sharing", toggle: true, checked: true },
-        { label: "Online Status", toggle: true, checked: true },
       ],
     },
     {
@@ -223,12 +219,17 @@ export default function AccountSettings() {
                   <div className="space-y-4">
                     {group.items.map((item, itemIndex) => (
                       <div key={itemIndex} className="flex items-center justify-between">
-                        <div>
+                        <div className="flex-1">
                           <Label className="font-medium">{item.label}</Label>
+                          {(item as any).description && (
+                            <p className="text-sm text-muted-foreground mt-1">
+                              {(item as any).description}
+                            </p>
+                          )}
                         </div>
-                        {item.toggle ? (
+                        {(item as any).toggle ? (
                           <Switch
-                            defaultChecked={item.checked}
+                            defaultChecked={(item as any).checked}
                             data-testid={`switch-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
                           />
                         ) : (
@@ -252,24 +253,14 @@ export default function AccountSettings() {
           {/* Logout Section */}
           <Card className="mt-6">
             <CardContent className="p-6">
-              <div className="space-y-4">
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => setLocation("/kyc")}
-                  data-testid="button-kyc-verification"
-                >
-                  KYC Verification Status
-                </Button>
-                <Button
-                  variant="destructive"
-                  className="w-full"
-                  onClick={handleLogout}
-                  data-testid="button-logout"
-                >
-                  Sign Out
-                </Button>
-              </div>
+              <Button
+                variant="destructive"
+                className="w-full"
+                onClick={handleLogout}
+                data-testid="button-logout"
+              >
+                Sign Out
+              </Button>
             </CardContent>
           </Card>
 

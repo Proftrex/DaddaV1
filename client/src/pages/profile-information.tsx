@@ -90,35 +90,45 @@ export default function ProfileInformation() {
             <Card>
               <CardHeader>
                 <CardTitle>Personal Details</CardTitle>
+                <p className="text-sm text-muted-foreground">Basic information about yourself</p>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-sm text-muted-foreground">First Name</Label>
-                    <p className="font-medium" data-testid="text-first-name">
-                      {user?.firstName || "Not provided"}
+                    <Label className="text-sm text-muted-foreground">Full Name</Label>
+                    <p className="font-medium" data-testid="text-full-name">
+                      {user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : "Not provided"}
                     </p>
                   </div>
                   <div>
-                    <Label className="text-sm text-muted-foreground">Last Name</Label>
-                    <p className="font-medium" data-testid="text-last-name">
-                      {user?.lastName || "Not provided"}
+                    <Label className="text-sm text-muted-foreground">Nickname</Label>
+                    <p className="font-medium" data-testid="text-nickname">
+                      {user?.firstName || "Not set"}
                     </p>
                   </div>
                 </div>
                 
                 <div>
-                  <Label className="text-sm text-muted-foreground">Email</Label>
+                  <Label className="text-sm text-muted-foreground">Email Address</Label>
                   <p className="font-medium" data-testid="text-email">
                     {user?.email}
                   </p>
                 </div>
 
                 <div>
-                  <Label className="text-sm text-muted-foreground">Mobile Number</Label>
-                  <p className="font-medium" data-testid="text-mobile">
-                    {user?.mobileNumber || "Not provided"}
-                  </p>
+                  <Label className="text-sm text-muted-foreground">Profile Picture</Label>
+                  <div className="flex items-center gap-3 mt-2">
+                    <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center overflow-hidden">
+                      {user?.profileImageUrl ? (
+                        <img src={user.profileImageUrl} alt="Profile" className="w-full h-full object-cover" />
+                      ) : (
+                        <span className="text-sm font-medium">{user?.firstName?.[0] || 'U'}</span>
+                      )}
+                    </div>
+                    <Button variant="outline" size="sm" onClick={() => setLocation("/profile-picture-edit")}>
+                      {user?.profileImageUrl ? 'Change Picture' : 'Add Picture'}
+                    </Button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">

@@ -1,16 +1,30 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLocation } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { SimpleFileUploader } from "@/components/SimpleFileUploader";
+import { PhilippineAddressForm } from "@/components/PhilippineAddressForm";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function KycVerification() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { user } = useAuth();
+  const [formData, setFormData] = useState({
+    birthday: "",
+    mothersMaidenName: "",
+    contactNumber: "",
+    region: "",
+    province: "",
+    municipality: "",
+    barangay: "",
+    houseNumberStreet: "",
+  });
   const [uploadedDocuments, setUploadedDocuments] = useState({
     idDocument: "",
     selfie: "",
@@ -53,6 +67,20 @@ export default function KycVerification() {
     }));
   };
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData(prev => ({
+      ...prev,
+      [e.target.name]: e.target.value
+    }));
+  };
+
+  const handleAddressChange = (addressData: any) => {
+    setFormData(prev => ({
+      ...prev,
+      ...addressData
+    }));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -65,7 +93,17 @@ export default function KycVerification() {
       return;
     }
 
+    if (!formData.birthday || !formData.mothersMaidenName || !formData.contactNumber) {
+      toast({
+        title: "Missing information",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
     submitKycMutation.mutate({
+      ...formData,
       idDocumentUrl: uploadedDocuments.idDocument,
       selfieUrl: uploadedDocuments.selfie,
       professionalCredentialUrl: uploadedDocuments.professionalCredential || null,
@@ -194,84 +232,128 @@ export default function KycVerification() {
           </div>
           
           <form onSubmit={handleSubmit} className="space-y-6" data-testid="form-kyc">
-            {/* Document Upload */}
-            <div className="space-y-4">
-              <h3 className="font-semibold">Identity Document</h3>
-              <Card className="border-2 border-dashed border-border">
-                <CardContent className="p-6 text-center">
-                  <div className="text-4xl mb-2">📄</div>
-                  <p className="font-medium mb-1">Upload ID Document</p>
-                  <p className="text-sm text-muted-foreground mb-3">Driver's license, passport, or national ID</p>
-                  
+            {/* Personal Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Personal Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="birthday">Birthday *</Label>
+                    <Input
+                      id="birthday"
+                      name="birthday"
+                      type="date"
+                      value={formData.birthday}
+                      onChange={handleInputChange}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="contactNumber">Contact Number *</Label>
+                    <Input
+                      id="contactNumber"
+                      name="contactNumber"
+                      type="tel"
+                      placeholder="09XXXXXXXXX"
+                      value={formData.contactNumber}
+                      onChange={handleInputChange}
+                      required
+                    />
+                  </div>
+                </div>
+                
+                <div>
+                  <Label htmlFor="mothersMaidenName">Mother's Maiden Name *</Label>
+                  <Input
+                    id="mothersMaidenName"
+                    name="mothersMaidenName"
+                    type="text"
+                    placeholder="Enter mother's maiden name"
+                    value={formData.mothersMaidenName}
+                    onChange={handleInputChange}
+                    required
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Address */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Full Address</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <PhilippineAddressForm
+                  onAddressChange={handleAddressChange}
+                  initialData={{
+                    region: formData.region,
+                    province: formData.province,
+                    municipality: formData.municipality,
+                    barangay: formData.barangay,
+                    houseNumberStreet: formData.houseNumberStreet,
+                  }}
+                />
+              </CardContent>
+            </Card>
+
+            {/* Document Uploads */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Document Verification</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label className="text-base font-medium">Upload ID *</Label>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    Upload a clear photo of your valid government-issued ID
+                  </p>
                   <SimpleFileUploader
                     onUploadComplete={handleUploadComplete("idDocument")}
-                    acceptedTypes="image/*,.pdf"
-                  >
-                    <span data-testid="button-upload-id">Choose File</span>
-                  </SimpleFileUploader>
-                  
+                    acceptedTypes="image/*"
+                    maxSizeMB={10}
+                    uploadPath="kyc-documents"
+                    placeholder="Upload Government ID"
+                  />
                   {uploadedDocuments.idDocument && (
-                    <p className="text-sm text-secondary mt-2" data-testid="text-id-uploaded">✓ Document uploaded</p>
+                    <p className="text-sm text-green-600 mt-2" data-testid="text-id-uploaded">✓ ID uploaded</p>
                   )}
-                </CardContent>
-              </Card>
-            </div>
-            
-            {/* Selfie Verification */}
-            <div className="space-y-4">
-              <h3 className="font-semibold">Selfie Verification</h3>
-              <Card className="border-2 border-dashed border-border">
-                <CardContent className="p-6 text-center">
-                  <div className="text-4xl mb-2">🤳</div>
-                  <p className="font-medium mb-1">Take a Selfie</p>
-                  <p className="text-sm text-muted-foreground mb-3">Hold your ID next to your face</p>
-                  
+                </div>
+
+                <div>
+                  <Label className="text-base font-medium">Upload Live Selfie *</Label>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    Take a clear selfie holding your ID next to your face
+                  </p>
                   <SimpleFileUploader
                     onUploadComplete={handleUploadComplete("selfie")}
                     acceptedTypes="image/*"
-                  >
-                    <span data-testid="button-upload-selfie">Upload Selfie</span>
-                  </SimpleFileUploader>
-                  
+                    maxSizeMB={10}
+                    uploadPath="kyc-documents"
+                    placeholder="Upload Live Selfie"
+                  />
                   {uploadedDocuments.selfie && (
-                    <p className="text-sm text-secondary mt-2" data-testid="text-selfie-uploaded">✓ Selfie uploaded</p>
+                    <p className="text-sm text-green-600 mt-2" data-testid="text-selfie-uploaded">✓ Selfie uploaded</p>
                   )}
-                </CardContent>
-              </Card>
-            </div>
-            
-            {/* Professional Documents (optional) */}
-            <div className="space-y-4">
-              <h3 className="font-semibold">Professional Credentials (Optional)</h3>
-              <Card className="border-2 border-dashed border-border">
-                <CardContent className="p-6 text-center">
-                  <div className="text-4xl mb-2">📜</div>
-                  <p className="font-medium mb-1">License/Certificate</p>
-                  <p className="text-sm text-muted-foreground mb-3">Upload professional credentials</p>
-                  
+                </div>
+
+                <div>
+                  <Label className="text-base font-medium">Upload Professional Certification (Optional)</Label>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    Upload professional licenses or certifications if applicable
+                  </p>
                   <SimpleFileUploader
                     onUploadComplete={handleUploadComplete("professionalCredential")}
-                    acceptedTypes="image/*,.pdf"
-                  >
-                    <span data-testid="button-upload-credential">Choose File</span>
-                  </SimpleFileUploader>
-                  
+                    acceptedTypes="image/*,application/pdf"
+                    maxSizeMB={10}
+                    uploadPath="kyc-documents"
+                    placeholder="Upload Professional Credential"
+                  />
                   {uploadedDocuments.professionalCredential && (
-                    <p className="text-sm text-secondary mt-2" data-testid="text-credential-uploaded">✓ Credential uploaded</p>
+                    <p className="text-sm text-green-600 mt-2" data-testid="text-credential-uploaded">✓ Credential uploaded</p>
                   )}
-                </CardContent>
-              </Card>
-            </div>
-            
-            <Card className="bg-muted">
-              <CardContent className="p-4">
-                <h4 className="font-medium mb-2">📊 Why do we need this?</h4>
-                <ul className="text-sm text-muted-foreground space-y-1">
-                  <li>• Verify your identity to keep our community safe</li>
-                  <li>• Comply with regulatory requirements</li>
-                  <li>• Build trust between users and professionals</li>
-                  <li>• Enable secure payments</li>
-                </ul>
+                </div>
               </CardContent>
             </Card>
             
