@@ -58,10 +58,14 @@ export default function Chat() {
     // This ensures we show the waiting screen, not old active sessions
     const userPendingConsultations = safePendingConsultations.filter((c: any) => c.userId === user?.id);
     
+    console.log("User ID:", user?.id);
+    console.log("User pending consultations found:", userPendingConsultations);
+    
     if (userPendingConsultations.length > 0) {
       // Show the most recent pending consultation
       consultation = userPendingConsultations.sort((a: any, b: any) => 
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+      console.log("Selected pending consultation:", consultation);
     }
     // Do not fall back to active consultations - force user to create new request
   } else {
