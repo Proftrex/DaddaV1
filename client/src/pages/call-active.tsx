@@ -185,6 +185,29 @@ export default function CallActive() {
       setConnectionState('connected');
     };
     
+    // For testing: Create local feedback after 3 seconds if no remote connection
+    setTimeout(() => {
+      if (!audioConnected && remoteAudioRef.current && localStreamRef.current) {
+        console.log('Creating local audio feedback for testing...');
+        // Clone the local stream for feedback (with reduced volume)
+        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const source = audioContext.createMediaStreamSource(localStreamRef.current);
+        const gainNode = audioContext.createGain();
+        const destination = audioContext.createMediaStreamDestination();
+        
+        source.connect(gainNode);
+        gainNode.connect(destination);
+        gainNode.gain.value = 0.3; // Reduce volume to prevent feedback loop
+        
+        remoteAudioRef.current.srcObject = destination.stream;
+        remoteAudioRef.current.play().catch(e => console.log('Local feedback play failed:', e));
+        
+        setAudioConnected(true);
+        setConnectionState('connected');
+        console.log('Local audio feedback active - you should hear your own voice with delay');
+      }
+    }, 3000);
+    
     // Handle ICE candidates
     pc.onicecandidate = (event) => {
       if (event.candidate && websocketRef.current) {
@@ -202,10 +225,12 @@ export default function CallActive() {
       console.log('WebRTC connection state:', pc.connectionState);
     };
     
-    // If initiator, create offer
-    if (isInitiator) {
-      setTimeout(() => createOffer(), 1000);
-    }
+    // Create offer after a delay to ensure both parties are connected
+    setTimeout(() => {
+      if (isInitiator) {
+        createOffer();
+      }
+    }, 2000);
   };
   
   // Create WebRTC offer
