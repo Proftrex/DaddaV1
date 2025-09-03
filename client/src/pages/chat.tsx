@@ -35,7 +35,7 @@ export default function Chat() {
     refetchInterval: 2000, // Check for status updates frequently
   });
 
-  const consultations = [...activeConsultations, ...pendingConsultations];
+  const consultations = [...(activeConsultations || []), ...(pendingConsultations || [])];
 
   // Handle fallback case when consultationId is "pending"
   let consultation;
