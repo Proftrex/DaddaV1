@@ -997,7 +997,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/favorites', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const result = insertUserFavoriteSchema.safeParse(req.body);
+      
+      // Add userId to request body for schema validation
+      const bodyWithUserId = { ...req.body, userId };
+      const result = insertUserFavoriteSchema.safeParse(bodyWithUserId);
       
       if (!result.success) {
         return res.status(400).json({ errors: result.error.errors });
