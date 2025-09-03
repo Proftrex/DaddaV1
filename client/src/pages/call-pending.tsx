@@ -18,7 +18,14 @@ export default function CallPending() {
     refetchInterval: 1000, // Poll every second to check for acceptance
   });
 
+  // Also check for active consultations in case the call was just accepted
+  const { data: activeConsultations = [] } = useQuery({
+    queryKey: ["/api/consultations/active"],
+    refetchInterval: 1000,
+  });
+
   const pendingCall = pendingConsultations.find((c: any) => c.communicationMethod === 'voice');
+  const activeCall = activeConsultations.find((c: any) => c.communicationMethod === 'voice');
 
   const cancelCallMutation = useMutation({
     mutationFn: async () => {
@@ -53,13 +60,24 @@ export default function CallPending() {
     return () => clearInterval(timer);
   }, [timeRemaining, callStatus, pendingCall, cancelCallMutation]);
 
-  // Check if call was accepted
+  // Check if call was accepted (either from pending status change or active consultation)
   useEffect(() => {
     if (pendingCall && pendingCall.status === 'active') {
       setCallStatus('accepted');
       setLocation('/call/active');
+    } else if (activeCall && activeCall.status === 'active') {
+      // Call found in active consultations - redirect immediately
+      setCallStatus('accepted');
+      setLocation('/call/active');
     }
-  }, [pendingCall, setLocation]);
+  }, [pendingCall, activeCall, setLocation]);
+
+  // If no pending call but we have an active call, redirect immediately
+  useEffect(() => {
+    if (!pendingCall && activeCall && activeCall.status === 'active') {
+      setLocation('/call/active');
+    }
+  }, [pendingCall, activeCall, setLocation]);
 
   const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
