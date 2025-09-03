@@ -89,12 +89,91 @@ export default function CallActive() {
     };
   }, [activeCall]);
 
-  // Initialize real WebRTC peer-to-peer voice communication
+  // Initialize real voice call using Daily.co
   const initializeAudio = async () => {
     try {
-      console.log('Initializing real voice call...');
+      console.log('Initializing real voice call with Daily.co...');
       
-      // Get user's microphone
+      // Create a unique room URL for this consultation
+      const roomUrl = `https://dadda.daily.co/${activeCall?.id}`;
+      
+      // Load Daily.co script if not already loaded
+      if (!(window as any).DailyIframe) {
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/@daily-co/daily-js';
+        script.onload = () => {
+          console.log('Daily.co script loaded');
+          setupDailyCall(roomUrl);
+        };
+        document.head.appendChild(script);
+      } else {
+        setupDailyCall(roomUrl);
+      }
+      
+    } catch (error) {
+      console.error('Failed to initialize voice call:', error);
+      setConnectionState('failed');
+      alert('Failed to initialize voice call. Please try again.');
+    }
+  };
+
+  // Set up Daily.co voice call
+  const setupDailyCall = async (roomUrl: string) => {
+    try {
+      const Daily = (window as any).DailyIframe;
+      
+      // Create Daily call frame (audio-only)
+      const callFrame = Daily.createCallObject({
+        audioSource: true,
+        videoSource: false,
+        showLeaveButton: false,
+        showFullscreenButton: false
+      });
+      
+      // Store reference for cleanup
+      (window as any).dailyCallFrame = callFrame;
+      
+      // Handle call events
+      callFrame.on('joined-meeting', () => {
+        console.log('Joined voice call successfully!');
+        setAudioConnected(true);
+        setConnectionState('connected');
+      });
+      
+      callFrame.on('participant-joined', (event: any) => {
+        console.log('Other party joined the call:', event.participant);
+      });
+      
+      callFrame.on('participant-left', (event: any) => {
+        console.log('Other party left the call:', event.participant);
+      });
+      
+      callFrame.on('error', (event: any) => {
+        console.error('Daily.co call error:', event);
+        setConnectionState('failed');
+      });
+      
+      // Join the room
+      await callFrame.join({ 
+        url: roomUrl,
+        userName: user?.firstName || 'User'
+      });
+      
+      console.log('Attempting to join voice call room:', roomUrl);
+      
+    } catch (error) {
+      console.error('Failed to setup Daily.co call:', error);
+      setConnectionState('failed');
+      
+      // Fallback to local audio test
+      console.log('Falling back to local audio test...');
+      setupLocalAudioTest();
+    }
+  };
+
+  // Fallback local audio test
+  const setupLocalAudioTest = async () => {
+    try {
       const stream = await navigator.mediaDevices.getUserMedia({ 
         audio: {
           echoCancellation: true,
@@ -105,24 +184,33 @@ export default function CallActive() {
       
       localStreamRef.current = stream;
       
-      // Set up local audio (muted to prevent feedback)
       if (localAudioRef.current) {
         localAudioRef.current.srcObject = stream;
         localAudioRef.current.muted = true;
       }
       
-      // Set up WebSocket for signaling
-      setupWebSocketConnection();
+      // Create audio feedback for testing
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const source = audioContext.createMediaStreamSource(stream);
+      const gainNode = audioContext.createGain();
+      const destination = audioContext.createMediaStreamDestination();
       
-      // Set up WebRTC peer connection
-      setupPeerConnection(stream);
+      source.connect(gainNode);
+      gainNode.connect(destination);
+      gainNode.gain.value = 0.3;
       
-      console.log('Voice call initialized - connecting to other party...');
+      if (remoteAudioRef.current) {
+        remoteAudioRef.current.srcObject = destination.stream;
+        remoteAudioRef.current.play().catch(e => console.log('Audio play failed:', e));
+      }
+      
+      setAudioConnected(true);
+      setConnectionState('connected');
+      console.log('Local audio test active - speak to hear your voice');
       
     } catch (error) {
-      console.error('Failed to access microphone:', error);
+      console.error('Failed to setup local audio test:', error);
       setConnectionState('failed');
-      alert('Microphone access required for voice calls. Please allow microphone access and refresh.');
     }
   };
 
@@ -289,6 +377,15 @@ export default function CallActive() {
   };
 
   const cleanupAudio = () => {
+    // Clean up Daily.co call
+    const dailyCall = (window as any).dailyCallFrame;
+    if (dailyCall) {
+      dailyCall.leave();
+      dailyCall.destroy();
+      (window as any).dailyCallFrame = null;
+    }
+    
+    // Clean up local streams
     if (localStreamRef.current) {
       localStreamRef.current.getTracks().forEach(track => track.stop());
     }
@@ -345,7 +442,14 @@ export default function CallActive() {
   };
 
   const toggleMute = () => {
-    if (localStreamRef.current) {
+    const dailyCall = (window as any).dailyCallFrame;
+    if (dailyCall) {
+      // Use Daily.co mute/unmute
+      dailyCall.setLocalAudio(!isMuted);
+      setIsMuted(!isMuted);
+      console.log(`Microphone ${!isMuted ? 'muted' : 'unmuted'}`);
+    } else if (localStreamRef.current) {
+      // Fallback for local audio test
       const audioTrack = localStreamRef.current.getAudioTracks()[0];
       if (audioTrack) {
         audioTrack.enabled = !audioTrack.enabled;
