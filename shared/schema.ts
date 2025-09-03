@@ -64,6 +64,7 @@ export const professionals = pgTable("professionals", {
   profession: text("profession").notNull(),
   expertise: text("expertise").notNull(),
   yearsOfExperience: integer("years_of_experience").notNull(),
+  workingHistory: text("working_history"),
   bio: text("bio"),
   chatRate: decimal("chat_rate", { precision: 10, scale: 2 }).notNull(), // per hour
   voiceRate: decimal("voice_rate", { precision: 10, scale: 2 }).notNull(), // per minute  
