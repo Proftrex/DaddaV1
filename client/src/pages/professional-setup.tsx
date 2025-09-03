@@ -246,44 +246,6 @@ export default function ProfessionalSetup() {
               </CardContent>
             </Card>
 
-            {/* Expertise */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Areas of Expertise</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <Select onValueChange={addExpertise}>
-                  <SelectTrigger data-testid="select-expertise">
-                    <SelectValue placeholder="Add an area of expertise" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {expertiseOptions
-                      .filter(option => !selectedExpertise.includes(option))
-                      .map((option) => (
-                        <SelectItem key={option} value={option}>
-                          {option}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
-
-                {selectedExpertise.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {selectedExpertise.map((expertise) => (
-                      <Badge
-                        key={expertise}
-                        variant="secondary"
-                        className="cursor-pointer"
-                        onClick={() => removeExpertise(expertise)}
-                        data-testid={`badge-expertise-${expertise.toLowerCase().replace(/\s+/g, '-')}`}
-                      >
-                        {expertise} ×
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
 
             {/* Rates */}
             <Card>
