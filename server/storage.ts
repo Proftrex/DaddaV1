@@ -215,7 +215,7 @@ export class DatabaseStorage implements IStorage {
         return {
           ...result.professionals,
           totalConsultations: stats.totalConsultations,
-          averageRating: stats.averageRating.toString(),
+          averageRating: Number(stats.averageRating).toFixed(1),
           user: result.users,
         };
       })
