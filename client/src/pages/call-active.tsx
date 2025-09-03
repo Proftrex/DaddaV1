@@ -86,12 +86,20 @@ export default function CallActive() {
           ? `${activeCall.professional.user.firstName} ${activeCall.professional.user.lastName}`
           : "Client";
         
+        console.log("Setting up rating modal for:", targetName);
         setRatingTarget({ 
           name: targetName, 
           isUserRating: isUserSession 
         });
         setShowRatingModal(true);
         setHasShownRatingModal(true);
+        console.log("Rating modal should now be visible");
+      } else {
+        console.log("Rating modal NOT shown because:", {
+          hasActiveCall: !!activeCall,
+          hasUser: !!user?.id,
+          hasShownBefore: hasShownRatingModal
+        });
       }
       
       console.log("Call ended successfully, rating modal should appear");
