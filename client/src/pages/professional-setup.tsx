@@ -69,14 +69,17 @@ export default function ProfessionalSetup() {
 
   // Set industry and profession when professional data loads
   useEffect(() => {
-    if (professional?.profession && !selectedIndustry) {
+    if (professional?.profession) {
+      console.log("Loading profession data:", professional.profession);
       const industry = findIndustryByProfession(professional.profession);
+      console.log("Found industry for profession:", industry);
       if (industry) {
         setSelectedIndustry(industry);
         setSelectedProfession(professional.profession);
+        console.log("Set industry and profession:", industry, professional.profession);
       }
     }
-  }, [professional, selectedIndustry]);
+  }, [professional]);
 
   // Load existing work history into state
   useEffect(() => {
