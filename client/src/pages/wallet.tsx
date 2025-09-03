@@ -45,7 +45,7 @@ export default function Wallet() {
 
   const createPaymentIntentMutation = useMutation({
     mutationFn: async (amount: number) => {
-      const response = await apiRequest("POST", "/api/wallet/create-payment-intent", { amount });
+      const response = await apiRequest("/api/wallet/create-payment-intent", "POST", { amount });
       return response.json();
     },
     onSuccess: (data) => {
@@ -64,7 +64,7 @@ export default function Wallet() {
 
   const confirmDepositMutation = useMutation({
     mutationFn: async (data: { paymentIntentId: string; amount: number }) => {
-      const response = await apiRequest("POST", "/api/wallet/deposit", data);
+      const response = await apiRequest("/api/wallet/deposit", "POST", data);
       return response.json();
     },
     onSuccess: () => {

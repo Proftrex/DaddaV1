@@ -98,7 +98,7 @@ export default function ProfessionalSetup() {
 
   const updateProfessionalMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await apiRequest("PATCH", "/api/professionals/profile", data);
+      const response = await apiRequest("/api/professionals/profile", "PATCH", data);
       return response.json();
     },
     onSuccess: () => {
@@ -146,7 +146,7 @@ export default function ProfessionalSetup() {
       if (workHistories.length > 0) {
         for (const workHistory of workHistories) {
           if (workHistory.companyName && workHistory.jobTitle) {
-            await apiRequest("POST", "/api/professionals/work-history", workHistory);
+            await apiRequest("/api/professionals/work-history", "POST", workHistory);
           }
         }
       }

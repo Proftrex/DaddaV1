@@ -20,7 +20,7 @@ export default function ProfileInformation() {
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await apiRequest("PATCH", "/api/users/profile", data);
+      const response = await apiRequest("/api/users/profile", "PATCH", data);
       return response.json();
     },
     onSuccess: () => {

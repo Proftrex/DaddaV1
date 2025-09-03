@@ -65,7 +65,7 @@ export default function AccountSettings() {
 
   const switchAccountTypeMutation = useMutation({
     mutationFn: async (newType: "personal" | "professional") => {
-      const response = await apiRequest("PATCH", "/api/users/account-type", { userType: newType });
+      const response = await apiRequest("/api/users/account-type", "PATCH", { userType: newType });
       return response.json();
     },
     onSuccess: (_, newType) => {

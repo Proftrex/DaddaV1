@@ -30,7 +30,7 @@ export default function ProfessionalProfile() {
 
   const startChatMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("POST", "/api/consultations/start", {
+      const response = await apiRequest("/api/consultations/start", "POST", {
         professionalId: professional.id,
         communicationMethod: "chat",
         rate: professional.chatRate,

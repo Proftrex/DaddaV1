@@ -45,7 +45,7 @@ export default function KycVerification() {
 
   const submitKycMutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("POST", "/api/kyc/submit", data);
+      await apiRequest("/api/kyc/submit", "POST", data);
     },
     onSuccess: () => {
       toast({

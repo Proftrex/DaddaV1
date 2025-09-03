@@ -60,7 +60,7 @@ export function SimpleFileUploader({
       setUploadProgress(100);
 
       // Set ACL policy for KYC document
-      const aclResponse = await apiRequest("PUT", "/api/documents/kyc", { 
+      const aclResponse = await apiRequest("/api/documents/kyc", "PUT", { 
         documentURL: uploadURL 
       });
       const aclData = await aclResponse.json();

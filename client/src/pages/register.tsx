@@ -23,7 +23,7 @@ export default function Register() {
 
   const userRegisterMutation = useMutation({
     mutationFn: async (data: any) => {
-      await apiRequest("POST", "/api/users/register", data);
+      await apiRequest("/api/users/register", "POST", data);
     },
     onSuccess: () => {
       toast({
@@ -44,7 +44,7 @@ export default function Register() {
   const professionalRegisterMutation = useMutation({
     mutationFn: async (data: any) => {
       // First register as user
-      await apiRequest("POST", "/api/users/register", {
+      await apiRequest("/api/users/register", "POST", {
         userType: "professional",
         firstName: data.firstName,
         lastName: data.lastName,
@@ -58,7 +58,7 @@ export default function Register() {
       });
       
       // Then create professional profile
-      await apiRequest("POST", "/api/professionals/register", {
+      await apiRequest("/api/professionals/register", "POST", {
         profession: data.profession,
         expertise: data.expertise,
         yearsOfExperience: parseInt(data.yearsOfExperience),

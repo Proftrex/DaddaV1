@@ -44,7 +44,7 @@ export default function Chat() {
   const { data: pendingConsultationsData = [], isError: pendingError } = useQuery({
     queryKey: ["/api/consultations/pending"], 
     queryFn: async () => {
-      const response = await apiRequest("GET", "/api/consultations/pending?userType=user");
+      const response = await apiRequest("/api/consultations/pending?userType=user", "GET");
       const result = await response.json();
       console.log("API response for pending consultations:", result);
       return result;
@@ -123,7 +123,7 @@ export default function Chat() {
 
   const sendMessageMutation = useMutation({
     mutationFn: async (messageText: string) => {
-      await apiRequest("POST", `/api/chat/${consultationId}/messages`, {
+      await apiRequest(`/api/chat/${consultationId}/messages`, "POST", {
         message: messageText,
       });
     },
@@ -153,7 +153,7 @@ export default function Chat() {
         totalCost = durationMinutes * parseFloat(consultation.rate);
       }
       
-      await apiRequest("POST", `/api/consultations/${consultationId}/end`, {
+      await apiRequest(`/api/consultations/${consultationId}/end`, "POST", {
         durationMinutes,
         totalCost,
       });
@@ -430,7 +430,7 @@ function PendingConsultationScreen({ consultation }: { consultation: any }) {
 
   const cancelMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", `/api/consultations/${consultation.id}/cancel`);
+      await apiRequest(`/api/consultations/${consultation.id}/cancel`, "POST");
     },
     onSuccess: () => {
       toast({

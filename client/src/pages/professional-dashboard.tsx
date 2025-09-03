@@ -83,7 +83,7 @@ export default function ProfessionalDashboard() {
     mutationFn: async (status: "available" | "busy" | "offline") => {
       if (!professional?.id) throw new Error("Professional profile not found");
       
-      await apiRequest("PATCH", `/api/professionals/${professional.id}/availability`, {
+      await apiRequest(`/api/professionals/${professional.id}/availability`, "PATCH", {
         status,
       });
     },
@@ -331,7 +331,7 @@ function PendingRequestCard({ consultation }: { consultation: any }) {
 
   const acceptMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", `/api/consultations/${consultation.id}/accept`);
+      await apiRequest(`/api/consultations/${consultation.id}/accept`, "POST");
     },
     onSuccess: () => {
       toast({
@@ -353,7 +353,7 @@ function PendingRequestCard({ consultation }: { consultation: any }) {
 
   const declineMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", `/api/consultations/${consultation.id}/cancel`);
+      await apiRequest(`/api/consultations/${consultation.id}/cancel`, "POST");
     },
     onSuccess: () => {
       toast({
