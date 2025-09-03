@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Phone, PhoneOff, Mic, MicOff } from "lucide-react";
+import { Phone, PhoneOff, Mic, MicOff, Volume2, PhoneCall } from "lucide-react";
 import { RatingModal } from "@/components/RatingModal";
 import { PaymentConfirmationModal } from "@/components/PaymentConfirmationModal";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 export default function CallActive() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const [callDuration, setCallDuration] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [callStartTime] = useState(Date.now());
@@ -30,6 +31,8 @@ export default function CallActive() {
   const [audioConnected, setAudioConnected] = useState(false);
   const [connectionState, setConnectionState] = useState<string>('connecting');
   const [isInitiator, setIsInitiator] = useState(false);
+  const [outputMode, setOutputMode] = useState<'speaker' | 'handset'>('handset');
+  const [audioOutputs, setAudioOutputs] = useState<MediaDeviceInfo[]>([]);
 
   // Get active consultation
   const { data: activeConsultations = [] } = useQuery({
@@ -134,10 +137,14 @@ export default function CallActive() {
       (window as any).dailyCallFrame = callFrame;
       
       // Handle call events
-      callFrame.on('joined-meeting', () => {
+      callFrame.on('joined-meeting', async () => {
         console.log('Joined voice call successfully!');
         setAudioConnected(true);
         setConnectionState('connected');
+        
+        // Set up audio output devices after joining
+        await setupAudioOutputDevices();
+        await applyOutputDevice(outputMode);
       });
       
       callFrame.on('participant-joined', (event: any) => {
@@ -213,10 +220,112 @@ export default function CallActive() {
       setConnectionState('connected');
       console.log('Local audio test active - speak to hear your voice');
       
+      // Set up audio output devices
+      await setupAudioOutputDevices();
+      
     } catch (error) {
       console.error('Failed to setup local audio test:', error);
       setConnectionState('failed');
     }
+  };
+
+  // Set up audio output device management
+  const setupAudioOutputDevices = async () => {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const audioOutputs = devices.filter(device => device.kind === 'audiooutput');
+      setAudioOutputs(audioOutputs);
+      console.log('Available audio outputs:', audioOutputs.length);
+      
+      // Listen for device changes (only add listener once)
+      if (!navigator.mediaDevices.ondevicechange) {
+        navigator.mediaDevices.addEventListener('devicechange', () => {
+          console.log('Audio devices changed, re-enumerating...');
+          setupAudioOutputDevices();
+        });
+      }
+    } catch (error) {
+      console.log('Could not enumerate audio devices:', error);
+    }
+  };
+
+  // Apply output device based on mode
+  const applyOutputDevice = async (mode: 'speaker' | 'handset') => {
+    try {
+      // Start with sensible defaults
+      let targetDeviceId = mode === 'speaker' ? 'default' : 'communications';
+      
+      // Override with specific device if available
+      if (audioOutputs.length > 0) {
+        if (mode === 'speaker') {
+          // Look for speaker devices
+          const speakerDevice = audioOutputs.find(device => 
+            device.label.toLowerCase().includes('speaker') ||
+            device.label.toLowerCase().includes('monitor') ||
+            device.label.toLowerCase().includes('tv')
+          );
+          targetDeviceId = speakerDevice?.deviceId || 'default';
+        } else {
+          // Look for headphone/headset devices
+          const headsetDevice = audioOutputs.find(device => 
+            device.label.toLowerCase().includes('headphone') ||
+            device.label.toLowerCase().includes('headset') ||
+            device.label.toLowerCase().includes('earbuds') ||
+            device.label.toLowerCase().includes('airpods') ||
+            device.label.toLowerCase().includes('bluetooth')
+          );
+          targetDeviceId = headsetDevice?.deviceId || 'communications';
+        }
+      }
+      
+      // Try Daily.co first (correct API usage)
+      const dailyCall = (window as any).dailyCallFrame;
+      if (dailyCall && typeof dailyCall.setOutputDevice === 'function') {
+        await dailyCall.setOutputDevice({ speakerDeviceId: targetDeviceId });
+        console.log(`Daily.co output set to ${mode} mode:`, targetDeviceId);
+      }
+      // For Daily without setOutputDevice, just inform user
+      else if (dailyCall) {
+        console.log('Daily.co active but output device switching not supported');
+        toast({
+          title: "Audio Output",
+          description: `${mode === 'speaker' ? 'Speaker' : 'Handset'} mode selected. Use your device's system audio controls for output switching.`,
+        });
+        return;
+      }
+      // Fallback to direct audio element (local audio test)
+      else if (remoteAudioRef.current && 'setSinkId' in remoteAudioRef.current) {
+        await (remoteAudioRef.current as any).setSinkId(targetDeviceId);
+        await remoteAudioRef.current.play().catch(e => console.log('Audio play failed:', e));
+        console.log(`Audio output set to ${mode} mode:`, targetDeviceId);
+      } else {
+        console.log('Output device selection not supported on this browser');
+        toast({
+          title: "Audio Output",
+          description: `${mode === 'speaker' ? 'Speaker' : 'Handset'} mode selected. Use your device's audio controls if needed.`,
+        });
+        return;
+      }
+      
+      toast({
+        title: "Audio Output",
+        description: `Switched to ${mode === 'speaker' ? 'Speaker' : 'Handset'} mode`,
+      });
+      
+    } catch (error) {
+      console.error('Failed to set output device:', error);
+      toast({
+        title: "Audio Output",
+        description: `${mode === 'speaker' ? 'Speaker' : 'Handset'} mode selected`,
+      });
+    }
+  };
+
+  // Toggle between speaker and handset mode
+  const toggleOutputMode = async () => {
+    const newMode = outputMode === 'speaker' ? 'handset' : 'speaker';
+    setOutputMode(newMode);
+    await applyOutputDevice(newMode);
   };
 
   // Set up WebSocket connection for signaling
@@ -542,6 +651,9 @@ export default function CallActive() {
                     <span className="text-orange-600 dark:text-orange-400">🔄 Connecting...</span>
                   )}
                 </div>
+                <div className="text-xs text-muted-foreground mt-1" data-testid="text-output-mode-status">
+                  Output: {outputMode === 'speaker' ? 'Speaker' : 'Handset'}
+                </div>
               </div>
 
               {/* Call duration */}
@@ -557,6 +669,18 @@ export default function CallActive() {
               
               {/* Call controls */}
               <div className="flex items-center justify-center space-x-6">
+                <Button
+                  onClick={toggleOutputMode}
+                  variant={outputMode === 'speaker' ? "default" : "outline"}
+                  size="lg"
+                  className="w-16 h-16 rounded-full"
+                  data-testid="button-output-mode-toggle"
+                  title={outputMode === 'speaker' ? 'Switch to Handset' : 'Switch to Speaker'}
+                  aria-pressed={outputMode === 'speaker'}
+                >
+                  {outputMode === 'speaker' ? <Volume2 className="w-6 h-6" /> : <PhoneCall className="w-6 h-6" />}
+                </Button>
+                
                 <Button
                   onClick={toggleMute}
                   variant="outline"
