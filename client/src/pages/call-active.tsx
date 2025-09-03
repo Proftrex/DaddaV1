@@ -8,6 +8,7 @@ import { Phone, PhoneOff, Mic, MicOff, Volume2, PhoneCall } from "lucide-react";
 import { RatingModal } from "@/components/RatingModal";
 import { PaymentConfirmationModal } from "@/components/PaymentConfirmationModal";
 import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 
 export default function CallActive() {
   const { user } = useAuth();
