@@ -193,9 +193,16 @@ export default function History() {
 
             const otherRating = isUserSession ? consultation.professionalRating : consultation.userRating;
             const displayName = isProfessional ? "Client" : `${otherParty.firstName} ${otherParty.lastName}`;
+            // Calculate correct amount - use totalCost if available, otherwise calculate from rate and duration
+            const calculatedAmount = consultation.totalCost 
+              ? parseFloat(consultation.totalCost) 
+              : (consultation.durationMinutes && consultation.rate) 
+                ? (parseFloat(consultation.rate) * consultation.durationMinutes / 60)
+                : 0;
+            
             const amountText = isUserSession 
-              ? `Amount Spent: ₱${parseFloat(consultation.totalCost).toFixed(2)}`
-              : `Amount Earned: ₱${parseFloat(consultation.totalCost).toFixed(2)}`;
+              ? `Amount Spent: ₱${calculatedAmount.toFixed(2)}`
+              : `Amount Earned: ₱${calculatedAmount.toFixed(2)}`;
 
             return (
               <Card 
@@ -226,7 +233,7 @@ export default function History() {
                           <span className="capitalize">{consultation.communicationMethod}</span>
                         </div>
                         <span>•</span>
-                        <span>{formatDate(consultation.endTime)}</span>
+                        <span>{formatDate(consultation.endTime || consultation.startTime)}</span>
                       </div>
                       
                       {/* Amount */}
