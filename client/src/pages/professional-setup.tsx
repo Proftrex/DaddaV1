@@ -259,8 +259,9 @@ export default function ProfessionalSetup() {
                   <Label htmlFor="profession">Specific Profession</Label>
                   <Select 
                     onValueChange={setSelectedProfession} 
-                    value={selectedProfession}
+                    value={selectedProfession || ""}
                     disabled={!selectedIndustry}
+                    key={`profession-${selectedIndustry}-${selectedProfession}`}
                   >
                     <SelectTrigger data-testid="select-profession">
                       <SelectValue placeholder={selectedIndustry ? "Select your specific profession" : "Select industry first"} />
