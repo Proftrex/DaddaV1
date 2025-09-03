@@ -388,7 +388,7 @@ export default function Register() {
                     <SelectItem value="health">🩺 Health Professional</SelectItem>
                     <SelectItem value="legal">⚖️ Legal Professional</SelectItem>
                     <SelectItem value="public-servant">🏛️ Public Servant (Government Agencies)</SelectItem>
-                    <SelectItem value="academician">🎓 Academician</SelectItem>
+                    <SelectItem value="education-training">🎓 Education & Training</SelectItem>
                     
                     {/* Additional Professional Categories */}
                     <SelectItem value="accounting-finance">💰 Accounting & Finance</SelectItem>
