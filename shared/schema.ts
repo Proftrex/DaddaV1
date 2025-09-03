@@ -30,7 +30,7 @@ export const userTypeEnum = pgEnum("user_type", ["personal", "professional", "ad
 export const accountStatusEnum = pgEnum("account_status", ["pending", "active", "suspended", "rejected"]);
 export const kycStatusEnum = pgEnum("kyc_status", ["pending", "approved", "rejected"]);
 export const communicationMethodEnum = pgEnum("communication_method", ["chat", "voice", "video"]);
-export const consultationStatusEnum = pgEnum("consultation_status", ["active", "completed", "cancelled"]);
+export const consultationStatusEnum = pgEnum("consultation_status", ["pending", "active", "completed", "cancelled"]);
 export const transactionTypeEnum = pgEnum("transaction_type", ["deposit", "withdrawal", "payment", "refund"]);
 export const transactionStatusEnum = pgEnum("transaction_status", ["pending", "completed", "failed", "cancelled"]);
 export const reportStatusEnum = pgEnum("report_status", ["pending", "investigating", "resolved", "dismissed"]);
@@ -120,7 +120,7 @@ export const consultations = pgTable("consultations", {
   userId: varchar("user_id").references(() => users.id).notNull(),
   professionalId: varchar("professional_id").references(() => professionals.id).notNull(),
   communicationMethod: communicationMethodEnum("communication_method").notNull(),
-  status: consultationStatusEnum("status").notNull().default("active"),
+  status: consultationStatusEnum("status").notNull().default("pending"),
   startTime: timestamp("start_time").notNull(),
   endTime: timestamp("end_time"),
   durationMinutes: integer("duration_minutes"),

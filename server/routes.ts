@@ -395,6 +395,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get pending consultation requests for professionals
+  app.get('/api/consultations/pending', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const pendingConsultations = await storage.getPendingConsultations(userId);
+      res.json(pendingConsultations);
+    } catch (error) {
+      console.error("Error fetching pending consultations:", error);
+      res.status(500).json({ message: "Failed to fetch pending consultations" });
+    }
+  });
+
+  // Accept a consultation request
+  app.post('/api/consultations/:id/accept', isAuthenticated, async (req: any, res) => {
+    try {
+      const consultationId = req.params.id;
+      await storage.acceptConsultation(consultationId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error accepting consultation:", error);
+      res.status(500).json({ message: "Failed to accept consultation" });
+    }
+  });
+
   app.get('/api/consultations/history', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;

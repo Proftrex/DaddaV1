@@ -38,17 +38,10 @@ export default function ProfessionalProfile() {
     },
     onSuccess: (consultation) => {
       console.log("Created consultation:", consultation);
-      // For testing, let's try with a known consultation ID first
-      console.log("Consultation ID:", consultation.id);
       
-      // Redirect to chat page with the consultation ID
-      if (consultation.id) {
-        setLocation(`/chat/${consultation.id}`);
-      } else {
-        // Fallback: try with the most recent consultation ID
-        console.log("No consultation ID, trying fallback");
-        setLocation(`/chat/570886ce-13bd-428b-8045-5fb45490020a`);
-      }
+      // Show success message and redirect to dashboard
+      alert("Consultation request sent! The professional will be notified and you'll be able to chat once they accept.");
+      setLocation("/dashboard/user");
     },
     onError: (error) => {
       console.error("Failed to start chat:", error);
