@@ -261,13 +261,22 @@ export default function CallActive() {
         }
       }
       
-      // Check if we're using Daily.co (primary path)
+      // Try Daily.co first (correct API usage)
       const dailyCall = (window as any).dailyCallFrame;
       if (dailyCall && typeof dailyCall.setOutputDevice === 'function') {
         await dailyCall.setOutputDevice({ speakerDeviceId: targetDeviceId });
         console.log(`Daily.co output set to ${mode} mode:`, targetDeviceId);
       }
-      // Use WebRTC fallback path (what we're actually using since Daily.co rooms don't exist)
+      // For Daily without setOutputDevice, just inform user
+      else if (dailyCall) {
+        console.log('Daily.co active but output device switching not supported');
+        toast({
+          title: "Audio Output",
+          description: `${mode === 'speaker' ? 'Speaker' : 'Handset'} mode selected. Use your device's system audio controls for output switching.`,
+        });
+        return;
+      }
+      // Fallback to direct audio element (local audio test)
       else if (remoteAudioRef.current && 'setSinkId' in remoteAudioRef.current) {
         await (remoteAudioRef.current as any).setSinkId(targetDeviceId);
         await remoteAudioRef.current.play().catch(e => console.log('Audio play failed:', e));
@@ -500,11 +509,11 @@ export default function CallActive() {
   
   // Check if call ended by other party and no active call
   useEffect(() => {
-    if (!activeCall && callDuration > 0 && !showRatingModal && !showPaymentModal && !hasShownRatingModal) {
-      // Call was ended by the other party and no rating modal has been shown, go to history
+    if (!activeCall && callDuration > 0 && !showRatingModal && !showPaymentModal) {
+      // Call was ended by the other party, go to history
       setLocation("/history");
     }
-  }, [activeCall, callDuration, showRatingModal, showPaymentModal, hasShownRatingModal, setLocation]);
+  }, [activeCall, callDuration, showRatingModal, showPaymentModal, setLocation]);
 
   const formatDuration = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
