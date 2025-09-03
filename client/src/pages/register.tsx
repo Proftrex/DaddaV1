@@ -10,6 +10,7 @@ import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { PhilippineAddressForm } from "@/components/PhilippineAddressForm";
 
 type AccountType = "personal" | "professional" | null;
@@ -18,6 +19,7 @@ export default function Register() {
   const [accountType, setAccountType] = useState<AccountType>(null);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const userRegisterMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -208,7 +210,141 @@ export default function Register() {
     );
   }
 
+  // Check if user already has complete profile data
+  const hasCompleteProfile = user && user.firstName && user.lastName && user.mobileNumber && user.dateOfBirth && user.mothersMaidenName;
+
   if (accountType === "personal") {
+    // If user has complete profile, show their information instead of the form
+    if (hasCompleteProfile) {
+      return (
+        <div className="mobile-container">
+          <div className="bg-background min-h-screen">
+            <div className="flex items-center justify-between p-6 border-b border-border">
+              <Button
+                variant="ghost"
+                onClick={() => setLocation("/")}
+                className="text-muted-foreground"
+                data-testid="button-back"
+              >
+                ← Back
+              </Button>
+              <h1 className="text-xl font-semibold">Personal Account</h1>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setLocation("/profile-information")}
+                data-testid="button-edit-profile"
+              >
+                Edit
+              </Button>
+            </div>
+            
+            <div className="p-6 space-y-6">
+              <div className="text-center mb-6">
+                <div className="text-6xl mb-4">✅</div>
+                <h2 className="text-2xl font-bold text-green-600 mb-2">Profile Complete!</h2>
+                <p className="text-muted-foreground">Your personal account has been set up successfully.</p>
+              </div>
+
+              {/* Personal Details */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Personal Details</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-sm text-muted-foreground">First Name</Label>
+                      <p className="font-medium" data-testid="text-first-name">{user.firstName}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm text-muted-foreground">Last Name</Label>
+                      <p className="font-medium" data-testid="text-last-name">{user.lastName}</p>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Email</Label>
+                    <p className="font-medium" data-testid="text-email">{user.email}</p>
+                  </div>
+
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Mobile Number</Label>
+                    <p className="font-medium" data-testid="text-mobile">{user.mobileNumber}</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-sm text-muted-foreground">Date of Birth</Label>
+                      <p className="font-medium" data-testid="text-birth-date">{user.dateOfBirth}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm text-muted-foreground">Mother's Maiden Name</Label>
+                      <p className="font-medium" data-testid="text-mothers-name">{user.mothersMaidenName}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {user.region && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Address Information</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-sm text-muted-foreground">Region</Label>
+                        <p className="font-medium" data-testid="text-region">{user.region}</p>
+                      </div>
+                      <div>
+                        <Label className="text-sm text-muted-foreground">Province</Label>
+                        <p className="font-medium" data-testid="text-province">{user.province}</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-sm text-muted-foreground">Municipality/City</Label>
+                        <p className="font-medium" data-testid="text-municipality">{user.municipality}</p>
+                      </div>
+                      <div>
+                        <Label className="text-sm text-muted-foreground">Barangay</Label>
+                        <p className="font-medium" data-testid="text-barangay">{user.barangay}</p>
+                      </div>
+                    </div>
+                    {user.houseNumberStreet && (
+                      <div>
+                        <Label className="text-sm text-muted-foreground">House Number/Street</Label>
+                        <p className="font-medium" data-testid="text-address">{user.houseNumberStreet}</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              <div className="flex gap-3">
+                <Button 
+                  onClick={() => setLocation("/")} 
+                  className="flex-1"
+                  data-testid="button-continue"
+                >
+                  Continue to Dashboard
+                </Button>
+                <Button 
+                  variant="outline"
+                  onClick={() => setLocation("/profile-information")}
+                  data-testid="button-edit-profile-details"
+                >
+                  Edit Details
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Show the registration form if profile is incomplete
     return (
       <div className="mobile-container">
         <div className="bg-background min-h-screen">
