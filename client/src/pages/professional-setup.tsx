@@ -53,6 +53,20 @@ export default function ProfessionalSetup() {
     enabled: !!user?.userType && user.userType === "professional",
   });
 
+  // Fetch existing work history
+  const { data: existingWorkHistory = [] } = useQuery<Array<{
+    id: string;
+    companyName: string;
+    jobTitle: string;
+    startDate: string;
+    endDate: string;
+    description: string;
+    isCurrentJob: boolean;
+  }>>({
+    queryKey: ["/api/professionals/work-history"],
+    enabled: !!user?.userType && user.userType === "professional",
+  });
+
   // Set industry and profession when professional data loads
   useEffect(() => {
     if (professional?.profession && !selectedIndustry) {
@@ -63,6 +77,21 @@ export default function ProfessionalSetup() {
       }
     }
   }, [professional, selectedIndustry]);
+
+  // Load existing work history into state
+  useEffect(() => {
+    if (existingWorkHistory.length > 0 && workHistories.length === 0) {
+      const formattedWorkHistories = existingWorkHistory.map(work => ({
+        companyName: work.companyName,
+        jobTitle: work.jobTitle,
+        startDate: work.startDate,
+        endDate: work.endDate || '',
+        description: work.description || '',
+        isCurrentJob: work.isCurrentJob
+      }));
+      setWorkHistories(formattedWorkHistories);
+    }
+  }, [existingWorkHistory, workHistories.length]);
 
   const updateProfessionalMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -87,11 +116,11 @@ export default function ProfessionalSetup() {
     },
   });
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     
-    const data = {
+    const profileData = {
       profession: selectedProfession,
       bio: formData.get("bio"),
       yearsOfExperience: parseInt(formData.get("yearsOfExperience") as string) || 1,
@@ -101,7 +130,23 @@ export default function ProfessionalSetup() {
       preferredCommunicationMethods: Array.from(formData.getAll("communicationMethods")),
     };
 
-    updateProfessionalMutation.mutate(data);
+    try {
+      // Update professional profile
+      await updateProfessionalMutation.mutateAsync(profileData);
+      
+      // Save work history entries if any exist
+      if (workHistories.length > 0) {
+        for (const workHistory of workHistories) {
+          if (workHistory.companyName && workHistory.jobTitle) {
+            await apiRequest("POST", "/api/professionals/work-history", workHistory);
+          }
+        }
+      }
+      
+      // Success handling is done in the mutation's onSuccess callback
+    } catch (error) {
+      console.error("Error saving professional data:", error);
+    }
   };
 
   const addWorkHistory = () => {
@@ -120,16 +165,12 @@ export default function ProfessionalSetup() {
   };
 
   const updateWorkHistory = (index: number, field: string, value: any) => {
-    console.log('updateWorkHistory called:', { index, field, value });
     const updated = workHistories.map((work, i) => {
       if (i === index) {
-        const newWork = { ...work, [field]: value };
-        console.log('Updated work history item:', newWork);
-        return newWork;
+        return { ...work, [field]: value };
       }
       return work;
     });
-    console.log('All work histories after update:', updated);
     setWorkHistories(updated);
   };
 
@@ -400,7 +441,6 @@ export default function ProfessionalSetup() {
                             checked={work.isCurrentJob}
                             onChange={(e) => {
                               const isChecked = e.target.checked;
-                              console.log('Checkbox clicked:', isChecked);
                               // Update both fields in one go to avoid stale state
                               const updatedWork = {
                                 ...work,
@@ -411,7 +451,6 @@ export default function ProfessionalSetup() {
                                 i === index ? updatedWork : w
                               );
                               setWorkHistories(newWorkHistories);
-                              console.log('Updated to:', updatedWork);
                             }}
                             className="w-4 h-4 rounded"
                             data-testid={`checkbox-current-job-${index}`}
