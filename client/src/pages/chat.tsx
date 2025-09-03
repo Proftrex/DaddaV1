@@ -153,6 +153,12 @@ export default function Chat() {
   }, [messages]);
 
   if (!consultation) {
+    // If no consultation found and we're on /chat/pending, redirect to professionals list
+    if (consultationId === "pending") {
+      setLocation("/professionals");
+      return null;
+    }
+    
     return (
       <div className="mobile-container">
         <div className="bg-background min-h-screen flex items-center justify-center">
