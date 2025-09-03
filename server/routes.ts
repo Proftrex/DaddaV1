@@ -1,0 +1,487 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { ObjectPermission } from "./objectAcl";
+import { 
+  insertProfessionalSchema,
+  insertKycDocumentSchema,
+  insertConsultationSchema,
+  insertChatMessageSchema,
+  insertTransactionSchema,
+  insertReportSchema,
+} from "@shared/schema";
+import { payMongo } from "./paymongo";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Include professional profile if user is a professional
+      if (user.userType === 'professional') {
+        const professional = await storage.getProfessionalByUserId(user.id);
+        return res.json({ ...user, professional });
+      }
+      
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // User registration and profile
+  app.post('/api/users/register', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { userType, ...userData } = req.body;
+      
+      await storage.upsertUser({
+        id: userId,
+        userType,
+        ...userData,
+      });
+      
+      // Create wallet for user
+      await storage.getOrCreateWallet(userId);
+      
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error registering user:", error);
+      res.status(500).json({ message: "Failed to register user" });
+    }
+  });
+
+  // Professional registration
+  app.post('/api/professionals/register', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const professionalData = insertProfessionalSchema.parse(req.body);
+      
+      const professional = await storage.createProfessional({
+        ...professionalData,
+        userId,
+      });
+      
+      res.json(professional);
+    } catch (error) {
+      console.error("Error registering professional:", error);
+      res.status(500).json({ message: "Failed to register professional" });
+    }
+  });
+
+  // Get available professionals
+  app.get('/api/professionals/available', async (req, res) => {
+    try {
+      const professionals = await storage.getAvailableProfessionals();
+      res.json(professionals);
+    } catch (error) {
+      console.error("Error fetching professionals:", error);
+      res.status(500).json({ message: "Failed to fetch professionals" });
+    }
+  });
+
+  // Update professional availability
+  app.patch('/api/professionals/:id/availability', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
+      
+      await storage.updateProfessionalAvailability(id, status);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating availability:", error);
+      res.status(500).json({ message: "Failed to update availability" });
+    }
+  });
+
+  // KYC document submission
+  app.post('/api/kyc/submit', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const kycData = insertKycDocumentSchema.parse(req.body);
+      
+      const kycDoc = await storage.createKycDocument({
+        ...kycData,
+        userId,
+      });
+      
+      res.json(kycDoc);
+    } catch (error) {
+      console.error("Error submitting KYC:", error);
+      res.status(500).json({ message: "Failed to submit KYC" });
+    }
+  });
+
+  // Admin: Get pending KYC documents
+  app.get('/api/admin/kyc/pending', isAuthenticated, async (req: any, res) => {
+    try {
+      // TODO: Add admin role check
+      const kycDocs = await storage.getPendingKycDocuments();
+      res.json(kycDocs);
+    } catch (error) {
+      console.error("Error fetching pending KYC:", error);
+      res.status(500).json({ message: "Failed to fetch pending KYC documents" });
+    }
+  });
+
+  // Admin: Update KYC status
+  app.patch('/api/admin/kyc/:id/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const { status, notes } = req.body;
+      const reviewerId = req.user.claims.sub;
+      
+      await storage.updateKycStatus(id, status, reviewerId, notes);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating KYC status:", error);
+      res.status(500).json({ message: "Failed to update KYC status" });
+    }
+  });
+
+  // Wallet operations
+  app.get('/api/wallet', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const wallet = await storage.getOrCreateWallet(userId);
+      res.json(wallet);
+    } catch (error) {
+      console.error("Error fetching wallet:", error);
+      res.status(500).json({ message: "Failed to fetch wallet" });
+    }
+  });
+
+  // Create PayMongo payment intent for wallet deposit
+  app.post('/api/wallet/create-payment-intent', isAuthenticated, async (req: any, res) => {
+    try {
+      const { amount } = req.body;
+      
+      if (!amount || amount <= 0) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+
+      const paymentIntent = await payMongo.createPaymentIntent(
+        amount,
+        'PHP',
+        'Dadda Wallet Deposit'
+      );
+      
+      res.json({ 
+        clientSecret: paymentIntent.attributes.client_key,
+        paymentIntentId: paymentIntent.id,
+        amount: paymentIntent.attributes.amount
+      });
+    } catch (error) {
+      console.error("Error creating payment intent:", error);
+      res.status(500).json({ message: "Failed to create payment intent" });
+    }
+  });
+
+  // Process wallet deposit after successful PayMongo payment
+  app.post('/api/wallet/deposit', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { paymentIntentId, amount } = req.body;
+      
+      // Verify payment with PayMongo
+      const paymentIntent = await payMongo.getPaymentIntent(paymentIntentId);
+      
+      if (paymentIntent.attributes.status !== 'succeeded') {
+        return res.status(400).json({ message: "Payment not successful" });
+      }
+      
+      const depositAmount = paymentIntent.attributes.amount / 100; // Convert from centavos
+      
+      // Create transaction record
+      await storage.createTransaction({
+        userId,
+        type: 'deposit',
+        amount: depositAmount.toString(),
+        description: 'Wallet deposit via PayMongo',
+        stripePaymentIntentId: paymentIntentId, // Reuse field for PayMongo ID
+      });
+      
+      // Get current wallet
+      const wallet = await storage.getOrCreateWallet(userId);
+      const newBalance = parseFloat(wallet.balance) + depositAmount;
+      
+      // Update wallet balance
+      await storage.updateWalletBalance(userId, newBalance);
+      
+      res.json({ success: true, newBalance, amount: depositAmount });
+    } catch (error) {
+      console.error("Error depositing funds:", error);
+      res.status(500).json({ message: "Failed to deposit funds" });
+    }
+  });
+
+  // Consultation operations
+  app.post('/api/consultations/start', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const consultationData = insertConsultationSchema.parse({
+        ...req.body,
+        userId,
+        startTime: new Date(),
+      });
+      
+      const consultation = await storage.createConsultation(consultationData);
+      res.json(consultation);
+    } catch (error) {
+      console.error("Error starting consultation:", error);
+      res.status(500).json({ message: "Failed to start consultation" });
+    }
+  });
+
+  app.get('/api/consultations/active', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const consultations = await storage.getActiveConsultations(userId);
+      res.json(consultations);
+    } catch (error) {
+      console.error("Error fetching active consultations:", error);
+      res.status(500).json({ message: "Failed to fetch active consultations" });
+    }
+  });
+
+  app.get('/api/consultations/history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const consultations = await storage.getConsultationHistory(userId);
+      res.json(consultations);
+    } catch (error) {
+      console.error("Error fetching consultation history:", error);
+      res.status(500).json({ message: "Failed to fetch consultation history" });
+    }
+  });
+
+  app.post('/api/consultations/:id/end', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const { durationMinutes, totalCost } = req.body;
+      
+      await storage.endConsultation(id, durationMinutes, totalCost);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error ending consultation:", error);
+      res.status(500).json({ message: "Failed to end consultation" });
+    }
+  });
+
+  app.post('/api/consultations/:id/rate', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const { rating, review, isFromUser } = req.body;
+      
+      await storage.rateConsultation(id, rating, review, isFromUser);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error rating consultation:", error);
+      res.status(500).json({ message: "Failed to rate consultation" });
+    }
+  });
+
+  // Chat operations
+  app.get('/api/chat/:consultationId/messages', isAuthenticated, async (req: any, res) => {
+    try {
+      const { consultationId } = req.params;
+      const messages = await storage.getChatMessages(consultationId);
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching messages:", error);
+      res.status(500).json({ message: "Failed to fetch messages" });
+    }
+  });
+
+  app.post('/api/chat/:consultationId/messages', isAuthenticated, async (req: any, res) => {
+    try {
+      const { consultationId } = req.params;
+      const senderId = req.user.claims.sub;
+      const { message } = req.body;
+      
+      const chatMessage = await storage.addChatMessage({
+        consultationId,
+        senderId,
+        message,
+      });
+      
+      res.json(chatMessage);
+    } catch (error) {
+      console.error("Error sending message:", error);
+      res.status(500).json({ message: "Failed to send message" });
+    }
+  });
+
+  // Transaction operations
+  app.get('/api/transactions', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const transactions = await storage.getTransactions(userId);
+      res.json(transactions);
+    } catch (error) {
+      console.error("Error fetching transactions:", error);
+      res.status(500).json({ message: "Failed to fetch transactions" });
+    }
+  });
+
+  // Admin: Get all transactions
+  app.get('/api/admin/transactions', isAuthenticated, async (req: any, res) => {
+    try {
+      // TODO: Add admin role check
+      const transactions = await storage.getTransactions();
+      res.json(transactions);
+    } catch (error) {
+      console.error("Error fetching all transactions:", error);
+      res.status(500).json({ message: "Failed to fetch transactions" });
+    }
+  });
+
+  // Report operations
+  app.post('/api/reports', isAuthenticated, async (req: any, res) => {
+    try {
+      const reporterId = req.user.claims.sub;
+      const reportData = insertReportSchema.parse({
+        ...req.body,
+        reporterId,
+      });
+      
+      const report = await storage.createReport(reportData);
+      res.json(report);
+    } catch (error) {
+      console.error("Error creating report:", error);
+      res.status(500).json({ message: "Failed to create report" });
+    }
+  });
+
+  // Admin: Get reports
+  app.get('/api/admin/reports', isAuthenticated, async (req: any, res) => {
+    try {
+      // TODO: Add admin role check
+      const { status } = req.query;
+      const reports = await storage.getReports(status as any);
+      res.json(reports);
+    } catch (error) {
+      console.error("Error fetching reports:", error);
+      res.status(500).json({ message: "Failed to fetch reports" });
+    }
+  });
+
+  // Admin: Update report status
+  app.patch('/api/admin/reports/:id/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const { status, resolution } = req.body;
+      const reviewerId = req.user.claims.sub;
+      
+      await storage.updateReportStatus(id, status, reviewerId, resolution);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating report status:", error);
+      res.status(500).json({ message: "Failed to update report status" });
+    }
+  });
+
+  // PayMongo webhook handler
+  app.post('/api/webhooks/paymongo', async (req, res) => {
+    try {
+      const signature = req.headers['paymongo-signature'] as string;
+      const payload = JSON.stringify(req.body);
+      
+      // Verify webhook signature (you'll need to set webhook secret)
+      // const isValid = payMongo.verifyWebhook(payload, signature, process.env.PAYMONGO_WEBHOOK_SECRET!);
+      // if (!isValid) {
+      //   return res.status(400).json({ message: 'Invalid signature' });
+      // }
+      
+      const event = req.body;
+      
+      // Handle different webhook events
+      switch (event.data.attributes.type) {
+        case 'payment_intent.succeeded':
+          console.log('Payment succeeded:', event.data.attributes.data.id);
+          break;
+        case 'payment_intent.payment_failed':
+          console.log('Payment failed:', event.data.attributes.data.id);
+          break;
+        default:
+          console.log('Unhandled webhook event:', event.data.attributes.type);
+      }
+      
+      res.json({ received: true });
+    } catch (error) {
+      console.error('PayMongo webhook error:', error);
+      res.status(500).json({ message: 'Webhook processing failed' });
+    }
+  });
+
+  // Object storage routes for KYC documents and evidence
+  app.get("/objects/:objectPath(*)", isAuthenticated, async (req: any, res) => {
+    const userId = req.user?.claims?.sub;
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      const canAccess = await objectStorageService.canAccessObjectEntity({
+        objectFile,
+        userId: userId,
+        requestedPermission: ObjectPermission.READ,
+      });
+      if (!canAccess) {
+        return res.sendStatus(401);
+      }
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error checking object access:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
+  app.post("/api/objects/upload", isAuthenticated, async (req: any, res) => {
+    const objectStorageService = new ObjectStorageService();
+    const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+    res.json({ uploadURL });
+  });
+
+  app.put("/api/documents/kyc", isAuthenticated, async (req: any, res) => {
+    if (!req.body.documentURL) {
+      return res.status(400).json({ error: "documentURL is required" });
+    }
+
+    const userId = req.user?.claims?.sub;
+
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const objectPath = await objectStorageService.trySetObjectEntityAclPolicy(
+        req.body.documentURL,
+        {
+          owner: userId,
+          visibility: "private",
+        },
+      );
+
+      res.status(200).json({
+        objectPath: objectPath,
+      });
+    } catch (error) {
+      console.error("Error setting document:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

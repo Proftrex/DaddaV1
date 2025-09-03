@@ -1,0 +1,375 @@
+import {
+  users,
+  professionals,
+  kycDocuments,
+  wallets,
+  consultations,
+  chatMessages,
+  transactions,
+  reports,
+  type User,
+  type UpsertUser,
+  type Professional,
+  type InsertProfessional,
+  type KycDocument,
+  type InsertKycDocument,
+  type Wallet,
+  type Consultation,
+  type InsertConsultation,
+  type ChatMessage,
+  type InsertChatMessage,
+  type Transaction,
+  type InsertTransaction,
+  type Report,
+  type InsertReport,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, and, or, sql } from "drizzle-orm";
+
+export interface IStorage {
+  // User operations (mandatory for Replit Auth)
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Professional operations
+  createProfessional(professionalData: InsertProfessional & { userId: string }): Promise<Professional>;
+  getProfessional(id: string): Promise<Professional | undefined>;
+  getProfessionalByUserId(userId: string): Promise<Professional | undefined>;
+  getAvailableProfessionals(): Promise<(Professional & { user: User })[]>;
+  updateProfessionalAvailability(id: string, status: "available" | "busy" | "offline"): Promise<void>;
+  
+  // Wallet operations
+  getOrCreateWallet(userId: string): Promise<Wallet>;
+  updateWalletBalance(userId: string, balance: number, escrowBalance?: number): Promise<void>;
+  
+  // KYC operations
+  createKycDocument(kycData: InsertKycDocument & { userId: string }): Promise<KycDocument>;
+  getPendingKycDocuments(): Promise<(KycDocument & { user: User })[]>;
+  updateKycStatus(id: string, status: "approved" | "rejected", reviewerId: string, notes?: string): Promise<void>;
+  
+  // Consultation operations
+  createConsultation(consultationData: InsertConsultation): Promise<Consultation>;
+  getActiveConsultations(userId: string): Promise<(Consultation & { professional: Professional & { user: User } })[]>;
+  getConsultationHistory(userId: string): Promise<(Consultation & { professional: Professional & { user: User } })[]>;
+  endConsultation(id: string, durationMinutes: number, totalCost: number): Promise<void>;
+  rateConsultation(id: string, rating: number, review: string, isFromUser: boolean): Promise<void>;
+  
+  // Chat operations
+  addChatMessage(messageData: InsertChatMessage): Promise<ChatMessage>;
+  getChatMessages(consultationId: string): Promise<(ChatMessage & { sender: User })[]>;
+  
+  // Transaction operations
+  createTransaction(transactionData: InsertTransaction): Promise<Transaction>;
+  getTransactions(userId?: string): Promise<(Transaction & { user: User })[]>;
+  updateTransactionStatus(id: string, status: "completed" | "failed" | "cancelled"): Promise<void>;
+  
+  // Report operations
+  createReport(reportData: InsertReport): Promise<Report>;
+  getReports(status?: "pending" | "investigating" | "resolved" | "dismissed"): Promise<(Report & { reporter: User; reportedUser: User })[]>;
+  updateReportStatus(id: string, status: "investigating" | "resolved" | "dismissed", reviewerId: string, resolution?: string): Promise<void>;
+}
+
+export class DatabaseStorage implements IStorage {
+  // User operations (mandatory for Replit Auth)
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Professional operations
+  async createProfessional(professionalData: InsertProfessional & { userId: string }): Promise<Professional> {
+    const [professional] = await db
+      .insert(professionals)
+      .values(professionalData)
+      .returning();
+    return professional;
+  }
+
+  async getProfessional(id: string): Promise<Professional | undefined> {
+    const [professional] = await db
+      .select()
+      .from(professionals)
+      .where(eq(professionals.id, id));
+    return professional;
+  }
+
+  async getProfessionalByUserId(userId: string): Promise<Professional | undefined> {
+    const [professional] = await db
+      .select()
+      .from(professionals)
+      .where(eq(professionals.userId, userId));
+    return professional;
+  }
+
+  async getAvailableProfessionals(): Promise<(Professional & { user: User })[]> {
+    const results = await db
+      .select()
+      .from(professionals)
+      .innerJoin(users, eq(professionals.userId, users.id))
+      .where(eq(professionals.availabilityStatus, "available"))
+      .orderBy(desc(professionals.averageRating));
+    
+    return results.map(result => ({
+      ...result.professionals,
+      user: result.users,
+    }));
+  }
+
+  async updateProfessionalAvailability(id: string, status: "available" | "busy" | "offline"): Promise<void> {
+    await db
+      .update(professionals)
+      .set({ availabilityStatus: status, updatedAt: new Date() })
+      .where(eq(professionals.id, id));
+  }
+
+  // Wallet operations
+  async getOrCreateWallet(userId: string): Promise<Wallet> {
+    const [existingWallet] = await db
+      .select()
+      .from(wallets)
+      .where(eq(wallets.userId, userId));
+    
+    if (existingWallet) {
+      return existingWallet;
+    }
+
+    const [newWallet] = await db
+      .insert(wallets)
+      .values({ userId })
+      .returning();
+    return newWallet;
+  }
+
+  async updateWalletBalance(userId: string, balance: number, escrowBalance?: number): Promise<void> {
+    const updateData: any = { balance: balance.toString(), updatedAt: new Date() };
+    if (escrowBalance !== undefined) {
+      updateData.escrowBalance = escrowBalance.toString();
+    }
+
+    await db
+      .update(wallets)
+      .set(updateData)
+      .where(eq(wallets.userId, userId));
+  }
+
+  // KYC operations
+  async createKycDocument(kycData: InsertKycDocument & { userId: string }): Promise<KycDocument> {
+    const [kycDoc] = await db
+      .insert(kycDocuments)
+      .values(kycData)
+      .returning();
+    return kycDoc;
+  }
+
+  async getPendingKycDocuments(): Promise<(KycDocument & { user: User })[]> {
+    const results = await db
+      .select()
+      .from(kycDocuments)
+      .innerJoin(users, eq(kycDocuments.userId, users.id))
+      .where(eq(kycDocuments.kycStatus, "pending"))
+      .orderBy(desc(kycDocuments.submittedAt));
+    
+    return results.map(result => ({
+      ...result.kyc_documents,
+      user: result.users,
+    }));
+  }
+
+  async updateKycStatus(id: string, status: "approved" | "rejected", reviewerId: string, notes?: string): Promise<void> {
+    await db
+      .update(kycDocuments)
+      .set({
+        kycStatus: status,
+        reviewedBy: reviewerId,
+        reviewNotes: notes,
+        reviewedAt: new Date(),
+      })
+      .where(eq(kycDocuments.id, id));
+  }
+
+  // Consultation operations
+  async createConsultation(consultationData: InsertConsultation): Promise<Consultation> {
+    const [consultation] = await db
+      .insert(consultations)
+      .values(consultationData)
+      .returning();
+    return consultation;
+  }
+
+  async getActiveConsultations(userId: string): Promise<(Consultation & { professional: Professional & { user: User } })[]> {
+    const results = await db
+      .select()
+      .from(consultations)
+      .innerJoin(professionals, eq(consultations.professionalId, professionals.id))
+      .innerJoin(users, eq(professionals.userId, users.id))
+      .where(and(eq(consultations.userId, userId), eq(consultations.status, "active")))
+      .orderBy(desc(consultations.startTime));
+    
+    return results.map(result => ({
+      ...result.consultations,
+      professional: {
+        ...result.professionals,
+        user: result.users,
+      },
+    }));
+  }
+
+  async getConsultationHistory(userId: string): Promise<(Consultation & { professional: Professional & { user: User } })[]> {
+    const results = await db
+      .select()
+      .from(consultations)
+      .innerJoin(professionals, eq(consultations.professionalId, professionals.id))
+      .innerJoin(users, eq(professionals.userId, users.id))
+      .where(and(eq(consultations.userId, userId), eq(consultations.status, "completed")))
+      .orderBy(desc(consultations.endTime));
+    
+    return results.map(result => ({
+      ...result.consultations,
+      professional: {
+        ...result.professionals,
+        user: result.users,
+      },
+    }));
+  }
+
+  async endConsultation(id: string, durationMinutes: number, totalCost: number): Promise<void> {
+    await db
+      .update(consultations)
+      .set({
+        status: "completed",
+        endTime: new Date(),
+        durationMinutes,
+        totalCost: totalCost.toString(),
+        updatedAt: new Date(),
+      })
+      .where(eq(consultations.id, id));
+  }
+
+  async rateConsultation(id: string, rating: number, review: string, isFromUser: boolean): Promise<void> {
+    const updateData = isFromUser
+      ? { userRating: rating, userReview: review }
+      : { professionalRating: rating, professionalReview: review };
+    
+    await db
+      .update(consultations)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(consultations.id, id));
+  }
+
+  // Chat operations
+  async addChatMessage(messageData: InsertChatMessage): Promise<ChatMessage> {
+    const [message] = await db
+      .insert(chatMessages)
+      .values(messageData)
+      .returning();
+    return message;
+  }
+
+  async getChatMessages(consultationId: string): Promise<(ChatMessage & { sender: User })[]> {
+    const results = await db
+      .select()
+      .from(chatMessages)
+      .innerJoin(users, eq(chatMessages.senderId, users.id))
+      .where(eq(chatMessages.consultationId, consultationId))
+      .orderBy(chatMessages.sentAt);
+    
+    return results.map(result => ({
+      ...result.chat_messages,
+      sender: result.users,
+    }));
+  }
+
+  // Transaction operations
+  async createTransaction(transactionData: InsertTransaction): Promise<Transaction> {
+    const [transaction] = await db
+      .insert(transactions)
+      .values(transactionData)
+      .returning();
+    return transaction;
+  }
+
+  async getTransactions(userId?: string): Promise<(Transaction & { user: User })[]> {
+    let query = db
+      .select()
+      .from(transactions)
+      .innerJoin(users, eq(transactions.userId, users.id))
+      .orderBy(desc(transactions.createdAt));
+    
+    if (userId) {
+      query = query.where(eq(transactions.userId, userId));
+    }
+    
+    const results = await query;
+    
+    return results.map(result => ({
+      ...result.transactions,
+      user: result.users,
+    }));
+  }
+
+  async updateTransactionStatus(id: string, status: "completed" | "failed" | "cancelled"): Promise<void> {
+    await db
+      .update(transactions)
+      .set({ status, updatedAt: new Date() })
+      .where(eq(transactions.id, id));
+  }
+
+  // Report operations
+  async createReport(reportData: InsertReport): Promise<Report> {
+    const [report] = await db
+      .insert(reports)
+      .values(reportData)
+      .returning();
+    return report;
+  }
+
+  async getReports(status?: "pending" | "investigating" | "resolved" | "dismissed"): Promise<(Report & { reporter: User; reportedUser: User })[]> {
+    let query = db
+      .select()
+      .from(reports)
+      .innerJoin(users, eq(reports.reporterId, users.id))
+      .innerJoin(users, eq(reports.reportedUserId, users.id))
+      .orderBy(desc(reports.createdAt));
+    
+    if (status) {
+      query = query.where(eq(reports.status, status));
+    }
+    
+    const results = await query;
+    
+    return results.map(result => ({
+      ...result.reports,
+      reporter: result.users,
+      reportedUser: result.users,
+    }));
+  }
+
+  async updateReportStatus(id: string, status: "investigating" | "resolved" | "dismissed", reviewerId: string, resolution?: string): Promise<void> {
+    await db
+      .update(reports)
+      .set({
+        status,
+        reviewedBy: reviewerId,
+        resolution,
+        updatedAt: new Date(),
+      })
+      .where(eq(reports.id, id));
+  }
+}
+
+export const storage = new DatabaseStorage();

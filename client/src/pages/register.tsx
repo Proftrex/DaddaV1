@@ -1,0 +1,519 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useLocation } from "wouter";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+type AccountType = "personal" | "professional" | null;
+
+export default function Register() {
+  const [accountType, setAccountType] = useState<AccountType>(null);
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+
+  const userRegisterMutation = useMutation({
+    mutationFn: async (data: any) => {
+      await apiRequest("POST", "/api/users/register", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Registration successful",
+        description: "Redirecting to KYC verification...",
+      });
+      setLocation("/kyc");
+    },
+    onError: (error) => {
+      toast({
+        title: "Registration failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const professionalRegisterMutation = useMutation({
+    mutationFn: async (data: any) => {
+      // First register as user
+      await apiRequest("POST", "/api/users/register", {
+        userType: "professional",
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        phoneNumber: data.phoneNumber,
+        location: data.location,
+      });
+      
+      // Then create professional profile
+      await apiRequest("POST", "/api/professionals/register", {
+        profession: data.profession,
+        expertise: data.expertise,
+        yearsOfExperience: parseInt(data.yearsOfExperience),
+        bio: data.bio,
+        chatRate: parseFloat(data.chatRate),
+        voiceRate: parseFloat(data.voiceRate),
+        videoRate: parseFloat(data.videoRate),
+        communicationMethods: data.communicationMethods,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Professional registration successful",
+        description: "Redirecting to KYC verification...",
+      });
+      setLocation("/kyc");
+    },
+    onError: (error) => {
+      toast({
+        title: "Registration failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleUserSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    
+    userRegisterMutation.mutate({
+      userType: "personal",
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      email: formData.get("email"),
+      phoneNumber: formData.get("phoneNumber"),
+      location: formData.get("location"),
+    });
+  };
+
+  const handleProfessionalSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    
+    const communicationMethods = [];
+    if (formData.get("chat")) communicationMethods.push("chat");
+    if (formData.get("voice")) communicationMethods.push("voice");
+    if (formData.get("video")) communicationMethods.push("video");
+    
+    professionalRegisterMutation.mutate({
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      email: formData.get("email"),
+      phoneNumber: formData.get("phoneNumber"),
+      location: formData.get("location"),
+      profession: formData.get("profession"),
+      expertise: formData.get("expertise"),
+      yearsOfExperience: formData.get("yearsOfExperience"),
+      bio: formData.get("bio"),
+      chatRate: formData.get("chatRate"),
+      voiceRate: formData.get("voiceRate"),
+      videoRate: formData.get("videoRate"),
+      communicationMethods,
+    });
+  };
+
+  if (accountType === null) {
+    return (
+      <div className="mobile-container">
+        <div className="bg-background min-h-screen">
+          {/* Header */}
+          <div className="flex items-center justify-between p-6 border-b border-border">
+            <Button
+              variant="ghost" 
+              onClick={() => setLocation("/")}
+              className="text-muted-foreground"
+              data-testid="button-back"
+            >
+              ← Back
+            </Button>
+            <h1 className="text-xl font-semibold">Create Account</h1>
+            <div></div>
+          </div>
+          
+          <div className="p-6">
+            <h2 className="text-2xl font-bold mb-2">Join Dadda</h2>
+            <p className="text-muted-foreground mb-8">Choose your account type</p>
+            
+            <div className="space-y-4 mb-8">
+              <Card 
+                className="cursor-pointer hover:border-primary transition-colors"
+                onClick={() => setAccountType("personal")}
+                data-testid="card-personal-account"
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-semibold">Personal Account</h3>
+                      <p className="text-sm text-muted-foreground">Get help from professionals</p>
+                    </div>
+                    <div className="text-2xl">👤</div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <Card 
+                className="cursor-pointer hover:border-primary transition-colors"
+                onClick={() => setAccountType("professional")}
+                data-testid="card-professional-account"
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-semibold">Professional Account</h3>
+                      <p className="text-sm text-muted-foreground">Offer your expertise</p>
+                    </div>
+                    <div className="text-2xl">👨‍💼</div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+            
+            <div className="text-center">
+              <span className="text-muted-foreground">Already have an account? </span>
+              <Button
+                variant="link"
+                onClick={() => window.location.href = "/api/login"}
+                className="text-primary font-medium p-0"
+                data-testid="link-sign-in"
+              >
+                Sign in
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (accountType === "personal") {
+    return (
+      <div className="mobile-container">
+        <div className="bg-background min-h-screen">
+          <div className="flex items-center justify-between p-6 border-b border-border">
+            <Button
+              variant="ghost"
+              onClick={() => setAccountType(null)}
+              className="text-muted-foreground"
+              data-testid="button-back"
+            >
+              ← Back
+            </Button>
+            <h1 className="text-xl font-semibold">Personal Account</h1>
+            <div></div>
+          </div>
+          
+          <div className="p-6">
+            <form onSubmit={handleUserSubmit} className="space-y-4" data-testid="form-personal-register">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="firstName">First Name</Label>
+                  <Input
+                    id="firstName"
+                    name="firstName"
+                    placeholder="John"
+                    required
+                    data-testid="input-first-name"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="lastName">Last Name</Label>
+                  <Input
+                    id="lastName"
+                    name="lastName"
+                    placeholder="Doe"
+                    required
+                    data-testid="input-last-name"
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="john@example.com"
+                  required
+                  data-testid="input-email"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="phoneNumber">Phone Number</Label>
+                <Input
+                  id="phoneNumber"
+                  name="phoneNumber"
+                  type="tel"
+                  placeholder="+1 (555) 123-4567"
+                  required
+                  data-testid="input-phone"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="location">Location</Label>
+                <Input
+                  id="location"
+                  name="location"
+                  placeholder="New York, NY"
+                  required
+                  data-testid="input-location"
+                />
+              </div>
+              
+              <div className="flex items-start space-x-3 pt-4">
+                <Checkbox id="terms" required data-testid="checkbox-terms" />
+                <Label htmlFor="terms" className="text-sm text-muted-foreground">
+                  I agree to the Terms of Service and Privacy Policy
+                </Label>
+              </div>
+              
+              <Button 
+                type="submit" 
+                className="w-full py-4 font-semibold mt-6"
+                disabled={userRegisterMutation.isPending}
+                data-testid="button-create-account"
+              >
+                {userRegisterMutation.isPending ? "Creating Account..." : "Create Account"}
+              </Button>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mobile-container">
+      <div className="bg-background min-h-screen">
+        <div className="flex items-center justify-between p-6 border-b border-border">
+          <Button
+            variant="ghost"
+            onClick={() => setAccountType(null)}
+            className="text-muted-foreground"
+            data-testid="button-back"
+          >
+            ← Back
+          </Button>
+          <h1 className="text-xl font-semibold">Professional Account</h1>
+          <div></div>
+        </div>
+        
+        <div className="p-6 space-y-6">
+          <div className="text-center">
+            <h2 className="text-xl font-bold mb-2">Professional Information</h2>
+            <p className="text-muted-foreground text-sm">Complete your professional profile</p>
+          </div>
+          
+          <form onSubmit={handleProfessionalSubmit} className="space-y-4" data-testid="form-professional-register">
+            {/* Personal Information */}
+            <div className="space-y-4">
+              <h3 className="font-semibold text-lg">Personal Details</h3>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="firstName">First Name</Label>
+                  <Input
+                    id="firstName"
+                    name="firstName"
+                    placeholder="Dr. Sarah"
+                    required
+                    data-testid="input-first-name"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="lastName">Last Name</Label>
+                  <Input
+                    id="lastName"
+                    name="lastName"
+                    placeholder="Johnson"
+                    required
+                    data-testid="input-last-name"
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="sarah@example.com"
+                  required
+                  data-testid="input-email"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="phoneNumber">Phone Number</Label>
+                <Input
+                  id="phoneNumber"
+                  name="phoneNumber"
+                  type="tel"
+                  placeholder="+1 (555) 123-4567"
+                  required
+                  data-testid="input-phone"
+                />
+              </div>
+            </div>
+            
+            {/* Professional Information */}
+            <div className="space-y-4 border-t border-border pt-6">
+              <h3 className="font-semibold text-lg">Professional Details</h3>
+              
+              <div>
+                <Label htmlFor="profession">Profession</Label>
+                <Select name="profession" required>
+                  <SelectTrigger data-testid="select-profession">
+                    <SelectValue placeholder="Select your profession" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="doctor">Doctor</SelectItem>
+                    <SelectItem value="lawyer">Lawyer</SelectItem>
+                    <SelectItem value="therapist">Therapist</SelectItem>
+                    <SelectItem value="financial-advisor">Financial Advisor</SelectItem>
+                    <SelectItem value="business-consultant">Business Consultant</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div>
+                <Label htmlFor="expertise">Expertise Areas</Label>
+                <Textarea
+                  id="expertise"
+                  name="expertise"
+                  placeholder="Describe your areas of expertise..."
+                  rows={3}
+                  required
+                  data-testid="textarea-expertise"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="yearsOfExperience">Years of Experience</Label>
+                <Input
+                  id="yearsOfExperience"
+                  name="yearsOfExperience"
+                  type="number"
+                  placeholder="10"
+                  min="0"
+                  required
+                  data-testid="input-experience"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="location">Location</Label>
+                <Input
+                  id="location"
+                  name="location"
+                  placeholder="San Francisco, CA"
+                  required
+                  data-testid="input-location"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="bio">Professional Bio</Label>
+                <Textarea
+                  id="bio"
+                  name="bio"
+                  placeholder="Tell clients about your background and experience..."
+                  rows={3}
+                  data-testid="textarea-bio"
+                />
+              </div>
+            </div>
+            
+            {/* Rates and Communication */}
+            <div className="space-y-4 border-t border-border pt-6">
+              <h3 className="font-semibold text-lg">Rates & Communication</h3>
+              
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="chatRate">Chat Rate ($/hr)</Label>
+                  <Input
+                    id="chatRate"
+                    name="chatRate"
+                    type="number"
+                    step="0.01"
+                    placeholder="50"
+                    required
+                    data-testid="input-chat-rate"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="voiceRate">Voice ($/min)</Label>
+                  <Input
+                    id="voiceRate"
+                    name="voiceRate"
+                    type="number"
+                    step="0.01"
+                    placeholder="2"
+                    required
+                    data-testid="input-voice-rate"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="videoRate">Video ($/min)</Label>
+                  <Input
+                    id="videoRate"
+                    name="videoRate"
+                    type="number"
+                    step="0.01"
+                    placeholder="3"
+                    required
+                    data-testid="input-video-rate"
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label>Communication Methods</Label>
+                <div className="space-y-2 mt-2">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox id="chat" name="chat" defaultChecked data-testid="checkbox-chat" />
+                    <Label htmlFor="chat" className="text-sm">Text Chat</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox id="voice" name="voice" defaultChecked data-testid="checkbox-voice" />
+                    <Label htmlFor="voice" className="text-sm">Voice Call</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox id="video" name="video" data-testid="checkbox-video" />
+                    <Label htmlFor="video" className="text-sm">Video Call</Label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex items-start space-x-3 pt-4">
+              <Checkbox id="terms" required data-testid="checkbox-terms" />
+              <Label htmlFor="terms" className="text-sm text-muted-foreground">
+                I agree to the Terms of Service, Privacy Policy, and Professional Code of Conduct
+              </Label>
+            </div>
+            
+            <Button 
+              type="submit" 
+              className="w-full py-4 font-semibold mt-6"
+              disabled={professionalRegisterMutation.isPending}
+              data-testid="button-create-professional-account"
+            >
+              {professionalRegisterMutation.isPending ? "Creating Account..." : "Create Professional Account"}
+            </Button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

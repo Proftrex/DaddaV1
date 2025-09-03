@@ -1,0 +1,216 @@
+import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { useLocation, useParams } from "wouter";
+
+export default function ProfessionalProfile() {
+  const { id } = useParams();
+  const [, setLocation] = useLocation();
+
+  const { data: professionals = [] } = useQuery({
+    queryKey: ["/api/professionals/available"],
+  });
+
+  const professional = professionals.find((p: any) => p.id === id);
+
+  if (!professional) {
+    return (
+      <div className="mobile-container">
+        <div className="bg-background min-h-screen flex items-center justify-center">
+          <p className="text-muted-foreground">Professional not found</p>
+        </div>
+      </div>
+    );
+  }
+
+  const handleStartChat = () => {
+    // For now, just show a message. In a real app, this would create a consultation
+    setLocation("/dashboard/user");
+  };
+
+  const initials = `${professional.user.firstName?.[0] || ''}${professional.user.lastName?.[0] || ''}`;
+
+  return (
+    <div className="mobile-container">
+      <div className="bg-background min-h-screen">
+        {/* Header */}
+        <div className="relative bg-gradient-to-br from-primary to-secondary p-6 text-white">
+          <div className="flex items-center justify-between mb-6">
+            <Button
+              variant="ghost"
+              onClick={() => setLocation("/dashboard/user")}
+              className="text-white/80 hover:bg-white/10"
+              data-testid="button-back"
+            >
+              ← Back
+            </Button>
+            <div className="flex items-center space-x-3">
+              <Button variant="ghost" size="sm" className="text-white/80 hover:bg-white/10">❤️</Button>
+              <Button variant="ghost" size="sm" className="text-white/80 hover:bg-white/10">⚠️</Button>
+            </div>
+          </div>
+          
+          <div className="flex items-start space-x-4">
+            <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center text-2xl font-bold">
+              {initials}
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center space-x-2 mb-2">
+                <h1 className="text-2xl font-bold" data-testid="text-professional-name">
+                  {professional.user.firstName} {professional.user.lastName}
+                </h1>
+                <span className="w-2 h-2 bg-secondary rounded-full" data-testid="availability-indicator"></span>
+              </div>
+              <p className="text-white/90 mb-2" data-testid="text-profession">{professional.profession}</p>
+              <div className="flex items-center space-x-4 text-sm">
+                <div className="flex items-center">
+                  <span className="text-accent">★★★★★</span>
+                  <span className="ml-1">({professional.averageRating || "0.0"})</span>
+                </div>
+                <span data-testid="text-experience">{professional.yearsOfExperience} years exp.</span>
+                <span data-testid="text-consultations">{professional.totalConsultations} consultations</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        {/* Profile Content */}
+        <div className="p-6 space-y-6">
+          {/* About */}
+          {professional.bio && (
+            <div>
+              <h3 className="font-semibold mb-3">About</h3>
+              <p className="text-muted-foreground leading-relaxed" data-testid="text-bio">
+                {professional.bio}
+              </p>
+            </div>
+          )}
+          
+          {/* Expertise */}
+          <div>
+            <h3 className="font-semibold mb-3">Areas of Expertise</h3>
+            <div className="flex flex-wrap gap-2">
+              {professional.expertise.split(',').map((skill: string, index: number) => (
+                <span
+                  key={index}
+                  className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm"
+                  data-testid={`expertise-${index}`}
+                >
+                  {skill.trim()}
+                </span>
+              ))}
+            </div>
+          </div>
+          
+          {/* Communication & Rates */}
+          <div>
+            <h3 className="font-semibold mb-3">Services & Rates</h3>
+            <div className="space-y-3">
+              {professional.communicationMethods.includes('chat') && (
+                <Card className="hover:border-primary transition-colors">
+                  <CardContent className="p-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <span className="text-2xl">💬</span>
+                        <div>
+                          <p className="font-medium">Text Chat</p>
+                          <p className="text-sm text-muted-foreground">Real-time messaging</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold" data-testid="text-chat-rate">${professional.chatRate}/hour</p>
+                        <Button
+                          onClick={handleStartChat}
+                          variant="link"
+                          className="text-primary text-sm font-medium p-0"
+                          data-testid="button-start-chat"
+                        >
+                          Start Chat
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+              
+              {professional.communicationMethods.includes('voice') && (
+                <Card className="hover:border-primary transition-colors">
+                  <CardContent className="p-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <span className="text-2xl">📞</span>
+                        <div>
+                          <p className="font-medium">Voice Call</p>
+                          <p className="text-sm text-muted-foreground">Audio consultation</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold" data-testid="text-voice-rate">${professional.voiceRate}/minute</p>
+                        <Button
+                          variant="link"
+                          className="text-primary text-sm font-medium p-0"
+                          data-testid="button-call-now"
+                        >
+                          Call Now
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+              
+              {professional.communicationMethods.includes('video') && (
+                <Card className="hover:border-primary transition-colors">
+                  <CardContent className="p-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <span className="text-2xl">📹</span>
+                        <div>
+                          <p className="font-medium">Video Call</p>
+                          <p className="text-sm text-muted-foreground">Face-to-face consultation</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold" data-testid="text-video-rate">${professional.videoRate}/minute</p>
+                        <Button
+                          variant="link"
+                          className="text-primary text-sm font-medium p-0"
+                          data-testid="button-video-call"
+                        >
+                          Video Call
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </div>
+          
+          {/* Location */}
+          <div>
+            <h3 className="font-semibold mb-3">Location</h3>
+            <div className="flex items-center space-x-2 text-muted-foreground">
+              <span>📍</span>
+              <span data-testid="text-location">{professional.user.location || "Location not specified"}</span>
+            </div>
+          </div>
+          
+          {/* Placeholder for reviews */}
+          <div>
+            <h3 className="font-semibold mb-3">Recent Reviews</h3>
+            <Card>
+              <CardContent className="p-4 text-center">
+                <p className="text-muted-foreground" data-testid="text-no-reviews">
+                  No reviews yet
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+        
+        <div className="h-20"></div> {/* Spacer */}
+      </div>
+    </div>
+  );
+}
