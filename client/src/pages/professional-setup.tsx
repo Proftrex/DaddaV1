@@ -365,10 +365,10 @@ export default function ProfessionalSetup() {
                           <Label htmlFor={`startDate-${index}`}>Start Date</Label>
                           <Input
                             id={`startDate-${index}`}
-                            type="month"
+                            type="text"
                             value={work.startDate}
                             onChange={(e) => updateWorkHistory(index, 'startDate', e.target.value)}
-                            placeholder="YYYY-MM"
+                            placeholder="e.g., 2020-01"
                             data-testid={`input-start-date-${index}`}
                           />
                         </div>
@@ -376,11 +376,11 @@ export default function ProfessionalSetup() {
                           <Label htmlFor={`endDate-${index}`}>End Date</Label>
                           <Input
                             id={`endDate-${index}`}
-                            type="month"
+                            type="text"
                             value={work.endDate}
                             onChange={(e) => updateWorkHistory(index, 'endDate', e.target.value)}
                             disabled={work.isCurrentJob}
-                            placeholder={work.isCurrentJob ? "Current position" : "YYYY-MM"}
+                            placeholder={work.isCurrentJob ? "Current position" : "e.g., 2023-12"}
                             data-testid={`input-end-date-${index}`}
                           />
                         </div>
