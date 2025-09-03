@@ -24,6 +24,7 @@ export default function CallActive() {
   const [hasShownRatingModal, setHasShownRatingModal] = useState(false);
   const [everHadActiveCall, setEverHadActiveCall] = useState(false);
   const [pageLoadTime] = useState(Date.now());
+  const [endedCallData, setEndedCallData] = useState<any>(null);
   
   // WebRTC refs and state
   const localAudioRef = useRef<HTMLAudioElement>(null);
@@ -68,15 +69,32 @@ export default function CallActive() {
       });
       return await response.json();
     },
-    onSuccess: () => {
+    onSuccess: (endedConsultation) => {
+      // Store the ended call data before it's removed from active list
+      setEndedCallData(activeCall);
+      
       // Clean up audio when call ends
       cleanupAudio();
       
       queryClient.invalidateQueries({ queryKey: ["/api/consultations/active"] });
       queryClient.invalidateQueries({ queryKey: ["/api/consultations/history"] });
       
-      // Don't redirect immediately - let the rating modal show first
-      console.log("Call ended successfully, cleaning up audio, rating modal should appear");
+      // Show rating modal for the ended call
+      if (activeCall && user?.id && !hasShownRatingModal) {
+        const isUserSession = activeCall.userId === user.id;
+        const targetName = isUserSession 
+          ? `${activeCall.professional.user.firstName} ${activeCall.professional.user.lastName}`
+          : "Client";
+        
+        setRatingTarget({ 
+          name: targetName, 
+          isUserRating: isUserSession 
+        });
+        setShowRatingModal(true);
+        setHasShownRatingModal(true);
+      }
+      
+      console.log("Call ended successfully, rating modal should appear");
     },
     onError: (error) => {
       console.error("Failed to end call:", error);
@@ -493,30 +511,7 @@ export default function CallActive() {
     setAudioConnected(false);
   };
 
-  // Check if call ended and show rating modal
-  useEffect(() => {
-    if (!activeCall || !user?.id || hasShownRatingModal) return;
-    
-    // Check if the consultation was completed (ended)
-    const completedCall = activeCall.status === 'completed';
-    if (completedCall) {
-      const isUserSession = activeCall.userId === user.id;
-      const hasUserRated = isUserSession ? activeCall.userRating : activeCall.professionalRating;
-      
-      if (!hasUserRated && !showRatingModal) {
-        setHasShownRatingModal(true);
-        const targetName = isUserSession 
-          ? `${activeCall.professional.user.firstName} ${activeCall.professional.user.lastName}`
-          : "Client";
-        
-        setRatingTarget({ 
-          name: targetName, 
-          isUserRating: isUserSession 
-        });
-        setShowRatingModal(true);
-      }
-    }
-  }, [activeCall, user?.id, hasShownRatingModal, showRatingModal]);
+  // This effect is no longer needed since we handle rating modal in endCallMutation.onSuccess
   
   // Check if call ended by other party and no active call
   useEffect(() => {
@@ -716,11 +711,11 @@ export default function CallActive() {
       </div>
 
       {/* Rating Modal */}
-      {showRatingModal && ratingTarget && activeCall && (
+      {showRatingModal && ratingTarget && (activeCall || endedCallData) && (
         <RatingModal
           isOpen={showRatingModal}
           onClose={handleRatingModalClose}
-          consultationId={activeCall.id}
+          consultationId={(activeCall || endedCallData).id}
           targetName={ratingTarget.name}
           isUserRating={ratingTarget.isUserRating}
           onPaymentProcessed={handlePaymentProcessed}
