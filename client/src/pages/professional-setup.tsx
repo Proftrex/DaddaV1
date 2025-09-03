@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { industryOptions, professionsByIndustry, getAvailableProfessions, findIndustryByProfession } from "@/utils/professions";
+import { Plus, X } from "lucide-react";
 
 export default function ProfessionalSetup() {
   const { user } = useAuth();
@@ -27,6 +28,14 @@ export default function ProfessionalSetup() {
   
   const [selectedIndustry, setSelectedIndustry] = useState<string>("");
   const [selectedProfession, setSelectedProfession] = useState<string>("");
+  const [workHistories, setWorkHistories] = useState<{
+    companyName: string;
+    jobTitle: string;
+    startDate: string;
+    endDate: string;
+    description: string;
+    isCurrentJob: boolean;
+  }[]>([]);
 
   const { data: professional } = useQuery<{
     id: string;
@@ -267,6 +276,125 @@ export default function ProfessionalSetup() {
                     />
                   </div>
                 </div>
+              </CardContent>
+            </Card>
+
+            {/* Work History */}
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle>Work History</CardTitle>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={addWorkHistory}
+                  data-testid="button-add-work-history"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Work Experience
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {workHistories.length === 0 ? (
+                  <p className="text-muted-foreground text-center py-4">
+                    No work experience added yet. Click "Add Work Experience" to get started.
+                  </p>
+                ) : (
+                  workHistories.map((work, index) => (
+                    <div key={index} className="border rounded-lg p-4 space-y-4">
+                      <div className="flex justify-between items-start">
+                        <h4 className="font-medium">Work Experience #{index + 1}</h4>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeWorkHistory(index)}
+                          data-testid={`button-remove-work-history-${index}`}
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor={`company-${index}`}>Company Name</Label>
+                          <Input
+                            id={`company-${index}`}
+                            value={work.companyName}
+                            onChange={(e) => updateWorkHistory(index, 'companyName', e.target.value)}
+                            placeholder="e.g., ABC Company"
+                            data-testid={`input-company-${index}`}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor={`jobTitle-${index}`}>Job Title</Label>
+                          <Input
+                            id={`jobTitle-${index}`}
+                            value={work.jobTitle}
+                            onChange={(e) => updateWorkHistory(index, 'jobTitle', e.target.value)}
+                            placeholder="e.g., Senior Consultant"
+                            data-testid={`input-job-title-${index}`}
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor={`startDate-${index}`}>Start Date</Label>
+                          <Input
+                            id={`startDate-${index}`}
+                            type="month"
+                            value={work.startDate}
+                            onChange={(e) => updateWorkHistory(index, 'startDate', e.target.value)}
+                            data-testid={`input-start-date-${index}`}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor={`endDate-${index}`}>End Date</Label>
+                          <Input
+                            id={`endDate-${index}`}
+                            type="month"
+                            value={work.endDate}
+                            onChange={(e) => updateWorkHistory(index, 'endDate', e.target.value)}
+                            disabled={work.isCurrentJob}
+                            placeholder={work.isCurrentJob ? "Current position" : "Select end date"}
+                            data-testid={`input-end-date-${index}`}
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <label className="flex items-center space-x-2">
+                          <input
+                            type="checkbox"
+                            checked={work.isCurrentJob}
+                            onChange={(e) => {
+                              updateWorkHistory(index, 'isCurrentJob', e.target.checked);
+                              if (e.target.checked) {
+                                updateWorkHistory(index, 'endDate', '');
+                              }
+                            }}
+                            className="rounded border-input"
+                            data-testid={`checkbox-current-job-${index}`}
+                          />
+                          <span>This is my current position</span>
+                        </label>
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor={`description-${index}`}>Job Description (Optional)</Label>
+                        <Textarea
+                          id={`description-${index}`}
+                          value={work.description}
+                          onChange={(e) => updateWorkHistory(index, 'description', e.target.value)}
+                          placeholder="Describe your responsibilities and achievements..."
+                          rows={3}
+                          data-testid={`textarea-description-${index}`}
+                        />
+                      </div>
+                    </div>
+                  ))
+                )}
               </CardContent>
             </Card>
 

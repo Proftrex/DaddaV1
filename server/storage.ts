@@ -7,6 +7,7 @@ import {
   chatMessages,
   transactions,
   reports,
+  workHistory,
   type User,
   type UpsertUser,
   type Professional,
@@ -22,6 +23,8 @@ import {
   type InsertTransaction,
   type Report,
   type InsertReport,
+  type WorkHistory,
+  type InsertWorkHistory,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql } from "drizzle-orm";
@@ -73,6 +76,12 @@ export interface IStorage {
   
   // User type management
   updateUserType(id: string, userType: "personal" | "professional" | "admin"): Promise<void>;
+  
+  // Work History operations
+  createWorkHistory(workHistoryData: InsertWorkHistory): Promise<WorkHistory>;
+  getWorkHistory(professionalId: string): Promise<WorkHistory[]>;
+  updateWorkHistory(id: string, workHistoryData: Partial<InsertWorkHistory>): Promise<WorkHistory>;
+  deleteWorkHistory(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -403,6 +412,41 @@ export class DatabaseStorage implements IStorage {
         updatedAt: new Date(),
       })
       .where(eq(reports.id, id));
+  }
+
+  // Work History operations
+  async createWorkHistory(workHistoryData: InsertWorkHistory): Promise<WorkHistory> {
+    const [workHistoryEntry] = await db
+      .insert(workHistory)
+      .values(workHistoryData)
+      .returning();
+    return workHistoryEntry;
+  }
+
+  async getWorkHistory(professionalId: string): Promise<WorkHistory[]> {
+    return await db
+      .select()
+      .from(workHistory)
+      .where(eq(workHistory.professionalId, professionalId))
+      .orderBy(desc(workHistory.startDate));
+  }
+
+  async updateWorkHistory(id: string, workHistoryData: Partial<InsertWorkHistory>): Promise<WorkHistory> {
+    const [updatedWorkHistory] = await db
+      .update(workHistory)
+      .set({
+        ...workHistoryData,
+        updatedAt: new Date(),
+      })
+      .where(eq(workHistory.id, id))
+      .returning();
+    return updatedWorkHistory;
+  }
+
+  async deleteWorkHistory(id: string): Promise<void> {
+    await db
+      .delete(workHistory)
+      .where(eq(workHistory.id, id));
   }
 }
 

@@ -76,6 +76,20 @@ export const professionals = pgTable("professionals", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Work History
+export const workHistory = pgTable("work_history", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  professionalId: varchar("professional_id").references(() => professionals.id).notNull(),
+  companyName: text("company_name").notNull(),
+  jobTitle: text("job_title").notNull(),
+  startDate: varchar("start_date").notNull(), // YYYY-MM format
+  endDate: varchar("end_date"), // YYYY-MM format, null for current job
+  description: text("description"),
+  isCurrentJob: boolean("is_current_job").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // KYC Documents
 export const kycDocuments = pgTable("kyc_documents", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -270,6 +284,12 @@ export const insertReportSchema = createInsertSchema(reports).omit({
   updatedAt: true,
 });
 
+export const insertWorkHistorySchema = createInsertSchema(workHistory).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -294,3 +314,6 @@ export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
 
 export type Report = typeof reports.$inferSelect;
 export type InsertReport = z.infer<typeof insertReportSchema>;
+
+export type WorkHistory = typeof workHistory.$inferSelect;
+export type InsertWorkHistory = z.infer<typeof insertWorkHistorySchema>;

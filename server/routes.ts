@@ -11,6 +11,7 @@ import {
   insertChatMessageSchema,
   insertTransactionSchema,
   insertReportSchema,
+  insertWorkHistorySchema,
 } from "@shared/schema";
 import { payMongo } from "./paymongo";
 
@@ -602,6 +603,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error updating professional profile:', error);
       res.status(500).json({ message: 'Failed to update professional profile' });
+    }
+  });
+
+  // Work History routes
+  app.get('/api/professionals/work-history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const professional = await storage.getProfessionalByUserId(userId);
+      
+      if (!professional) {
+        return res.status(404).json({ message: 'Professional profile not found' });
+      }
+      
+      const workHistoryEntries = await storage.getWorkHistory(professional.id);
+      res.json(workHistoryEntries);
+    } catch (error) {
+      console.error('Error fetching work history:', error);
+      res.status(500).json({ message: 'Failed to fetch work history' });
+    }
+  });
+
+  app.post('/api/professionals/work-history', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const professional = await storage.getProfessionalByUserId(userId);
+      
+      if (!professional) {
+        return res.status(404).json({ message: 'Professional profile not found' });
+      }
+      
+      const workHistoryData = insertWorkHistorySchema.parse({
+        ...req.body,
+        professionalId: professional.id,
+      });
+      
+      const workHistoryEntry = await storage.createWorkHistory(workHistoryData);
+      res.json(workHistoryEntry);
+    } catch (error) {
+      console.error('Error creating work history:', error);
+      res.status(500).json({ message: 'Failed to create work history entry' });
+    }
+  });
+
+  app.patch('/api/professionals/work-history/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const professional = await storage.getProfessionalByUserId(userId);
+      
+      if (!professional) {
+        return res.status(404).json({ message: 'Professional profile not found' });
+      }
+      
+      const workHistoryEntry = await storage.updateWorkHistory(req.params.id, req.body);
+      res.json(workHistoryEntry);
+    } catch (error) {
+      console.error('Error updating work history:', error);
+      res.status(500).json({ message: 'Failed to update work history entry' });
+    }
+  });
+
+  app.delete('/api/professionals/work-history/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const professional = await storage.getProfessionalByUserId(userId);
+      
+      if (!professional) {
+        return res.status(404).json({ message: 'Professional profile not found' });
+      }
+      
+      await storage.deleteWorkHistory(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting work history:', error);
+      res.status(500).json({ message: 'Failed to delete work history entry' });
     }
   });
 
