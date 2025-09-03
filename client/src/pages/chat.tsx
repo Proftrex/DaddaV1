@@ -527,18 +527,17 @@ export default function Chat() {
         )}
 
         {/* Payment Confirmation Modal */}
-        {paymentData && paymentModalTriggered && (
-          <PaymentConfirmationModal
-            isOpen={showPaymentModal}
-            onClose={() => {
-              setShowPaymentModal(false);
-              setPaymentModalTriggered(false);
-            }}
-            consultation={paymentData.consultation}
-            isUserView={user?.id === paymentData.consultation.userId}
-            paymentMessage={paymentData.paymentMessage}
-          />
-        )}
+        <PaymentConfirmationModal
+          isOpen={showPaymentModal && paymentModalTriggered && !!paymentData}
+          onClose={() => {
+            setShowPaymentModal(false);
+            setPaymentModalTriggered(false);
+            setPaymentData(null);
+          }}
+          consultation={paymentData?.consultation}
+          isUserView={user?.id === paymentData?.consultation?.userId}
+          paymentMessage={paymentData?.paymentMessage || ""}
+        />
 
         {/* End Session Confirmation Modal */}
         <EndSessionConfirmationModal
