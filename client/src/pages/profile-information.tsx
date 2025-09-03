@@ -47,6 +47,8 @@ export default function ProfileInformation() {
       firstName: formData.get("firstName"),
       lastName: formData.get("lastName"),
       mobileNumber: formData.get("mobileNumber"),
+      dateOfBirth: formData.get("dateOfBirth"),
+      mothersMaidenName: formData.get("mothersMaidenName"),
       region: formData.get("region"),
       province: formData.get("province"),
       municipality: formData.get("municipality"),
@@ -116,6 +118,21 @@ export default function ProfileInformation() {
                   <p className="font-medium" data-testid="text-mobile">
                     {user?.mobileNumber || "Not provided"}
                   </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Date of Birth</Label>
+                    <p className="font-medium" data-testid="text-birth-date">
+                      {user?.dateOfBirth || "Not provided"}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Mother's Maiden Name</Label>
+                    <p className="font-medium" data-testid="text-mothers-name">
+                      {user?.mothersMaidenName || "Not provided"}
+                    </p>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -256,6 +273,32 @@ export default function ProfileInformation() {
                   <p className="text-xs text-muted-foreground mt-1">
                     Format: +639XX XXX XXXX
                   </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="dateOfBirth">Date of Birth</Label>
+                    <Input
+                      id="dateOfBirth"
+                      name="dateOfBirth"
+                      type="date"
+                      defaultValue={user?.dateOfBirth}
+                      required
+                      data-testid="input-birth-date"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="mothersMaidenName">Mother's Maiden Name</Label>
+                    <Input
+                      id="mothersMaidenName"
+                      name="mothersMaidenName"
+                      type="text"
+                      placeholder="Enter mother's maiden name"
+                      defaultValue={user?.mothersMaidenName}
+                      required
+                      data-testid="input-mothers-name"
+                    />
+                  </div>
                 </div>
               </CardContent>
             </Card>

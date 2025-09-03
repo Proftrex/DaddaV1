@@ -49,6 +49,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         firstName: req.body.firstName,
         lastName: req.body.lastName,
         mobileNumber: req.body.mobileNumber,
+        dateOfBirth: req.body.dateOfBirth,
+        mothersMaidenName: req.body.mothersMaidenName,
         region: req.body.region,
         province: req.body.province,
         municipality: req.body.municipality,

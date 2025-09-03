@@ -46,6 +46,8 @@ export const users = pgTable("users", {
   userType: userTypeEnum("user_type").notNull().default("personal"),
   accountStatus: accountStatusEnum("account_status").notNull().default("pending"),
   mobileNumber: varchar("mobile_number"),
+  dateOfBirth: varchar("date_of_birth"),
+  mothersMaidenName: varchar("mothers_maiden_name"),
   region: varchar("region"),
   province: varchar("province"),
   municipality: varchar("municipality"),

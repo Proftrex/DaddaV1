@@ -92,8 +92,14 @@ export default function Register() {
       firstName: formData.get("firstName"),
       lastName: formData.get("lastName"),
       email: formData.get("email"),
-      phoneNumber: formData.get("phoneNumber"),
-      location: formData.get("location"),
+      mobileNumber: formData.get("mobileNumber"),
+      dateOfBirth: formData.get("dateOfBirth"),
+      mothersMaidenName: formData.get("mothersMaidenName"),
+      region: formData.get("region"),
+      province: formData.get("province"),
+      municipality: formData.get("municipality"),
+      barangay: formData.get("barangay"),
+      houseNumberStreet: formData.get("houseNumberStreet"),
     });
   };
 
@@ -110,8 +116,14 @@ export default function Register() {
       firstName: formData.get("firstName"),
       lastName: formData.get("lastName"),
       email: formData.get("email"),
-      phoneNumber: formData.get("phoneNumber"),
-      location: formData.get("location"),
+      mobileNumber: formData.get("mobileNumber"),
+      dateOfBirth: formData.get("dateOfBirth"),
+      mothersMaidenName: formData.get("mothersMaidenName"),
+      region: formData.get("region"),
+      province: formData.get("province"),
+      municipality: formData.get("municipality"),
+      barangay: formData.get("barangay"),
+      houseNumberStreet: formData.get("houseNumberStreet"),
       profession: formData.get("profession"),
       expertise: formData.get("expertise"),
       yearsOfExperience: formData.get("yearsOfExperience"),
@@ -263,6 +275,30 @@ export default function Register() {
                   data-testid="input-mobile"
                 />
               </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="dateOfBirth">Date of Birth</Label>
+                  <Input
+                    id="dateOfBirth"
+                    name="dateOfBirth"
+                    type="date"
+                    required
+                    data-testid="input-birth-date"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="mothersMaidenName">Mother's Maiden Name</Label>
+                  <Input
+                    id="mothersMaidenName"
+                    name="mothersMaidenName"
+                    type="text"
+                    placeholder="Mother's maiden name"
+                    required
+                    data-testid="input-mothers-name"
+                  />
+                </div>
+              </div>
               
               <div>
                 <Label className="text-base font-semibold">Address</Label>
@@ -365,6 +401,30 @@ export default function Register() {
                   required
                   data-testid="input-mobile"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="dateOfBirth-pro">Date of Birth</Label>
+                  <Input
+                    id="dateOfBirth-pro"
+                    name="dateOfBirth"
+                    type="date"
+                    required
+                    data-testid="input-birth-date-pro"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="mothersMaidenName-pro">Mother's Maiden Name</Label>
+                  <Input
+                    id="mothersMaidenName-pro"
+                    name="mothersMaidenName"
+                    type="text"
+                    placeholder="Mother's maiden name"
+                    required
+                    data-testid="input-mothers-name-pro"
+                  />
+                </div>
               </div>
               
               <div>
