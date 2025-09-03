@@ -76,7 +76,10 @@ export default function ProfessionalProfile() {
                 </h1>
                 <span className="w-2 h-2 bg-secondary rounded-full" data-testid="availability-indicator"></span>
               </div>
-              <p className="text-white/90 mb-2" data-testid="text-profession">{professional.profession}</p>
+              <p className="text-white/90 mb-1" data-testid="text-profession">{professional.profession}</p>
+              <p className="text-white/80 text-sm mb-2" data-testid="text-location">
+                {professional.user.location || "Manila, Philippines"}
+              </p>
               <div className="flex items-center space-x-4 text-sm">
                 <div className="flex items-center">
                   {renderStars(professional.averageRating || "0.0")}
