@@ -32,7 +32,7 @@ export default function UserDashboard() {
     { emoji: "⚕️", name: "Health", key: "health" },
     { emoji: "⚖️", name: "Legal", key: "legal" },
     { emoji: "🏛️", name: "Public Servants", key: "public-servants" },
-    { emoji: "👨‍🏫", name: "Professors", key: "professors" },
+    { emoji: "🎓", name: "Academicians", key: "academicians" },
   ];
 
   return (

@@ -95,8 +95,8 @@ export default function ProfessionalSetup() {
     "SSS Officer", "PhilHealth Officer", "Pag-IBIG Officer", "DOLE Officer", "DOF Officer",
     "BSP Officer", "LTFRB Officer", "Government Employee", "Public Administrator", "Civil Servant",
     
-    // Professors
-    "Professor", "Associate Professor", "Assistant Professor", "Instructor", "Academic", "Researcher", "Teacher", "Educator"
+    // Academicians
+    "Professor", "Associate Professor", "Assistant Professor", "Instructor", "Academic", "Researcher", "Teacher", "Educator", "Lecturer", "Scholar"
   ];
 
   const expertiseOptions = [
@@ -112,10 +112,10 @@ export default function ProfessionalSetup() {
     "SSS (Social Security System)", "PhilHealth", "Pag-IBIG Fund", "DOLE (Department of Labor)", "DOF (Department of Finance)",
     "BSP (Bangko Sentral ng Pilipinas)", "LTFRB (Land Transportation Franchising)", "Government Services", "Public Administration",
     
-    // Professors
+    // Academicians
     "Education & Tutoring", "Academic Consultation", "Research Guidance", "Thesis Supervision", "Career Guidance", 
     "Science & Mathematics", "Engineering", "Business Administration", "Computer Science", "Liberal Arts", "Medicine", 
-    "Law Education", "Language Teaching", "Academic Writing"
+    "Law Education", "Language Teaching", "Academic Writing", "Scholarly Research", "Academic Publishing"
   ];
 
   const addExpertise = (expertise: string) => {
