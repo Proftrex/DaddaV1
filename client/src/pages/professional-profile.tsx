@@ -12,6 +12,10 @@ export default function ProfessionalProfile() {
     queryKey: ["/api/professionals/available"],
   });
 
+  const { data: wallet } = useQuery({
+    queryKey: ["/api/wallet"],
+  });
+
   const professional = professionals.find((p: any) => p.id === id);
 
   if (!professional) {
@@ -39,12 +43,34 @@ export default function ProfessionalProfile() {
     },
     onError: (error) => {
       console.error("Failed to start chat:", error);
-      // For now, show alert - in production you'd use a toast notification
-      alert("Failed to start chat. Please try again.");
+      // Show specific error message
+      let errorMessage = "Failed to start chat. Please try again.";
+      
+      if (error.message) {
+        errorMessage = `Error: ${error.message}`;
+      }
+      
+      alert(errorMessage);
     },
   });
 
   const handleStartChat = () => {
+    // Check if wallet exists and has sufficient balance
+    if (!wallet) {
+      alert("Please wait while we load your wallet information.");
+      return;
+    }
+    
+    const currentBalance = parseFloat(wallet.balance) || 0;
+    const chatRate = parseFloat(professional.chatRate) || 0;
+    
+    // Require at least 1 hour worth of chat rate as minimum balance
+    if (currentBalance < chatRate) {
+      alert(`Insufficient balance. You need at least ₱${chatRate} to start a chat consultation. Please deposit funds to your wallet first.`);
+      setLocation("/wallet");
+      return;
+    }
+    
     startChatMutation.mutate();
   };
 
