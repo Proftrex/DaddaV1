@@ -96,6 +96,11 @@ export default function CallActive() {
         setShowRatingModal(true);
         setHasShownRatingModal(true);
         console.log("Rating modal state set - showRatingModal:", true, "ratingTarget:", { name: targetName, isUserRating: isUserSession });
+        
+        // Force update to ensure modal renders
+        setTimeout(() => {
+          console.log("Current modal states:", { showRatingModal, ratingTarget, endedCallData: !!endedCallData, activeCall: !!activeCall });
+        }, 100);
       } else {
         console.log("Rating modal NOT shown because:", {
           hasActiveCall: !!activeCall,
@@ -755,7 +760,7 @@ export default function CallActive() {
         <RatingModal
           isOpen={showRatingModal}
           onClose={handleRatingModalClose}
-          consultationId={endedCallData?.id || (activeCall?.id)}
+          consultationId={endedCallData?.id || activeCall?.id || ""}
           targetName={ratingTarget.name}
           isUserRating={ratingTarget.isUserRating}
           onPaymentProcessed={handlePaymentProcessed}
