@@ -44,6 +44,7 @@ export interface IStorage {
   
   // KYC operations
   createKycDocument(kycData: InsertKycDocument & { userId: string }): Promise<KycDocument>;
+  getKycDocumentByUserId(userId: string): Promise<KycDocument | undefined>;
   getPendingKycDocuments(): Promise<(KycDocument & { user: User })[]>;
   updateKycStatus(id: string, status: "approved" | "rejected", reviewerId: string, notes?: string): Promise<void>;
   
@@ -190,6 +191,14 @@ export class DatabaseStorage implements IStorage {
       .insert(kycDocuments)
       .values(kycData)
       .returning();
+    return kycDoc;
+  }
+
+  async getKycDocumentByUserId(userId: string): Promise<KycDocument | undefined> {
+    const [kycDoc] = await db
+      .select()
+      .from(kycDocuments)
+      .where(eq(kycDocuments.userId, userId));
     return kycDoc;
   }
 

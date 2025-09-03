@@ -106,6 +106,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get KYC status for current user
+  app.get('/api/kyc/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const kycDoc = await storage.getKycDocumentByUserId(userId);
+      
+      if (!kycDoc) {
+        return res.json({ status: null });
+      }
+      
+      res.json({ 
+        status: kycDoc.kycStatus,
+        reviewNotes: kycDoc.reviewNotes 
+      });
+    } catch (error) {
+      console.error("Error fetching KYC status:", error);
+      res.status(500).json({ message: "Failed to fetch KYC status" });
+    }
+  });
+
   // KYC document submission
   app.post('/api/kyc/submit', isAuthenticated, async (req: any, res) => {
     try {

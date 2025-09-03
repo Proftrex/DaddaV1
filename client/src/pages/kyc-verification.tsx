@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLocation } from "wouter";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { SimpleFileUploader } from "@/components/SimpleFileUploader";
@@ -15,6 +15,15 @@ export default function KycVerification() {
     idDocument: "",
     selfie: "",
     professionalCredential: "",
+  });
+
+  // Check KYC status
+  const { data: kycStatus, isLoading } = useQuery<{
+    status: "pending" | "approved" | "rejected";
+    reviewNotes?: string;
+  }>({
+    queryKey: ["/api/kyc/status"],
+    retry: false,
   });
 
   const submitKycMutation = useMutation({
@@ -62,6 +71,102 @@ export default function KycVerification() {
       professionalCredentialUrl: uploadedDocuments.professionalCredential || null,
     });
   };
+
+  if (isLoading) {
+    return (
+      <div className="mobile-container">
+        <div className="bg-background min-h-screen flex items-center justify-center">
+          <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
+        </div>
+      </div>
+    );
+  }
+
+  // Show verification status if user already has KYC documents
+  if (kycStatus) {
+    return (
+      <div className="mobile-container">
+        <div className="bg-background min-h-screen">
+          <div className="flex items-center justify-between p-6 border-b border-border">
+            <Button
+              variant="ghost"
+              onClick={() => setLocation("/")}
+              className="text-muted-foreground"
+              data-testid="button-back"
+            >
+              ← Back
+            </Button>
+            <h1 className="text-xl font-semibold">Verification Status</h1>
+            <div></div>
+          </div>
+
+          <div className="p-6">
+            <Card>
+              <CardContent className="p-6">
+                <div className="text-center space-y-4">
+                  {kycStatus.status === "approved" && (
+                    <>
+                      <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+                        <span className="text-2xl">✅</span>
+                      </div>
+                      <h3 className="text-xl font-semibold text-green-600" data-testid="status-approved">
+                        Verification Approved
+                      </h3>
+                      <p className="text-muted-foreground">
+                        Your KYC documents have been successfully verified. You can now access all platform features.
+                      </p>
+                    </>
+                  )}
+
+                  {kycStatus.status === "pending" && (
+                    <>
+                      <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto">
+                        <span className="text-2xl">⏳</span>
+                      </div>
+                      <h3 className="text-xl font-semibold text-yellow-600" data-testid="status-pending">
+                        Under Review
+                      </h3>
+                      <p className="text-muted-foreground">
+                        Your KYC documents are currently being reviewed. We'll notify you once the verification is complete.
+                      </p>
+                    </>
+                  )}
+
+                  {kycStatus.status === "rejected" && (
+                    <>
+                      <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto">
+                        <span className="text-2xl">❌</span>
+                      </div>
+                      <h3 className="text-xl font-semibold text-red-600" data-testid="status-rejected">
+                        Verification Rejected
+                      </h3>
+                      <p className="text-muted-foreground mb-4">
+                        Your KYC documents could not be verified. Please review the feedback and resubmit.
+                      </p>
+                      {kycStatus.reviewNotes && (
+                        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-left">
+                          <p className="text-sm text-red-800">
+                            <strong>Review Notes:</strong> {kycStatus.reviewNotes}
+                          </p>
+                        </div>
+                      )}
+                      <Button 
+                        onClick={() => window.location.reload()} 
+                        className="mt-4"
+                        data-testid="button-resubmit"
+                      >
+                        Submit New Documents
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mobile-container">
