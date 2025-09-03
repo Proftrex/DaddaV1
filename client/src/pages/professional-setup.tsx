@@ -83,10 +83,22 @@ export default function ProfessionalSetup() {
   };
 
   const expertiseOptions = [
-    "General Consultation", "Legal Advice", "Medical Consultation", "Business Consulting",
-    "Financial Planning", "Mental Health", "Career Guidance", "Technical Support",
-    "Education & Tutoring", "Real Estate", "Marketing", "IT Consulting",
-    "Accounting", "Psychology", "Nutrition", "Fitness Training"
+    // Health
+    "Medical Consultation", "Mental Health", "Psychology", "Nutrition", "Fitness Training", "Therapy", "Healthcare Guidance",
+    
+    // Legal
+    "Legal Advice", "Contract Law", "Family Law", "Criminal Law", "Business Law", "Labor Law", "Immigration Law",
+    
+    // Public Servants (Government Agencies)
+    "BIR (Bureau of Internal Revenue)", "SEC (Securities and Exchange Commission)", "LTO (Land Transportation Office)", 
+    "DTI (Department of Trade and Industry)", "PRC (Professional Regulation Commission)", "PSA (Philippine Statistics Authority)", 
+    "SSS (Social Security System)", "PhilHealth", "Pag-IBIG Fund", "DOLE (Department of Labor)", "DOF (Department of Finance)",
+    "BSP (Bangko Sentral ng Pilipinas)", "LTFRB (Land Transportation Franchising)", "Government Services", "Public Administration",
+    
+    // Professors
+    "Education & Tutoring", "Academic Consultation", "Research Guidance", "Thesis Supervision", "Career Guidance", 
+    "Science & Mathematics", "Engineering", "Business Administration", "Computer Science", "Liberal Arts", "Medicine", 
+    "Law Education", "Language Teaching", "Academic Writing"
   ];
 
   const addExpertise = (expertise: string) => {
@@ -156,7 +168,7 @@ export default function ProfessionalSetup() {
                   <Input
                     id="profession"
                     name="profession"
-                    placeholder="e.g., Doctor, Lawyer, Business Consultant"
+                    placeholder="e.g., Doctor, Lawyer, BIR Officer, Professor"
                     defaultValue={professional?.profession}
                     required
                     data-testid="input-profession"

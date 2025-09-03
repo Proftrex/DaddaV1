@@ -31,8 +31,8 @@ export default function UserDashboard() {
   const categories = [
     { emoji: "⚕️", name: "Health", key: "health" },
     { emoji: "⚖️", name: "Legal", key: "legal" },
-    { emoji: "💼", name: "Business", key: "business" },
-    { emoji: "🧠", name: "Therapy", key: "therapy" },
+    { emoji: "🏛️", name: "Public Servants", key: "public-servants" },
+    { emoji: "👨‍🏫", name: "Professors", key: "professors" },
   ];
 
   return (
