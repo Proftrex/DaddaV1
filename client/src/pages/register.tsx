@@ -10,6 +10,7 @@ import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { PhilippineAddressForm } from "@/components/PhilippineAddressForm";
 
 type AccountType = "personal" | "professional" | null;
 
@@ -46,8 +47,12 @@ export default function Register() {
         firstName: data.firstName,
         lastName: data.lastName,
         email: data.email,
-        phoneNumber: data.phoneNumber,
-        location: data.location,
+        mobileNumber: data.mobileNumber,
+        region: data.region,
+        province: data.province,
+        municipality: data.municipality,
+        barangay: data.barangay,
+        houseNumberStreet: data.houseNumberStreet,
       });
       
       // Then create professional profile
@@ -246,26 +251,22 @@ export default function Register() {
               </div>
               
               <div>
-                <Label htmlFor="phoneNumber">Phone Number</Label>
+                <Label htmlFor="mobileNumber">Mobile Number</Label>
                 <Input
-                  id="phoneNumber"
-                  name="phoneNumber"
+                  id="mobileNumber"
+                  name="mobileNumber"
                   type="tel"
-                  placeholder="+1 (555) 123-4567"
+                  placeholder="+639XX XXX XXXX"
+                  pattern="^\+639[0-9]{9}$"
+                  title="Please enter a valid Philippine mobile number starting with +639"
                   required
-                  data-testid="input-phone"
+                  data-testid="input-mobile"
                 />
               </div>
               
               <div>
-                <Label htmlFor="location">Location</Label>
-                <Input
-                  id="location"
-                  name="location"
-                  placeholder="New York, NY"
-                  required
-                  data-testid="input-location"
-                />
+                <Label className="text-base font-semibold">Address</Label>
+                <PhilippineAddressForm required />
               </div>
               
               <div className="flex items-start space-x-3 pt-4">
@@ -353,15 +354,22 @@ export default function Register() {
               </div>
               
               <div>
-                <Label htmlFor="phoneNumber">Phone Number</Label>
+                <Label htmlFor="mobileNumber">Mobile Number</Label>
                 <Input
-                  id="phoneNumber"
-                  name="phoneNumber"
+                  id="mobileNumber"
+                  name="mobileNumber"
                   type="tel"
-                  placeholder="+1 (555) 123-4567"
+                  placeholder="+639XX XXX XXXX"
+                  pattern="^\+639[0-9]{9}$"
+                  title="Please enter a valid Philippine mobile number starting with +639"
                   required
-                  data-testid="input-phone"
+                  data-testid="input-mobile"
                 />
+              </div>
+              
+              <div>
+                <Label className="text-base font-semibold">Address</Label>
+                <PhilippineAddressForm required />
               </div>
             </div>
             
@@ -376,12 +384,10 @@ export default function Register() {
                     <SelectValue placeholder="Select your profession" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="doctor">Doctor</SelectItem>
-                    <SelectItem value="lawyer">Lawyer</SelectItem>
-                    <SelectItem value="therapist">Therapist</SelectItem>
-                    <SelectItem value="financial-advisor">Financial Advisor</SelectItem>
-                    <SelectItem value="business-consultant">Business Consultant</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
+                    <SelectItem value="health">Health Professional</SelectItem>
+                    <SelectItem value="legal">Legal Professional</SelectItem>
+                    <SelectItem value="public-servant">Public Servant (Government Agencies)</SelectItem>
+                    <SelectItem value="academician">Academician</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
