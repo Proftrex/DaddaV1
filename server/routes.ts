@@ -586,7 +586,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/professionals/profile', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const professional = await storage.getProfessionalByUserId(userId);
+      const professional = await storage.getProfessionalWithUserByUserId(userId);
       
       if (!professional) {
         return res.status(404).json({ message: 'Professional profile not found' });

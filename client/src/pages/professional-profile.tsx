@@ -207,7 +207,11 @@ export default function ProfessionalProfile() {
             <h3 className="font-semibold mb-3">Location</h3>
             <div className="flex items-center space-x-2 text-muted-foreground">
               <span>📍</span>
-              <span data-testid="text-location">{professional.user.location || "Location not specified"}</span>
+              <span data-testid="text-location">
+                {professional.user.barangay && professional.user.municipality && professional.user.province
+                  ? `${professional.user.barangay}, ${professional.user.municipality}, ${professional.user.province}`
+                  : professional.user.location || "Location not specified"}
+              </span>
             </div>
           </div>
           

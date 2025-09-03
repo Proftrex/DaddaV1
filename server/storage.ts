@@ -40,6 +40,7 @@ export interface IStorage {
   createProfessional(professionalData: InsertProfessional & { userId: string }): Promise<Professional>;
   getProfessional(id: string): Promise<Professional | undefined>;
   getProfessionalByUserId(userId: string): Promise<Professional | undefined>;
+  getProfessionalWithUserByUserId(userId: string): Promise<(Professional & { user: User }) | undefined>;
   getAvailableProfessionals(): Promise<(Professional & { user: User })[]>;
   updateProfessionalAvailability(id: string, status: "available" | "busy" | "offline"): Promise<void>;
   
@@ -145,6 +146,24 @@ export class DatabaseStorage implements IStorage {
       .from(professionals)
       .where(eq(professionals.userId, userId));
     return professional;
+  }
+
+  async getProfessionalWithUserByUserId(userId: string): Promise<(Professional & { user: User }) | undefined> {
+    const results = await db
+      .select()
+      .from(professionals)
+      .innerJoin(users, eq(professionals.userId, users.id))
+      .where(eq(professionals.userId, userId));
+    
+    if (results.length === 0) {
+      return undefined;
+    }
+    
+    const result = results[0];
+    return {
+      ...result.professionals,
+      user: result.users,
+    };
   }
 
   async getAvailableProfessionals(): Promise<(Professional & { user: User })[]> {
