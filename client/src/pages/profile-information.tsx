@@ -131,88 +131,6 @@ export default function ProfileInformation() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-sm text-muted-foreground">Date of Birth</Label>
-                    <p className="font-medium" data-testid="text-birth-date">
-                      {user?.dateOfBirth || "Not provided"}
-                    </p>
-                  </div>
-                  <div>
-                    <Label className="text-sm text-muted-foreground">Mother's Maiden Name</Label>
-                    <p className="font-medium" data-testid="text-mothers-name">
-                      {user?.mothersMaidenName || "Not provided"}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Address Information */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Address Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-sm text-muted-foreground">Region</Label>
-                    <p className="font-medium" data-testid="text-region">
-                      {user?.region || "Not provided"}
-                    </p>
-                  </div>
-                  <div>
-                    <Label className="text-sm text-muted-foreground">Province</Label>
-                    <p className="font-medium" data-testid="text-province">
-                      {user?.province || "Not provided"}
-                    </p>
-                  </div>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-sm text-muted-foreground">Municipality/City</Label>
-                    <p className="font-medium" data-testid="text-municipality">
-                      {user?.municipality || "Not provided"}
-                    </p>
-                  </div>
-                  <div>
-                    <Label className="text-sm text-muted-foreground">Barangay</Label>
-                    <p className="font-medium" data-testid="text-barangay">
-                      {user?.barangay || "Not provided"}
-                    </p>
-                  </div>
-                </div>
-
-                <div>
-                  <Label className="text-sm text-muted-foreground">House Number/Street</Label>
-                  <p className="font-medium" data-testid="text-address">
-                    {user?.houseNumberStreet || "Not provided"}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Account Information */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Account Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-sm text-muted-foreground">Account Type</Label>
-                    <p className="font-medium capitalize" data-testid="text-account-type">
-                      {user?.userType}
-                    </p>
-                  </div>
-                  <div>
-                    <Label className="text-sm text-muted-foreground">Account Status</Label>
-                    <p className="font-medium capitalize" data-testid="text-account-status">
-                      {user?.accountStatus}
-                    </p>
-                  </div>
-                </div>
               </CardContent>
             </Card>
           </div>
@@ -270,65 +188,16 @@ export default function ProfileInformation() {
                 </div>
 
                 <div>
-                  <Label htmlFor="mobileNumber">Mobile Number</Label>
+                  <Label htmlFor="nickname">Nickname</Label>
                   <Input
-                    id="mobileNumber"
-                    name="mobileNumber"
-                    type="tel"
-                    placeholder="+639XX XXX XXXX"
-                    pattern="^\+639\d{2} \d{3} \d{4}$"
-                    defaultValue={user?.mobileNumber || ''}
-                    required
-                    data-testid="input-mobile"
+                    id="nickname"
+                    name="nickname"
+                    type="text"
+                    placeholder="Enter your preferred nickname"
+                    defaultValue={user?.firstName || ''}
+                    data-testid="input-nickname"
                   />
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Format: +639XX XXX XXXX
-                  </p>
                 </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="dateOfBirth">Date of Birth</Label>
-                    <Input
-                      id="dateOfBirth"
-                      name="dateOfBirth"
-                      type="date"
-                      defaultValue={user?.dateOfBirth || ''}
-                      required
-                      data-testid="input-birth-date"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="mothersMaidenName">Mother's Maiden Name</Label>
-                    <Input
-                      id="mothersMaidenName"
-                      name="mothersMaidenName"
-                      type="text"
-                      placeholder="Enter mother's maiden name"
-                      defaultValue={user?.mothersMaidenName || ''}
-                      required
-                      data-testid="input-mothers-name"
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Address Information */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Address Information</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <PhilippineAddressForm 
-                  defaultValues={{
-                    region: user?.region || '',
-                    province: user?.province || '',
-                    municipality: user?.municipality || '',
-                    barangay: user?.barangay || '',
-                    houseNumberStreet: user?.houseNumberStreet || ''
-                  }}
-                />
               </CardContent>
             </Card>
 

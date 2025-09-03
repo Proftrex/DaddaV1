@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { SimpleFileUploader } from "@/components/SimpleFileUploader";
 import { PhilippineAddressForm } from "@/components/PhilippineAddressForm";
 import { useAuth } from "@/hooks/useAuth";
+import { Badge } from "@/components/ui/badge";
 
 export default function KycVerification() {
   const [, setLocation] = useLocation();
@@ -120,7 +121,7 @@ export default function KycVerification() {
     );
   }
 
-  // Show verification status if user already has KYC documents
+  // Show verification information if user already has KYC documents
   if (kycStatus) {
     return (
       <div className="mobile-container">
@@ -128,78 +129,170 @@ export default function KycVerification() {
           <div className="flex items-center justify-between p-6 border-b border-border">
             <Button
               variant="ghost"
-              onClick={() => setLocation("/")}
+              onClick={() => setLocation("/settings")}
               className="text-muted-foreground"
               data-testid="button-back"
             >
               ← Back
             </Button>
-            <h1 className="text-xl font-semibold">Verification Status</h1>
+            <h1 className="text-xl font-semibold">KYC Information</h1>
             <div></div>
           </div>
 
-          <div className="p-6">
+          <div className="p-6 space-y-6">
+            {/* Verification Status */}
             <Card>
-              <CardContent className="p-6">
-                <div className="text-center space-y-4">
+              <CardHeader>
+                <CardTitle>Verification Status</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center gap-3">
                   {kycStatus.status === "approved" && (
                     <>
-                      <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-                        <span className="text-2xl">✅</span>
+                      <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                        <span className="text-green-600">✓</span>
                       </div>
-                      <h3 className="text-xl font-semibold text-green-600" data-testid="status-approved">
-                        Verification Approved
-                      </h3>
-                      <p className="text-muted-foreground">
-                        Your KYC documents have been successfully verified. You can now access all platform features.
-                      </p>
+                      <div>
+                        <p className="font-medium text-green-600" data-testid="status-approved">Verified</p>
+                        <p className="text-sm text-muted-foreground">Account fully verified</p>
+                      </div>
                     </>
                   )}
-
                   {kycStatus.status === "pending" && (
                     <>
-                      <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto">
-                        <span className="text-2xl">⏳</span>
+                      <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
+                        <span className="text-yellow-600">⏳</span>
                       </div>
-                      <h3 className="text-xl font-semibold text-yellow-600" data-testid="status-pending">
-                        Under Review
-                      </h3>
-                      <p className="text-muted-foreground">
-                        Your KYC documents are currently being reviewed. We'll notify you once the verification is complete.
-                      </p>
+                      <div>
+                        <p className="font-medium text-yellow-600" data-testid="status-pending">Under Review</p>
+                        <p className="text-sm text-muted-foreground">Documents being reviewed</p>
+                      </div>
                     </>
                   )}
-
                   {kycStatus.status === "rejected" && (
                     <>
-                      <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto">
-                        <span className="text-2xl">❌</span>
+                      <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                        <span className="text-red-600">❌</span>
                       </div>
-                      <h3 className="text-xl font-semibold text-red-600" data-testid="status-rejected">
-                        Verification Rejected
-                      </h3>
-                      <p className="text-muted-foreground mb-4">
-                        Your KYC documents could not be verified. Please review the feedback and resubmit.
-                      </p>
-                      {kycStatus.reviewNotes && (
-                        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-left">
-                          <p className="text-sm text-red-800">
-                            <strong>Review Notes:</strong> {kycStatus.reviewNotes}
-                          </p>
-                        </div>
-                      )}
-                      <Button 
-                        onClick={() => window.location.reload()} 
-                        className="mt-4"
-                        data-testid="button-resubmit"
-                      >
-                        Submit New Documents
-                      </Button>
+                      <div>
+                        <p className="font-medium text-red-600" data-testid="status-rejected">Rejected</p>
+                        <p className="text-sm text-muted-foreground">Please resubmit documents</p>
+                      </div>
                     </>
                   )}
                 </div>
+                {kycStatus.reviewNotes && (
+                  <div className="mt-4 p-3 bg-muted rounded-lg">
+                    <p className="text-sm">
+                      <strong>Review Notes:</strong> {kycStatus.reviewNotes}
+                    </p>
+                  </div>
+                )}
               </CardContent>
             </Card>
+
+            {/* Personal Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Personal Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Birthday</Label>
+                    <p className="font-medium" data-testid="text-birthday">
+                      {user?.dateOfBirth || "Not provided"}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Contact Number</Label>
+                    <p className="font-medium" data-testid="text-contact">
+                      {user?.mobileNumber || "Not provided"}
+                    </p>
+                  </div>
+                </div>
+                <div>
+                  <Label className="text-sm text-muted-foreground">Mother's Maiden Name</Label>
+                  <p className="font-medium" data-testid="text-maiden-name">
+                    {user?.mothersMaidenName || "Not provided"}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Address Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Address Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Region</Label>
+                    <p className="font-medium" data-testid="text-region">
+                      {user?.region || "Not provided"}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Province</Label>
+                    <p className="font-medium" data-testid="text-province">
+                      {user?.province || "Not provided"}
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Municipality/City</Label>
+                    <p className="font-medium" data-testid="text-municipality">
+                      {user?.municipality || "Not provided"}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Barangay</Label>
+                    <p className="font-medium" data-testid="text-barangay">
+                      {user?.barangay || "Not provided"}
+                    </p>
+                  </div>
+                </div>
+                <div>
+                  <Label className="text-sm text-muted-foreground">House Number/Street</Label>
+                  <p className="font-medium" data-testid="text-address">
+                    {user?.houseNumberStreet || "Not provided"}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Document Status */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Submitted Documents</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span>Government ID</span>
+                  <Badge variant="secondary">Uploaded</Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span>Live Selfie</span>
+                  <Badge variant="secondary">Uploaded</Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span>Professional Certification</span>
+                  <Badge variant="outline">Optional</Badge>
+                </div>
+              </CardContent>
+            </Card>
+
+            {kycStatus.status === "rejected" && (
+              <Button 
+                onClick={() => window.location.reload()} 
+                className="w-full"
+                data-testid="button-resubmit"
+              >
+                Submit New Documents
+              </Button>
+            )}
           </div>
         </div>
       </div>
