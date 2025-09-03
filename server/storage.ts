@@ -356,6 +356,34 @@ export class DatabaseStorage implements IStorage {
       .where(eq(consultations.id, consultationId));
   }
 
+  async getConsultationById(consultationId: string, userId: string): Promise<(Consultation & { professional: Professional & { user: User } }) | null> {
+    const results = await db
+      .select()
+      .from(consultations)
+      .innerJoin(professionals, eq(consultations.professionalId, professionals.id))
+      .innerJoin(users, eq(professionals.userId, users.id))
+      .where(and(
+        eq(consultations.id, consultationId),
+        or(
+          eq(consultations.userId, userId), // User is participant
+          eq(professionals.userId, userId) // User is the professional
+        )
+      ));
+    
+    if (results.length === 0) {
+      return null;
+    }
+    
+    const result = results[0];
+    return {
+      ...result.consultations,
+      professional: {
+        ...result.professionals,
+        user: result.users,
+      },
+    };
+  }
+
   async getConsultationHistory(userId: string): Promise<(Consultation & { professional: Professional & { user: User } })[]> {
     const results = await db
       .select()

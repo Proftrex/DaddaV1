@@ -24,6 +24,13 @@ export default function Chat() {
     refetchInterval: 2000, // Poll for new messages every 2 seconds
   });
 
+  // Fetch specific consultation by ID if not "pending"
+  const { data: specificConsultation } = useQuery({
+    queryKey: [`/api/consultations/${consultationId}`],
+    enabled: consultationId !== "pending", // Only fetch if we have a specific ID
+    refetchInterval: 2000,
+  });
+
   // Fetch both active and pending consultations
   const { data: activeConsultations = [] } = useQuery({
     queryKey: ["/api/consultations/active"],
@@ -74,7 +81,10 @@ export default function Chat() {
     }
     // Do not fall back to active consultations - force user to create new request
   } else {
-    consultation = consultations.find((c: any) => c.id === consultationId);
+    // Use specific consultation if available, otherwise search in combined list
+    consultation = specificConsultation || consultations.find((c: any) => c.id === consultationId);
+    console.log("Looking for consultation ID:", consultationId);
+    console.log("Found consultation:", consultation);
   }
 
   // Handle automatic redirect when consultation becomes active

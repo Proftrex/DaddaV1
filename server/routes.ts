@@ -417,6 +417,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get individual consultation by ID
+  app.get('/api/consultations/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const consultationId = req.params.id;
+      const userId = req.user.claims.sub;
+      
+      const consultation = await storage.getConsultationById(consultationId, userId);
+      if (!consultation) {
+        return res.status(404).json({ message: "Consultation not found" });
+      }
+      
+      res.json(consultation);
+    } catch (error) {
+      console.error("Error fetching consultation:", error);
+      res.status(500).json({ message: "Failed to fetch consultation" });
+    }
+  });
+
   // Accept a consultation request
   app.post('/api/consultations/:id/accept', isAuthenticated, async (req: any, res) => {
     try {
