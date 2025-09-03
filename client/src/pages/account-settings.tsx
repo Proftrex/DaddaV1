@@ -19,6 +19,28 @@ export default function AccountSettings() {
     window.location.href = "/api/logout";
   };
   
+  const becomeProfessionalMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/professionals/become-professional");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      toast({
+        title: "Professional mode activated",
+        description: "You can now offer professional services",
+      });
+      setLocation("/professional-dashboard");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to activate professional mode",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const switchAccountTypeMutation = useMutation({
     mutationFn: async (newType: "personal" | "professional") => {
       const response = await apiRequest("PATCH", "/api/users/account-type", { userType: newType });
@@ -32,9 +54,7 @@ export default function AccountSettings() {
       });
       
       // Redirect to appropriate dashboard
-      if (newType === "professional") {
-        setLocation("/professional-dashboard");
-      } else {
+      if (newType === "personal") {
         setLocation("/");
       }
     },
@@ -148,12 +168,12 @@ export default function AccountSettings() {
                       checked={user?.userType === "professional"}
                       onCheckedChange={(checked) => {
                         if (checked && user?.userType === "personal") {
-                          setLocation("/register?mode=professional");
+                          becomeProfessionalMutation.mutate();
                         } else if (!checked && user?.userType === "professional") {
                           switchAccountTypeMutation.mutate("personal");
                         }
                       }}
-                      disabled={switchAccountTypeMutation.isPending}
+                      disabled={becomeProfessionalMutation.isPending || switchAccountTypeMutation.isPending}
                       data-testid="switch-professional-mode"
                     />
                   </div>
@@ -175,9 +195,9 @@ export default function AccountSettings() {
                     </div>
                   )}
                   
-                  {switchAccountTypeMutation.isPending && (
+                  {(becomeProfessionalMutation.isPending || switchAccountTypeMutation.isPending) && (
                     <p className="text-xs text-blue-600">
-                      Switching account type...
+                      {becomeProfessionalMutation.isPending ? "Activating professional mode..." : "Switching account type..."}
                     </p>
                   )}
                   
