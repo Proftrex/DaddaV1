@@ -152,13 +152,14 @@ export default function Chat() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  if (!consultation) {
-    // If no consultation found and we're on /chat/pending, redirect to professionals list
-    if (consultationId === "pending") {
-      setLocation("/professionals");
-      return null;
+  // Handle redirect when no consultation found on pending route
+  useEffect(() => {
+    if (!consultation && consultationId === "pending") {
+      setLocation("/dashboard/user");
     }
-    
+  }, [consultation, consultationId, setLocation]);
+
+  if (!consultation) {    
     return (
       <div className="mobile-container">
         <div className="bg-background min-h-screen flex items-center justify-center">
