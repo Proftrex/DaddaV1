@@ -147,14 +147,16 @@ export default function Chat() {
       const durationMinutes = Math.floor((endTime.getTime() - startTime.getTime()) / 60000);
       
       let totalCost = 0;
+      // For testing: minimum 10 seconds billing for all consultation types
+      const durationSeconds = Math.floor((endTime.getTime() - startTime.getTime()) / 1000);
+      const billingSeconds = Math.max(durationSeconds, 10); // Minimum 10 seconds
+      
       if (consultation.communicationMethod === 'chat') {
-        // For chat, charge per hour with minimum 5-minute billing
-        const billingMinutes = Math.max(durationMinutes, 5);
-        totalCost = (billingMinutes / 60) * parseFloat(consultation.rate);
+        // For chat, charge per hour (convert seconds to hours)
+        totalCost = (billingSeconds / 3600) * parseFloat(consultation.rate);
       } else {
-        // For voice/video, charge per minute with minimum 1-minute billing
-        const billingMinutes = Math.max(durationMinutes, 1);
-        totalCost = billingMinutes * parseFloat(consultation.rate);
+        // For voice/video, charge per minute (convert seconds to minutes)
+        totalCost = (billingSeconds / 60) * parseFloat(consultation.rate);
       }
       
       await apiRequest(`/api/consultations/${consultationId}/end`, "POST", {
