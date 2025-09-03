@@ -18,6 +18,7 @@ import AccountSettings from "@/pages/account-settings";
 import ProfileInformation from "@/pages/profile-information";
 import ProfilePictureEdit from "@/pages/profile-picture-edit";
 import Wallet from "@/pages/wallet";
+import History from "@/pages/history";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -55,6 +56,7 @@ function Router() {
           <Route path="/profile-information" component={ProfileInformation} />
           <Route path="/profile-picture-edit" component={ProfilePictureEdit} />
           <Route path="/wallet" component={Wallet} />
+          <Route path="/history" component={History} />
         </>
       )}
       <Route component={NotFound} />

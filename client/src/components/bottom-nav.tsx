@@ -19,7 +19,7 @@ export default function BottomNav({ activeTab, userType }: BottomNavProps) {
   const professionalTabs = [
     { id: "dashboard", label: "Dashboard", icon: "🏠", path: "/dashboard/professional" },
     { id: "chats", label: "Chats", icon: "💬", path: "/chats" },
-    { id: "schedule", label: "Schedule", icon: "📅", path: "/schedule" },
+    { id: "history", label: "History", icon: "📋", path: "/history" },
     { id: "earnings", label: "Earnings", icon: "💰", path: "/earnings" },
   ];
 

@@ -485,14 +485,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/consultations/:id/rate', isAuthenticated, async (req: any, res) => {
     try {
-      const { id } = req.params;
-      const { rating, review, isFromUser } = req.body;
+      const userId = req.user.claims.sub;
+      const consultationId = req.params.id;
+      const { rating, review, isUserRating } = req.body;
+
+      if (!rating || rating < 1 || rating > 5) {
+        return res.status(400).json({ message: "Rating must be between 1 and 5" });
+      }
+
+      // Check if user is authorized to rate this consultation
+      const consultation = await storage.getConsultationById(consultationId, userId);
+      if (!consultation) {
+        return res.status(404).json({ message: "Consultation not found or unauthorized" });
+      }
+
+      if (consultation.status !== "completed") {
+        return res.status(400).json({ message: "Only completed consultations can be rated" });
+      }
+
+      // Verify the user's role in the consultation
+      const isActualUser = consultation.userId === userId;
+      const isProfessional = consultation.professional.userId === userId;
       
-      await storage.rateConsultation(id, rating, review, isFromUser);
-      res.json({ success: true });
+      if (isUserRating && !isActualUser) {
+        return res.status(403).json({ message: "Only the client can rate the professional" });
+      }
+      
+      if (!isUserRating && !isProfessional) {
+        return res.status(403).json({ message: "Only the professional can rate the client" });
+      }
+
+      await storage.rateConsultation(consultationId, rating, review || "", isUserRating);
+      res.json({ message: "Rating submitted successfully" });
     } catch (error) {
       console.error("Error rating consultation:", error);
-      res.status(500).json({ message: "Failed to rate consultation" });
+      res.status(500).json({ message: "Failed to submit rating" });
     }
   });
 

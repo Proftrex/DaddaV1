@@ -8,6 +8,7 @@ import { useState, useEffect, useRef } from "react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import ChatBubble from "@/components/chat-bubble";
+import { RatingModal } from "@/components/RatingModal";
 
 export default function Chat() {
   const { consultationId } = useParams();
@@ -18,6 +19,8 @@ export default function Chat() {
   const queryClient = useQueryClient();
   const [message, setMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [showRatingModal, setShowRatingModal] = useState(false);
+  const [ratingTarget, setRatingTarget] = useState<{ name: string; isUserRating: boolean } | null>(null);
 
   const { data: messages = [] } = useQuery({
     queryKey: [`/api/chat/${consultationId}/messages`],
@@ -160,7 +163,18 @@ export default function Chat() {
         title: "Consultation ended",
         description: "Please rate your experience",
       });
-      setLocation("/dashboard/user");
+
+      // Determine who is ending the session to show appropriate rating modal
+      const isUserEndingSession = user?.id === consultation?.userId;
+      const targetName = isUserEndingSession 
+        ? `${professional?.user?.firstName} ${professional?.user?.lastName}`
+        : `${consultation?.userId}`;
+
+      setRatingTarget({ 
+        name: targetName, 
+        isUserRating: isUserEndingSession 
+      });
+      setShowRatingModal(true);
     },
     onError: (error) => {
       toast({
@@ -180,6 +194,12 @@ export default function Chat() {
 
   const handleEndSession = () => {
     endConsultationMutation.mutate();
+  };
+
+  const handleRatingModalClose = () => {
+    setShowRatingModal(false);
+    setRatingTarget(null);
+    setLocation("/dashboard/user");
   };
 
   // Auto-scroll to bottom when new messages arrive
@@ -354,6 +374,17 @@ export default function Chat() {
             </Button>
           </div>
         </div>
+
+        {/* Rating Modal */}
+        {showRatingModal && ratingTarget && (
+          <RatingModal
+            isOpen={showRatingModal}
+            onClose={handleRatingModalClose}
+            consultationId={consultationId!}
+            targetName={ratingTarget.name}
+            isUserRating={ratingTarget.isUserRating}
+          />
+        )}
       </div>
     </div>
   );

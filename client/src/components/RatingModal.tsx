@@ -1,0 +1,169 @@
+import { useState } from "react";
+import { Star } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+interface RatingModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  consultationId: string;
+  targetName: string; // Professional name or User name
+  isUserRating: boolean; // true if user is rating professional, false if professional is rating user
+}
+
+export function RatingModal({
+  isOpen,
+  onClose,
+  consultationId,
+  targetName,
+  isUserRating,
+}: RatingModalProps) {
+  const [rating, setRating] = useState(0);
+  const [review, setReview] = useState("");
+  const [hoveredRating, setHoveredRating] = useState(0);
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const submitRatingMutation = useMutation({
+    mutationFn: (data: { rating: number; review: string }) =>
+      apiRequest(`/api/consultations/${consultationId}/rate`, "POST", {
+        rating: data.rating,
+        review: data.review,
+        isUserRating,
+      }),
+    onSuccess: () => {
+      toast({
+        title: "Rating Submitted",
+        description: `Thank you for rating ${isUserRating ? "the professional" : "the client"}!`,
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/consultations/active"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/consultations/history"] });
+      onClose();
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to submit rating. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSubmit = () => {
+    if (rating === 0) {
+      toast({
+        title: "Rating Required",
+        description: "Please select a rating before submitting.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    submitRatingMutation.mutate({ rating, review });
+  };
+
+  const resetForm = () => {
+    setRating(0);
+    setReview("");
+    setHoveredRating(0);
+  };
+
+  const handleClose = () => {
+    resetForm();
+    onClose();
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={handleClose}>
+      <DialogContent className="sm:max-w-md" data-testid="modal-rating">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-semibold">
+            Rate {isUserRating ? "Professional" : "Client"}
+          </DialogTitle>
+        </DialogHeader>
+        
+        <div className="space-y-6">
+          <div className="text-center">
+            <p className="text-gray-600 dark:text-gray-300 mb-2">
+              How was your experience with <strong>{targetName}</strong>?
+            </p>
+          </div>
+
+          {/* Star Rating */}
+          <div className="flex justify-center space-x-2">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button
+                key={star}
+                type="button"
+                onClick={() => setRating(star)}
+                onMouseEnter={() => setHoveredRating(star)}
+                onMouseLeave={() => setHoveredRating(0)}
+                className="p-1 transition-colors duration-150"
+                data-testid={`star-${star}`}
+              >
+                <Star
+                  className={`w-8 h-8 ${
+                    star <= (hoveredRating || rating)
+                      ? "fill-yellow-400 text-yellow-400"
+                      : "text-gray-300 dark:text-gray-600"
+                  }`}
+                />
+              </button>
+            ))}
+          </div>
+
+          {/* Rating Text */}
+          <div className="text-center">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              {rating === 0 && "Select a rating"}
+              {rating === 1 && "Poor"}
+              {rating === 2 && "Fair"}
+              {rating === 3 && "Good"}
+              {rating === 4 && "Very Good"}
+              {rating === 5 && "Excellent"}
+            </p>
+          </div>
+
+          {/* Review Textarea */}
+          <div className="space-y-2">
+            <Label htmlFor="review">Review (Optional)</Label>
+            <Textarea
+              id="review"
+              placeholder={`Share your experience with ${targetName}...`}
+              value={review}
+              onChange={(e) => setReview(e.target.value)}
+              rows={3}
+              data-testid="textarea-review"
+            />
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex gap-3 pt-2">
+            <Button
+              variant="outline"
+              onClick={handleClose}
+              className="flex-1"
+              disabled={submitRatingMutation.isPending}
+              data-testid="button-cancel"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSubmit}
+              className="flex-1"
+              disabled={rating === 0 || submitRatingMutation.isPending}
+              data-testid="button-submit-rating"
+            >
+              {submitRatingMutation.isPending ? "Submitting..." : "Submit Rating"}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
