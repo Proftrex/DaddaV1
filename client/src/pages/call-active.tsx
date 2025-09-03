@@ -41,7 +41,7 @@ export default function CallActive() {
     refetchInterval: 2000, // Poll every 2 seconds
   });
 
-  const activeCall = activeConsultations.find((c: any) => c.communicationMethod === 'voice');
+  const activeCall = (activeConsultations as any[]).find((c: any) => c.communicationMethod === 'voice');
 
   const endCallMutation = useMutation({
     mutationFn: async () => {
@@ -569,7 +569,7 @@ export default function CallActive() {
             <CardContent className="p-6 text-center">
               <p className="text-muted-foreground mb-4">No active call found</p>
               <Button 
-                onClick={() => setLocation(user?.accountType === 'professional' ? "/dashboard/professional" : "/dashboard/user")} 
+                onClick={() => setLocation(user?.userType === 'professional' ? "/dashboard/professional" : "/dashboard/user")} 
                 className="w-full"
               >
                 Go to Dashboard
