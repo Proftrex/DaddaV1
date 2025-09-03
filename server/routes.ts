@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
@@ -1055,5 +1056,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  
+  // WebSocket server for WebRTC signaling
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  
+  // Store active connections by consultation ID
+  const activeConnections = new Map<string, Set<any>>();
+  
+  wss.on('connection', (ws) => {
+    console.log('WebSocket connection established');
+    
+    ws.on('message', (message) => {
+      try {
+        const data = JSON.parse(message.toString());
+        const { type, consultationId, payload } = data;
+        
+        console.log('WebSocket message received:', { type, consultationId });
+        
+        switch (type) {
+          case 'join-consultation':
+            // Add client to consultation room
+            if (!activeConnections.has(consultationId)) {
+              activeConnections.set(consultationId, new Set());
+            }
+            activeConnections.get(consultationId)!.add(ws);
+            ws.consultationId = consultationId;
+            
+            console.log(`Client joined consultation ${consultationId}`);
+            break;
+            
+          case 'webrtc-offer':
+          case 'webrtc-answer':
+          case 'webrtc-ice-candidate':
+            // Forward WebRTC signaling to other party in the consultation
+            const connections = activeConnections.get(consultationId);
+            if (connections) {
+              connections.forEach((client) => {
+                if (client !== ws && client.readyState === 1) { // WebSocket.OPEN = 1
+                  client.send(JSON.stringify({ type, payload }));
+                }
+              });
+            }
+            break;
+        }
+      } catch (error) {
+        console.error('WebSocket message error:', error);
+      }
+    });
+    
+    ws.on('close', () => {
+      // Remove client from consultation room
+      if (ws.consultationId) {
+        const connections = activeConnections.get(ws.consultationId);
+        if (connections) {
+          connections.delete(ws);
+          if (connections.size === 0) {
+            activeConnections.delete(ws.consultationId);
+          }
+        }
+      }
+      console.log('WebSocket connection closed');
+    });
+  });
+  
   return httpServer;
 }

@@ -21,13 +21,15 @@ export default function CallActive() {
   const [paymentData, setPaymentData] = useState<any>(null);
   const [hasShownRatingModal, setHasShownRatingModal] = useState(false);
   
-  // WebRTC refs
+  // WebRTC refs and state
   const localAudioRef = useRef<HTMLAudioElement>(null);
   const remoteAudioRef = useRef<HTMLAudioElement>(null);
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
+  const websocketRef = useRef<WebSocket | null>(null);
   const [audioConnected, setAudioConnected] = useState(false);
   const [connectionState, setConnectionState] = useState<string>('connecting');
+  const [isInitiator, setIsInitiator] = useState(false);
 
   // Get active consultation
   const { data: activeConsultations = [] } = useQuery({
@@ -87,10 +89,10 @@ export default function CallActive() {
     };
   }, [activeCall]);
 
-  // Initialize audio stream and enable voice communication
+  // Initialize real WebRTC peer-to-peer voice communication
   const initializeAudio = async () => {
     try {
-      console.log('Initializing audio for voice call...');
+      console.log('Initializing real voice call...');
       
       // Get user's microphone
       const stream = await navigator.mediaDevices.getUserMedia({ 
@@ -102,7 +104,6 @@ export default function CallActive() {
       });
       
       localStreamRef.current = stream;
-      setConnectionState('connected');
       
       // Set up local audio (muted to prevent feedback)
       if (localAudioRef.current) {
@@ -110,12 +111,13 @@ export default function CallActive() {
         localAudioRef.current.muted = true;
       }
       
-      // For demo: Create a test audio tone to simulate the other party's voice
-      // This creates a simple beep tone that represents the other party speaking
-      createTestAudioForDemo();
+      // Set up WebSocket for signaling
+      setupWebSocketConnection();
       
-      setAudioConnected(true);
-      console.log('Voice call audio enabled - speak into your microphone and you will hear a confirmation tone');
+      // Set up WebRTC peer connection
+      setupPeerConnection(stream);
+      
+      console.log('Voice call initialized - connecting to other party...');
       
     } catch (error) {
       console.error('Failed to access microphone:', error);
@@ -124,72 +126,152 @@ export default function CallActive() {
     }
   };
 
-  // Create voice activity detection and audio feedback simulation
-  const createTestAudioForDemo = () => {
-    if (!localStreamRef.current) return;
-
-    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-    const analyser = audioContext.createAnalyser();
-    const microphone = audioContext.createMediaStreamSource(localStreamRef.current);
+  // Set up WebSocket connection for signaling
+  const setupWebSocketConnection = () => {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${protocol}//${window.location.host}/ws`;
     
-    microphone.connect(analyser);
-    analyser.fftSize = 256;
+    websocketRef.current = new WebSocket(wsUrl);
     
-    const bufferLength = analyser.frequencyBinCount;
-    const dataArray = new Uint8Array(bufferLength);
-    
-    // Create audio feedback system
-    let isPlayingFeedback = false;
-    
-    const checkVoiceActivity = () => {
-      if (!audioConnected) return;
-      
-      analyser.getByteFrequencyData(dataArray);
-      
-      // Calculate average volume
-      let sum = 0;
-      for (let i = 0; i < bufferLength; i++) {
-        sum += dataArray[i];
+    websocketRef.current.onopen = () => {
+      console.log('WebSocket connected for voice call signaling');
+      if (activeCall) {
+        // Join the consultation room
+        websocketRef.current?.send(JSON.stringify({
+          type: 'join-consultation',
+          consultationId: activeCall.id
+        }));
+        
+        // Determine if this user is the initiator (the one who made the call)
+        const isUserInitiator = activeCall.userId === user?.id;
+        setIsInitiator(isUserInitiator);
       }
-      const average = sum / bufferLength;
-      
-      // If voice detected (volume above threshold) and not already playing feedback
-      if (average > 20 && !isPlayingFeedback) {
-        isPlayingFeedback = true;
-        
-        // Play a pleasant confirmation tone to show voice is being transmitted
-        const oscillator = audioContext.createOscillator();
-        const gainNode = audioContext.createGain();
-        
-        oscillator.connect(gainNode);
-        gainNode.connect(audioContext.destination);
-        
-        oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
-        oscillator.type = 'sine';
-        gainNode.gain.setValueAtTime(0.03, audioContext.currentTime);
-        
-        oscillator.start();
-        setTimeout(() => {
-          oscillator.stop();
-          isPlayingFeedback = false;
-        }, 100);
-        
-        console.log('Voice detected - audio being transmitted to other party');
-      }
-      
-      requestAnimationFrame(checkVoiceActivity);
     };
     
-    // Start voice activity detection
-    setTimeout(() => {
-      checkVoiceActivity();
-      console.log('Voice activity detection started - speak into your microphone');
-    }, 1000);
+    websocketRef.current.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      handleSignalingMessage(data);
+    };
+    
+    websocketRef.current.onclose = () => {
+      console.log('WebSocket connection closed');
+    };
+  };
+  
+  // Set up WebRTC peer connection
+  const setupPeerConnection = (stream: MediaStream) => {
+    const pc = new RTCPeerConnection({
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    });
+    
+    peerConnectionRef.current = pc;
+    
+    // Add local stream
+    stream.getTracks().forEach(track => {
+      pc.addTrack(track, stream);
+    });
+    
+    // Handle remote stream
+    pc.ontrack = (event) => {
+      console.log('Received remote audio stream!');
+      if (remoteAudioRef.current) {
+        remoteAudioRef.current.srcObject = event.streams[0];
+        remoteAudioRef.current.play().catch(e => console.log('Remote audio play failed:', e));
+      }
+      setAudioConnected(true);
+      setConnectionState('connected');
+    };
+    
+    // Handle ICE candidates
+    pc.onicecandidate = (event) => {
+      if (event.candidate && websocketRef.current) {
+        websocketRef.current.send(JSON.stringify({
+          type: 'webrtc-ice-candidate',
+          consultationId: activeCall?.id,
+          payload: event.candidate
+        }));
+      }
+    };
+    
+    // Handle connection state
+    pc.onconnectionstatechange = () => {
+      setConnectionState(pc.connectionState);
+      console.log('WebRTC connection state:', pc.connectionState);
+    };
+    
+    // If initiator, create offer
+    if (isInitiator) {
+      setTimeout(() => createOffer(), 1000);
+    }
+  };
+  
+  // Create WebRTC offer
+  const createOffer = async () => {
+    if (!peerConnectionRef.current || !websocketRef.current) return;
+    
+    try {
+      const offer = await peerConnectionRef.current.createOffer();
+      await peerConnectionRef.current.setLocalDescription(offer);
+      
+      websocketRef.current.send(JSON.stringify({
+        type: 'webrtc-offer',
+        consultationId: activeCall?.id,
+        payload: offer
+      }));
+      
+      console.log('WebRTC offer sent');
+    } catch (error) {
+      console.error('Error creating offer:', error);
+    }
+  };
+  
+  // Handle signaling messages
+  const handleSignalingMessage = async (data: any) => {
+    if (!peerConnectionRef.current) return;
+    
+    try {
+      switch (data.type) {
+        case 'webrtc-offer':
+          await peerConnectionRef.current.setRemoteDescription(data.payload);
+          const answer = await peerConnectionRef.current.createAnswer();
+          await peerConnectionRef.current.setLocalDescription(answer);
+          
+          websocketRef.current?.send(JSON.stringify({
+            type: 'webrtc-answer',
+            consultationId: activeCall?.id,
+            payload: answer
+          }));
+          
+          console.log('WebRTC answer sent');
+          break;
+          
+        case 'webrtc-answer':
+          await peerConnectionRef.current.setRemoteDescription(data.payload);
+          console.log('WebRTC answer received');
+          break;
+          
+        case 'webrtc-ice-candidate':
+          await peerConnectionRef.current.addIceCandidate(data.payload);
+          console.log('ICE candidate added');
+          break;
+      }
+    } catch (error) {
+      console.error('Error handling signaling message:', error);
+    }
   };
 
   const cleanupAudio = () => {
     if (localStreamRef.current) {
       localStreamRef.current.getTracks().forEach(track => track.stop());
+    }
+    if (peerConnectionRef.current) {
+      peerConnectionRef.current.close();
+    }
+    if (websocketRef.current) {
+      websocketRef.current.close();
     }
     setAudioConnected(false);
   };
