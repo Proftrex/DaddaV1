@@ -267,7 +267,7 @@ export default function ProfileInformation() {
                     type="tel"
                     placeholder="+639XX XXX XXXX"
                     pattern="^\+639\d{2} \d{3} \d{4}$"
-                    defaultValue={user?.mobileNumber}
+                    defaultValue={user?.mobileNumber || ''}
                     required
                     data-testid="input-mobile"
                   />
@@ -283,7 +283,7 @@ export default function ProfileInformation() {
                       id="dateOfBirth"
                       name="dateOfBirth"
                       type="date"
-                      defaultValue={user?.dateOfBirth}
+                      defaultValue={user?.dateOfBirth || ''}
                       required
                       data-testid="input-birth-date"
                     />
@@ -295,7 +295,7 @@ export default function ProfileInformation() {
                       name="mothersMaidenName"
                       type="text"
                       placeholder="Enter mother's maiden name"
-                      defaultValue={user?.mothersMaidenName}
+                      defaultValue={user?.mothersMaidenName || ''}
                       required
                       data-testid="input-mothers-name"
                     />
@@ -312,11 +312,11 @@ export default function ProfileInformation() {
               <CardContent>
                 <PhilippineAddressForm 
                   defaultValues={{
-                    region: user?.region,
-                    province: user?.province,
-                    municipality: user?.municipality,
-                    barangay: user?.barangay,
-                    houseNumberStreet: user?.houseNumberStreet
+                    region: user?.region || '',
+                    province: user?.province || '',
+                    municipality: user?.municipality || '',
+                    barangay: user?.barangay || '',
+                    houseNumberStreet: user?.houseNumberStreet || ''
                   }}
                 />
               </CardContent>
