@@ -36,13 +36,33 @@ export function RatingModal({
         review: data.review,
         isUserRating,
       }),
-    onSuccess: () => {
-      toast({
-        title: "Rating Submitted",
-        description: `Thank you for rating ${isUserRating ? "the professional" : "the client"}!`,
-      });
+    onSuccess: (response: any) => {
+      // Show payment confirmation if payment was processed
+      if (response.paymentProcessed) {
+        toast({
+          title: "Rating Submitted & Payment Processed",
+          description: response.paymentMessage,
+          duration: 6000, // Show longer for payment confirmation
+        });
+      } else if (response.paymentMessage) {
+        toast({
+          title: "Rating Submitted",
+          description: response.paymentMessage,
+          duration: 5000,
+        });
+      } else {
+        toast({
+          title: "Rating Submitted",
+          description: `Thank you for rating ${isUserRating ? "the professional" : "the client"}!`,
+        });
+      }
+
+      // Invalidate queries to update UI
       queryClient.invalidateQueries({ queryKey: ["/api/consultations/active"] });
       queryClient.invalidateQueries({ queryKey: ["/api/consultations/history"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] }); // Update wallet balance
+      queryClient.invalidateQueries({ queryKey: ["/api/transactions"] }); // Update transaction history
+      
       onClose();
     },
     onError: (error) => {

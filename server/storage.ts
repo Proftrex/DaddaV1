@@ -64,6 +64,7 @@ export interface IStorage {
   getConsultationHistory(userId: string): Promise<(Consultation & { professional: Professional & { user: User } })[]>;
   endConsultation(id: string, durationMinutes: number, totalCost: number): Promise<void>;
   rateConsultation(id: string, rating: number, review: string, isFromUser: boolean): Promise<void>;
+  processConsultationPayment(consultationId: string): Promise<{ userPaid: boolean; professionalPaid: boolean }>;
   
   // Chat operations
   addChatMessage(messageData: InsertChatMessage): Promise<ChatMessage>;
@@ -424,6 +425,91 @@ export class DatabaseStorage implements IStorage {
       .update(consultations)
       .set({ ...updateData, updatedAt: new Date() })
       .where(eq(consultations.id, id));
+  }
+
+  async processConsultationPayment(consultationId: string): Promise<{ userPaid: boolean; professionalPaid: boolean }> {
+    // Get consultation details with all necessary information
+    const [consultation] = await db
+      .select()
+      .from(consultations)
+      .innerJoin(professionals, eq(consultations.professionalId, professionals.id))
+      .where(eq(consultations.id, consultationId));
+
+    if (!consultation) {
+      throw new Error("Consultation not found");
+    }
+
+    const totalCost = parseFloat(consultation.consultations.totalCost || "0");
+    const userId = consultation.consultations.userId;
+    const professionalUserId = consultation.professionals.userId;
+
+    // Check if both parties have rated each other
+    const bothRated = consultation.consultations.userRating && consultation.consultations.professionalRating;
+
+    if (!bothRated || totalCost <= 0) {
+      return { userPaid: false, professionalPaid: false };
+    }
+
+    // Get user and professional wallets
+    const [userWallet] = await db
+      .select()
+      .from(wallets)
+      .where(eq(wallets.userId, userId));
+
+    const [professionalWallet] = await db
+      .select()
+      .from(wallets)
+      .where(eq(wallets.userId, professionalUserId));
+
+    if (!userWallet || !professionalWallet) {
+      throw new Error("Wallet not found");
+    }
+
+    const userBalance = parseFloat(userWallet.balance);
+
+    // Check if user has sufficient balance
+    if (userBalance < totalCost) {
+      throw new Error("Insufficient balance");
+    }
+
+    // Transfer funds: Deduct from user, add to professional
+    await db
+      .update(wallets)
+      .set({ 
+        balance: (userBalance - totalCost).toString(),
+        updatedAt: new Date() 
+      })
+      .where(eq(wallets.userId, userId));
+
+    const professionalBalance = parseFloat(professionalWallet.balance);
+    await db
+      .update(wallets)
+      .set({ 
+        balance: (professionalBalance + totalCost).toString(),
+        updatedAt: new Date() 
+      })
+      .where(eq(wallets.userId, professionalUserId));
+
+    // Create transaction records
+    await this.createTransaction({
+      userId: userId,
+      consultationId: consultationId,
+      type: "payment",
+      amount: `-${totalCost}`,
+      status: "completed",
+      description: `Payment for consultation with professional`,
+    });
+
+    await this.createTransaction({
+      userId: professionalUserId,
+      consultationId: consultationId,
+      type: "payment",
+      amount: totalCost.toString(),
+      status: "completed",
+      description: `Payment received from consultation`,
+    });
+
+    return { userPaid: true, professionalPaid: true };
   }
 
   // Chat operations

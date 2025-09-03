@@ -516,7 +516,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       await storage.rateConsultation(consultationId, rating, review || "", isUserRating);
-      res.json({ message: "Rating submitted successfully" });
+      
+      // Try to process payment after rating is submitted
+      try {
+        const paymentResult = await storage.processConsultationPayment(consultationId);
+        
+        if (paymentResult.userPaid && paymentResult.professionalPaid) {
+          res.json({ 
+            message: "Rating submitted successfully",
+            paymentProcessed: true,
+            paymentMessage: isUserRating 
+              ? "Payment has been sent to the professional and deducted from your wallet"
+              : "Payment has been received and added to your wallet"
+          });
+        } else {
+          res.json({ 
+            message: "Rating submitted successfully",
+            paymentProcessed: false,
+            paymentMessage: "Payment will be processed once both parties have rated each other"
+          });
+        }
+      } catch (paymentError: any) {
+        console.error("Payment processing error:", paymentError);
+        // Still return success for rating, but note payment issue
+        res.json({ 
+          message: "Rating submitted successfully",
+          paymentProcessed: false,
+          paymentError: paymentError.message || "Payment processing failed"
+        });
+      }
     } catch (error) {
       console.error("Error rating consultation:", error);
       res.status(500).json({ message: "Failed to submit rating" });
