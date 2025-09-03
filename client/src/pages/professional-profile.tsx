@@ -225,10 +225,73 @@ export default function ProfessionalProfile() {
               </CardContent>
             </Card>
           </div>
+          
+          {/* Work History */}
+          <WorkHistorySection />
+          
         </div>
         
         <div className="h-20"></div> {/* Spacer */}
       </div>
+    </div>
+  );
+}
+
+// Work History Component
+function WorkHistorySection() {
+  const { data: workHistory = [] } = useQuery<Array<{
+    id: string;
+    companyName: string;
+    jobTitle: string;
+    startDate: string;
+    endDate: string;
+    description: string;
+    isCurrentJob: boolean;
+  }>>({
+    queryKey: ["/api/professionals/work-history"],
+  });
+
+  return (
+    <div>
+      <h3 className="font-semibold mb-3">Work Experience</h3>
+      {workHistory.length === 0 ? (
+        <Card>
+          <CardContent className="p-4 text-center">
+            <p className="text-muted-foreground" data-testid="text-no-work-history">
+              No work experience added yet
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          {workHistory.map((work, index) => (
+            <Card key={work.id} className="border">
+              <CardContent className="p-4">
+                <div className="flex justify-between items-start mb-2">
+                  <div>
+                    <h4 className="font-medium text-lg" data-testid={`work-job-title-${index}`}>
+                      {work.jobTitle}
+                    </h4>
+                    <p className="text-muted-foreground" data-testid={`work-company-${index}`}>
+                      {work.companyName}
+                    </p>
+                  </div>
+                  <div className="text-sm text-muted-foreground text-right">
+                    <p data-testid={`work-dates-${index}`}>
+                      {work.startDate} - {work.isCurrentJob ? 'Present' : work.endDate}
+                    </p>
+                  </div>
+                </div>
+                {work.description && (
+                  <p className="text-sm text-muted-foreground mt-2" data-testid={`work-description-${index}`}>
+                    {work.description}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
