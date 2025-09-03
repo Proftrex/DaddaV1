@@ -167,7 +167,8 @@ export default function Chat() {
     onSuccess: () => {
       toast({
         title: "Consultation ended",
-        description: "The session has ended. Please rate your experience.",
+        description: `Session completed! Total cost: ₱${currentCost.toFixed(2)} (${billingSeconds}s billing). Please rate your experience.`,
+        duration: 6000,
       });
       // The automatic rating modal will appear via the useEffect that detects completed status
       // Both parties will see the rating modal when the consultation status becomes "completed"
@@ -258,11 +259,17 @@ export default function Chat() {
   const currentTime = new Date();
   const durationMinutes = Math.floor((currentTime.getTime() - startTime.getTime()) / 60000);
   
+  // Calculate current cost with 10-second minimum billing (same as backend logic)
+  const durationSeconds = Math.floor((currentTime.getTime() - startTime.getTime()) / 1000);
+  const billingSeconds = Math.max(durationSeconds, 10); // Minimum 10 seconds
+  
   let currentCost = 0;
   if (consultation.communicationMethod === 'chat') {
-    currentCost = (durationMinutes / 60) * parseFloat(consultation.rate);
+    // For chat, charge per hour (convert seconds to hours)
+    currentCost = (billingSeconds / 3600) * parseFloat(consultation.rate);
   } else {
-    currentCost = durationMinutes * parseFloat(consultation.rate);
+    // For voice/video, charge per minute (convert seconds to minutes)
+    currentCost = (billingSeconds / 60) * parseFloat(consultation.rate);
   }
 
   return (
@@ -313,11 +320,51 @@ export default function Chat() {
               </div>
               <div className="flex items-center justify-between text-sm mt-1">
                 <span className="text-muted-foreground" data-testid="text-session-duration">
-                  Duration: {durationMinutes} minutes
+                  Duration: {Math.max(Math.floor(durationSeconds), 10)} seconds
                 </span>
-                <span className="text-muted-foreground" data-testid="text-session-cost">
-                  Cost: ₱{currentCost.toFixed(2)}
+                <span className="font-semibold text-green-600 dark:text-green-400" data-testid="text-session-cost">
+                  Current: ₱{currentCost.toFixed(2)}
                 </span>
+              </div>
+              <div className="text-xs text-muted-foreground mt-1 text-center">
+                Minimum billing: 10 seconds • Rate: ₱{consultation.rate}/{consultation.communicationMethod === 'chat' ? 'hour' : 'minute'}
+              </div>
+              {billingSeconds >= 10 && (
+                <div className="text-xs text-blue-600 dark:text-blue-400 mt-1 text-center">
+                  ⏱️ Billing Time: {Math.floor(billingSeconds / 60)}:{(billingSeconds % 60).toString().padStart(2, '0')}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+          
+          {/* Payment Computation Card */}
+          <Card className="mt-3 bg-yellow-50 dark:bg-yellow-950/20 border-yellow-200 dark:border-yellow-800">
+            <CardContent className="p-3">
+              <div className="text-sm">
+                <div className="flex items-center justify-between font-medium text-yellow-800 dark:text-yellow-200">
+                  <span>💰 Payment Computation</span>
+                  <span>Live Update</span>
+                </div>
+                <div className="mt-2 space-y-1 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-yellow-700 dark:text-yellow-300">Actual Duration:</span>
+                    <span className="text-yellow-700 dark:text-yellow-300">{durationSeconds} seconds</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-yellow-700 dark:text-yellow-300">Minimum Billing:</span>
+                    <span className="text-yellow-700 dark:text-yellow-300">10 seconds</span>
+                  </div>
+                  <div className="flex justify-between font-medium">
+                    <span className="text-yellow-800 dark:text-yellow-200">Billable Time:</span>
+                    <span className="text-yellow-800 dark:text-yellow-200">{billingSeconds} seconds</span>
+                  </div>
+                  <div className="border-t border-yellow-300 dark:border-yellow-700 pt-1 mt-1">
+                    <div className="flex justify-between font-semibold">
+                      <span className="text-yellow-900 dark:text-yellow-100">Total Cost:</span>
+                      <span className="text-yellow-900 dark:text-yellow-100">₱{currentCost.toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>
