@@ -443,6 +443,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async processConsultationPayment(consultationId: string): Promise<{ userPaid: boolean; professionalPaid: boolean }> {
+    console.log('Processing consultation payment for:', consultationId);
+    
     // Get consultation details with all necessary information
     const [consultation] = await db
       .select()
@@ -458,10 +460,23 @@ export class DatabaseStorage implements IStorage {
     const userId = consultation.consultations.userId;
     const professionalUserId = consultation.professionals.userId;
 
+    console.log('Payment details:', {
+      totalCost,
+      userRating: consultation.consultations.userRating,
+      professionalRating: consultation.consultations.professionalRating,
+      bothRated: consultation.consultations.userRating && consultation.consultations.professionalRating
+    });
+
     // Check if both parties have rated each other
     const bothRated = consultation.consultations.userRating && consultation.consultations.professionalRating;
 
-    if (!bothRated || totalCost <= 0) {
+    if (!bothRated) {
+      console.log('Both parties have not rated yet, skipping payment');
+      return { userPaid: false, professionalPaid: false };
+    }
+    
+    if (totalCost <= 0) {
+      console.log('Total cost is 0, skipping payment');
       return { userPaid: false, professionalPaid: false };
     }
 
@@ -524,6 +539,7 @@ export class DatabaseStorage implements IStorage {
       description: `Payment received from consultation`,
     });
 
+    console.log('Payment processing completed successfully. Funds transferred:', totalCost);
     return { userPaid: true, professionalPaid: true };
   }
 

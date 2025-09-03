@@ -148,9 +148,13 @@ export default function Chat() {
       
       let totalCost = 0;
       if (consultation.communicationMethod === 'chat') {
-        totalCost = (durationMinutes / 60) * parseFloat(consultation.rate);
+        // For chat, charge per hour with minimum 5-minute billing
+        const billingMinutes = Math.max(durationMinutes, 5);
+        totalCost = (billingMinutes / 60) * parseFloat(consultation.rate);
       } else {
-        totalCost = durationMinutes * parseFloat(consultation.rate);
+        // For voice/video, charge per minute with minimum 1-minute billing
+        const billingMinutes = Math.max(durationMinutes, 1);
+        totalCost = billingMinutes * parseFloat(consultation.rate);
       }
       
       await apiRequest(`/api/consultations/${consultationId}/end`, "POST", {
