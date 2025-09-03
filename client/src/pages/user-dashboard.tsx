@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useLocation } from "wouter";
 import BottomNav from "@/components/bottom-nav";
 import ProfessionalCard from "@/components/professional-card";
@@ -41,11 +42,22 @@ export default function UserDashboard() {
         {/* Header */}
         <div className="bg-card border-b border-border p-6">
           <div className="flex items-center justify-between mb-4">
-            <div>
-              <h1 className="text-2xl font-bold" data-testid="text-greeting">
-                Hi, {user?.firstName || 'User'}! 👋
-              </h1>
-              <p className="text-muted-foreground">Find the perfect professional</p>
+            <div className="flex items-center space-x-4">
+              <Avatar className="w-16 h-16" data-testid="avatar-user">
+                <AvatarImage 
+                  src={user?.profileImageUrl} 
+                  alt={`${user?.firstName || 'User'}'s profile`}
+                />
+                <AvatarFallback className="text-lg font-semibold bg-primary/10 text-primary">
+                  {user?.firstName?.[0] || 'U'}{user?.lastName?.[0] || ''}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <h1 className="text-2xl font-bold" data-testid="text-greeting">
+                  Hi, {user?.firstName || 'User'}! 👋
+                </h1>
+                <p className="text-muted-foreground">Find the perfect professional</p>
+              </div>
             </div>
             <div className="flex items-center space-x-3">
               <div className="bg-muted px-3 py-1 rounded-full" data-testid="wallet-balance">

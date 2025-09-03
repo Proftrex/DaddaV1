@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useLocation } from "wouter";
 import { useState, useEffect } from "react";
 import { apiRequest } from "@/lib/queryClient";
@@ -117,16 +118,27 @@ export default function ProfessionalDashboard() {
         {/* Header */}
         <div className="bg-card border-b border-border p-6">
           <div className="flex items-center justify-between mb-4">
-            <div>
-              <h1 className="text-2xl font-bold" data-testid="text-professional-name">
-                {user?.firstName && user?.lastName 
-                  ? `${user.firstName} ${user.lastName}`
-                  : "Professional"
-                }
-              </h1>
-              <p className="text-muted-foreground" data-testid="text-profession">
-                {professional?.profession || "Professional"}
-              </p>
+            <div className="flex items-center space-x-4">
+              <Avatar className="w-16 h-16" data-testid="avatar-professional">
+                <AvatarImage 
+                  src={user?.profileImageUrl} 
+                  alt={`${user?.firstName || 'Professional'}'s profile`}
+                />
+                <AvatarFallback className="text-lg font-semibold bg-primary/10 text-primary">
+                  {user?.firstName?.[0]}{user?.lastName?.[0]}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <h1 className="text-2xl font-bold" data-testid="text-professional-name">
+                  {user?.firstName && user?.lastName 
+                    ? `${user.firstName} ${user.lastName}`
+                    : "Professional"
+                  }
+                </h1>
+                <p className="text-muted-foreground" data-testid="text-profession">
+                  {professional?.profession || "Professional"}
+                </p>
+              </div>
             </div>
             <div className="flex items-center space-x-3">
               <div className="bg-muted px-3 py-1 rounded-full" data-testid="earnings-balance">
