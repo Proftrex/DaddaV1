@@ -1,7 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLocation, useParams } from "wouter";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function ProfessionalProfile() {
   const { id } = useParams();
@@ -23,9 +24,27 @@ export default function ProfessionalProfile() {
     );
   }
 
+  const startChatMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("POST", "/api/consultations/start", {
+        professionalId: professional.id,
+        communicationMethod: "chat",
+        rate: professional.chatRate,
+      });
+    },
+    onSuccess: (consultation) => {
+      // Redirect to chat page with the consultation ID
+      setLocation(`/chat/${consultation.id}`);
+    },
+    onError: (error) => {
+      console.error("Failed to start chat:", error);
+      // For now, show alert - in production you'd use a toast notification
+      alert("Failed to start chat. Please try again.");
+    },
+  });
+
   const handleStartChat = () => {
-    // For now, just show a message. In a real app, this would create a consultation
-    setLocation("/dashboard/user");
+    startChatMutation.mutate();
   };
 
   const initials = `${professional.user.firstName?.[0] || ''}${professional.user.lastName?.[0] || ''}`;
@@ -138,8 +157,9 @@ export default function ProfessionalProfile() {
                           variant="link"
                           className="text-primary text-sm font-medium p-0"
                           data-testid="button-start-chat"
+                          disabled={startChatMutation.isPending}
                         >
-                          Start Chat
+                          {startChatMutation.isPending ? "Starting..." : "Start Chat"}
                         </Button>
                       </div>
                     </div>
