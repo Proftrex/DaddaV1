@@ -9,6 +9,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import ChatBubble from "@/components/chat-bubble";
 import { RatingModal } from "@/components/RatingModal";
+import { PaymentConfirmationModal } from "@/components/PaymentConfirmationModal";
 
 export default function Chat() {
   const { consultationId } = useParams();
@@ -21,6 +22,8 @@ export default function Chat() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [ratingTarget, setRatingTarget] = useState<{ name: string; isUserRating: boolean } | null>(null);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [paymentData, setPaymentData] = useState<{ paymentMessage: string; consultation: any } | null>(null);
 
   const { data: messages = [] } = useQuery({
     queryKey: [`/api/chat/${consultationId}/messages`],
@@ -195,8 +198,14 @@ export default function Chat() {
 
   const handleRatingModalClose = () => {
     setShowRatingModal(false);
-    setRatingTarget(null);
-    setLocation("/dashboard/user");
+  };
+
+  const handlePaymentProcessed = (data: { paymentProcessed: boolean; paymentMessage: string; consultation: any }) => {
+    setPaymentData({
+      paymentMessage: data.paymentMessage,
+      consultation: data.consultation
+    });
+    setShowPaymentModal(true);
   };
 
   // Auto-scroll to bottom when new messages arrive
@@ -448,6 +457,18 @@ export default function Chat() {
             consultationId={consultationId!}
             targetName={ratingTarget.name}
             isUserRating={ratingTarget.isUserRating}
+            onPaymentProcessed={handlePaymentProcessed}
+          />
+        )}
+
+        {/* Payment Confirmation Modal */}
+        {showPaymentModal && paymentData && (
+          <PaymentConfirmationModal
+            isOpen={showPaymentModal}
+            onClose={() => setShowPaymentModal(false)}
+            consultation={paymentData.consultation}
+            isUserView={user?.id === paymentData.consultation.userId}
+            paymentMessage={paymentData.paymentMessage}
           />
         )}
       </div>

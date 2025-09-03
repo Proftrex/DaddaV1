@@ -14,6 +14,7 @@ interface RatingModalProps {
   consultationId: string;
   targetName: string; // Professional name or User name
   isUserRating: boolean; // true if user is rating professional, false if professional is rating user
+  onPaymentProcessed?: (paymentData: { paymentProcessed: boolean; paymentMessage: string; consultation: any }) => void;
 }
 
 export function RatingModal({
@@ -22,6 +23,7 @@ export function RatingModal({
   consultationId,
   targetName,
   isUserRating,
+  onPaymentProcessed,
 }: RatingModalProps) {
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState("");
@@ -36,14 +38,29 @@ export function RatingModal({
         review: data.review,
         isUserRating,
       }),
-    onSuccess: (response: any) => {
-      // Show payment confirmation if payment was processed
-      if (response.paymentProcessed) {
-        toast({
-          title: "Rating Submitted & Payment Processed",
-          description: response.paymentMessage,
-          duration: 6000, // Show longer for payment confirmation
-        });
+    onSuccess: async (response: any) => {
+      // Invalidate queries to update UI
+      queryClient.invalidateQueries({ queryKey: ["/api/consultations/active"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/consultations/history"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] }); // Update wallet balance
+      queryClient.invalidateQueries({ queryKey: ["/api/transactions"] }); // Update transaction history
+      
+      // Close rating modal first
+      onClose();
+
+      // If payment was processed and callback provided, trigger payment modal
+      if (response.paymentProcessed && onPaymentProcessed) {
+        // Get updated consultation details
+        try {
+          const consultationData = await apiRequest(`/api/consultations/${consultationId}`, "GET");
+          onPaymentProcessed({
+            paymentProcessed: response.paymentProcessed,
+            paymentMessage: response.paymentMessage,
+            consultation: consultationData
+          });
+        } catch (error) {
+          console.error("Failed to fetch consultation details:", error);
+        }
       } else if (response.paymentMessage) {
         toast({
           title: "Rating Submitted",
@@ -56,14 +73,6 @@ export function RatingModal({
           description: `Thank you for rating ${isUserRating ? "the professional" : "the client"}!`,
         });
       }
-
-      // Invalidate queries to update UI
-      queryClient.invalidateQueries({ queryKey: ["/api/consultations/active"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/consultations/history"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] }); // Update wallet balance
-      queryClient.invalidateQueries({ queryKey: ["/api/transactions"] }); // Update transaction history
-      
-      onClose();
     },
     onError: (error) => {
       toast({
