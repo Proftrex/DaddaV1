@@ -205,11 +205,15 @@ export default function Chat() {
   };
 
   const handlePaymentProcessed = (data: { paymentProcessed: boolean; paymentMessage: string; consultation: any }) => {
+    console.log("handlePaymentProcessed called with:", data);
     setPaymentData({
       paymentMessage: data.paymentMessage,
       consultation: data.consultation
     });
+    // Force the payment modal to show
     setShowPaymentModal(true);
+    // Also close rating modal if it's still open
+    setShowRatingModal(false);
   };
 
   // Auto-scroll to bottom when new messages arrive
