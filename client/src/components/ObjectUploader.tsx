@@ -1,11 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import Uppy from "@uppy/core";
-import { DashboardModal } from "@uppy/react";
-import AwsS3 from "@uppy/aws-s3";
-import type { UploadResult } from "@uppy/core";
 import { Button } from "@/components/ui/button";
-// CSS imports removed - using built-in styling for now
 
 interface ObjectUploaderProps {
   maxNumberOfFiles?: number;
@@ -14,9 +9,7 @@ interface ObjectUploaderProps {
     method: "PUT";
     url: string;
   }>;
-  onComplete?: (
-    result: UploadResult<Record<string, unknown>, Record<string, unknown>>
-  ) => void;
+  onComplete?: (result: any) => void;
   buttonClassName?: string;
   children: ReactNode;
 }
@@ -58,22 +51,6 @@ export function ObjectUploader({
   children,
 }: ObjectUploaderProps) {
   const [showModal, setShowModal] = useState(false);
-  const [uppy] = useState(() =>
-    new Uppy({
-      restrictions: {
-        maxNumberOfFiles,
-        maxFileSize,
-      },
-      autoProceed: false,
-    })
-      .use(AwsS3, {
-        shouldUseMultipart: false,
-        getUploadParameters: onGetUploadParameters,
-      })
-      .on("complete", (result) => {
-        onComplete?.(result);
-      })
-  );
 
   return (
     <div>
@@ -87,12 +64,68 @@ export function ObjectUploader({
         {children}
       </Button>
 
-      <DashboardModal
-        uppy={uppy}
-        open={showModal}
-        onRequestClose={() => setShowModal(false)}
-        proudlyDisplayPoweredByUppy={false}
-      />
+      {showModal && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold">Upload Photo</h3>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setShowModal(false)}
+              >
+                ✕
+              </Button>
+            </div>
+            
+            <input
+              type="file"
+              accept="image/*"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  console.log("File selected:", file.name);
+                  try {
+                    // Get upload URL
+                    const params = await onGetUploadParameters();
+                    console.log("Got upload params, uploading...");
+                    
+                    // Upload file directly
+                    const uploadResponse = await fetch(params.url, {
+                      method: params.method,
+                      body: file,
+                      headers: {
+                        'Content-Type': file.type,
+                      },
+                    });
+                    
+                    if (uploadResponse.ok) {
+                      console.log("Upload successful!");
+                      // Simulate uppy result structure
+                      const result = {
+                        successful: [{
+                          uploadURL: params.url.split('?')[0], // Remove query params
+                        }]
+                      };
+                      onComplete?.(result as any);
+                      setShowModal(false);
+                    } else {
+                      console.error("Upload failed:", uploadResponse.status);
+                    }
+                  } catch (error) {
+                    console.error("Upload error:", error);
+                  }
+                }
+              }}
+              className="w-full p-2 border border-gray-300 rounded-md"
+            />
+            
+            <p className="text-xs text-gray-500 mt-2">
+              Supported: JPG, PNG, GIF (max 5MB)
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
