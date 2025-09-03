@@ -48,6 +48,9 @@ export default function Chat() {
   const safeActiveConsultations = Array.isArray(activeConsultations) ? activeConsultations : [];
   const safePendingConsultations = Array.isArray(pendingConsultationsData) ? pendingConsultationsData : [];
   
+  console.log("Raw pending data:", pendingConsultationsData);
+  console.log("Safe pending consultations:", safePendingConsultations);
+  
   console.log("Active consultations:", safeActiveConsultations);
   console.log("Pending consultations:", safePendingConsultations);
 
@@ -76,18 +79,14 @@ export default function Chat() {
 
   // Handle automatic redirect when consultation becomes active
   useEffect(() => {
-    if (consultationId === "pending") {
-      // Check if there's an active consultation for this user
-      const activeUserConsultation = safeActiveConsultations.find((c: any) => c.userId === user?.id);
-      if (activeUserConsultation) {
-        console.log("Redirecting to active consultation:", activeUserConsultation.id);
-        // Use a small delay to ensure the state is properly updated
-        setTimeout(() => {
-          setLocation(`/chat/${activeUserConsultation.id}`);
-        }, 100);
-      }
+    if (consultationId === "pending" && consultation && consultation.status === "active") {
+      console.log("Redirecting to active consultation:", consultation.id);
+      // Use a small delay to ensure the state is properly updated
+      setTimeout(() => {
+        setLocation(`/chat/${consultation.id}`);
+      }, 100);
     }
-  }, [consultationId, safeActiveConsultations, user?.id, setLocation]);
+  }, [consultationId, consultation, setLocation]);
 
   // Handle pending consultation - show waiting state
   const isPending = consultation?.status === "pending";
@@ -164,7 +163,13 @@ export default function Chat() {
   // Handle redirect when no consultation found on pending route
   useEffect(() => {
     if (!consultation && consultationId === "pending") {
-      setLocation("/dashboard/user");
+      // Add delay to allow React Query cache to update
+      const timer = setTimeout(() => {
+        if (!consultation) {
+          setLocation("/dashboard/user");
+        }
+      }, 1000);
+      return () => clearTimeout(timer);
     }
   }, [consultation, consultationId, setLocation]);
 
