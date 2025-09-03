@@ -72,6 +72,7 @@ export default function AccountSettings() {
       title: "Account",
       items: [
         { label: "Profile Information", action: () => setLocation("/profile-information") },
+        ...(user?.userType === "professional" ? [{ label: "Professional Profile", action: () => setLocation("/professional-setup") }] : []),
         { label: "Change Password", action: () => {} },
         { label: "Two-Factor Authentication", action: () => {} },
       ],
