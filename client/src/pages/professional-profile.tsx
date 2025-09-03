@@ -112,7 +112,7 @@ export default function ProfessionalProfile() {
                 className="bg-primary/10 text-primary px-3 py-1 rounded-full text-sm"
                 data-testid="industry-tag"
               >
-                Public Service
+                Public Servant (Government)
               </span>
             </div>
           </div>
