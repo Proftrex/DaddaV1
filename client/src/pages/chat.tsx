@@ -89,17 +89,26 @@ export default function Chat() {
 
   // Handle automatic redirect when consultation becomes active
   useEffect(() => {
-    if (consultationId === "pending" && consultation) {
-      console.log("Current consultation status:", consultation.status);
-      if (consultation.status === "active") {
-        console.log("Redirecting to active consultation:", consultation.id);
-        // Use a small delay to ensure the state is properly updated
+    if (consultationId === "pending") {
+      // Check for any active consultation for this user (newly created)
+      const activeUserConsultation = safeActiveConsultations.find((c: any) => c.userId === user?.id);
+      if (activeUserConsultation) {
+        console.log("Found active consultation, redirecting:", activeUserConsultation.id);
+        setTimeout(() => {
+          setLocation(`/chat/${activeUserConsultation.id}`);
+        }, 500);
+        return;
+      }
+
+      // Also check if current pending consultation became active
+      if (consultation && consultation.status === "active") {
+        console.log("Current consultation became active, redirecting:", consultation.id);
         setTimeout(() => {
           setLocation(`/chat/${consultation.id}`);
         }, 500);
       }
     }
-  }, [consultationId, consultation, setLocation]);
+  }, [consultationId, consultation, safeActiveConsultations, user?.id, setLocation]);
 
   // Handle pending consultation - show waiting state
   const isPending = consultation?.status === "pending";
