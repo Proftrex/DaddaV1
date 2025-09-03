@@ -161,20 +161,10 @@ export default function Chat() {
     onSuccess: () => {
       toast({
         title: "Consultation ended",
-        description: "Please rate your experience",
+        description: "The session has ended. Please rate your experience.",
       });
-
-      // Determine who is ending the session to show appropriate rating modal
-      const isUserEndingSession = user?.id === consultation?.userId;
-      const targetName = isUserEndingSession 
-        ? `${professional?.user?.firstName} ${professional?.user?.lastName}`
-        : `${consultation?.userId}`;
-
-      setRatingTarget({ 
-        name: targetName, 
-        isUserRating: isUserEndingSession 
-      });
-      setShowRatingModal(true);
+      // The automatic rating modal will appear via the useEffect that detects completed status
+      // Both parties will see the rating modal when the consultation status becomes "completed"
     },
     onError: (error) => {
       toast({
@@ -206,6 +196,28 @@ export default function Chat() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  // Handle automatic rating modal when session ends (by either party)
+  useEffect(() => {
+    if (consultation && consultation.status === "completed" && consultationId !== "pending") {
+      // Check if we haven't already rated
+      const isUserSession = consultation.userId === user?.id;
+      const hasUserRated = isUserSession ? consultation.userRating : consultation.professionalRating;
+      
+      if (!hasUserRated && !showRatingModal) {
+        // Determine the target name and rating type
+        const targetName = isUserSession 
+          ? `${consultation.professional.user.firstName} ${consultation.professional.user.lastName}`
+          : "Client";
+        
+        setRatingTarget({ 
+          name: targetName, 
+          isUserRating: isUserSession 
+        });
+        setShowRatingModal(true);
+      }
+    }
+  }, [consultation, consultationId, user?.id, showRatingModal]);
 
   // Handle redirect when no consultation found on pending route
   useEffect(() => {

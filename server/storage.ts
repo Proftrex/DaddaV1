@@ -287,7 +287,16 @@ export class DatabaseStorage implements IStorage {
       .from(consultations)
       .innerJoin(professionals, eq(consultations.professionalId, professionals.id))
       .innerJoin(users, eq(professionals.userId, users.id))
-      .where(and(eq(consultations.userId, userId), eq(consultations.status, "active")))
+      .where(and(
+        or(
+          eq(consultations.userId, userId), // User's consultations
+          eq(professionals.userId, userId)  // Professional's consultations
+        ),
+        or(
+          eq(consultations.status, "active"),
+          eq(consultations.status, "completed") // Include completed for rating
+        )
+      ))
       .orderBy(desc(consultations.startTime));
     
     return results.map(result => ({
@@ -391,7 +400,13 @@ export class DatabaseStorage implements IStorage {
       .from(consultations)
       .innerJoin(professionals, eq(consultations.professionalId, professionals.id))
       .innerJoin(users, eq(professionals.userId, users.id))
-      .where(and(eq(consultations.userId, userId), eq(consultations.status, "completed")))
+      .where(and(
+        or(
+          eq(consultations.userId, userId), // User's consultations
+          eq(professionals.userId, userId)  // Professional's consultations
+        ),
+        eq(consultations.status, "completed")
+      ))
       .orderBy(desc(consultations.endTime));
     
     return results.map(result => ({
