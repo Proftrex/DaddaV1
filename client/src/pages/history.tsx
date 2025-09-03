@@ -251,6 +251,16 @@ export default function History() {
                       <Button
                         variant="ghost"
                         size="sm"
+                        className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600"
+                        onClick={(e) => handleFavoriteClick(e, consultation)}
+                        data-testid={`button-favorite-${consultation.id}`}
+                      >
+                        <Heart className="w-4 h-4" />
+                      </Button>
+                      
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         className="h-8 w-8 p-0 hover:bg-orange-50 hover:text-orange-600"
                         onClick={(e) => handleReportClick(e, consultation.id)}
                         data-testid={`button-report-${consultation.id}`}

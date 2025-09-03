@@ -10,7 +10,6 @@ import {
   decimal,
   boolean,
   pgEnum,
-  unique,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -164,9 +163,7 @@ export const userFavorites = pgTable("user_favorites", {
   userId: varchar("user_id").references(() => users.id).notNull(),
   professionalId: varchar("professional_id").references(() => professionals.id).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
-}, (table) => ({
-  uniqueUserProfessional: unique().on(table.userId, table.professionalId),
-}));
+});
 
 // Reports
 export const reports = pgTable("reports", {
