@@ -49,6 +49,36 @@ export default function ProfessionalProfile() {
     },
   });
 
+  const startVoiceCallMutation = useMutation({
+    mutationFn: async () => {
+      if (!professional) {
+        throw new Error('Professional not found');
+      }
+      const response = await apiRequest("/api/consultations/start", "POST", {
+        professionalId: professional.id,
+        communicationMethod: "voice",
+        rate: professional.voiceRate,
+      });
+      return await response.json();
+    },
+    onSuccess: (consultation) => {
+      console.log("Created voice consultation:", consultation);
+      
+      // Redirect to voice call pending page
+      setLocation(`/call/pending`);
+    },
+    onError: (error) => {
+      console.error("Failed to start voice call:", error);
+      let errorMessage = "Failed to start voice call. Please try again.";
+      
+      if (error.message) {
+        errorMessage = `Error: ${error.message}`;
+      }
+      
+      alert(errorMessage);
+    },
+  });
+
   const handleStartChat = () => {
     if (!professional) {
       alert("Professional not found.");
@@ -72,6 +102,32 @@ export default function ProfessionalProfile() {
     }
     
     startChatMutation.mutate();
+  };
+
+  const handleStartVoiceCall = () => {
+    if (!professional) {
+      alert("Professional not found.");
+      return;
+    }
+    
+    // Check if wallet exists and has sufficient balance
+    if (!wallet) {
+      alert("Please wait while we load your wallet information.");
+      return;
+    }
+    
+    const currentBalance = parseFloat(wallet.balance) || 0;
+    const voiceRate = parseFloat(professional.voiceRate) || 0;
+    
+    // Require at least 5 minutes worth of voice rate as minimum balance
+    const minimumBalance = voiceRate * 5;
+    if (currentBalance < minimumBalance) {
+      alert(`Insufficient balance. You need at least ₱${minimumBalance.toFixed(2)} (5 minutes) to start a voice call consultation. Please deposit funds to your wallet first.`);
+      setLocation("/wallet");
+      return;
+    }
+    
+    startVoiceCallMutation.mutate();
   };
 
   const initials = professional ? `${professional.user.firstName?.[0] || ''}${professional.user.lastName?.[0] || ''}` : '';
@@ -218,11 +274,13 @@ export default function ProfessionalProfile() {
                       <div className="text-right">
                         <p className="font-semibold" data-testid="text-voice-rate">₱{professional.voiceRate}/minute</p>
                         <Button
+                          onClick={handleStartVoiceCall}
                           variant="link"
                           className="text-primary text-sm font-medium p-0"
                           data-testid="button-call-now"
+                          disabled={startVoiceCallMutation.isPending}
                         >
-                          Call Now
+                          {startVoiceCallMutation.isPending ? "Calling..." : "Call Now"}
                         </Button>
                       </div>
                     </div>

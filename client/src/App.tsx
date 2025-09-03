@@ -21,6 +21,8 @@ import ProfilePictureEdit from "@/pages/profile-picture-edit";
 import Wallet from "@/pages/wallet";
 import History from "@/pages/history";
 import { FavoritesPage } from "@/pages/favorites";
+import CallPending from "@/pages/call-pending";
+import CallActive from "@/pages/call-active";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -50,6 +52,8 @@ function Router() {
           <Route path="/professional-dashboard" component={ProfessionalDashboard} />
           <Route path="/professional-setup" component={ProfessionalSetup} />
           <Route path="/chat/:consultationId" component={Chat} />
+          <Route path="/call/pending" component={CallPending} />
+          <Route path="/call/active" component={CallActive} />
           <Route path="/professional/:id" component={ProfessionalProfile} />
           <Route path="/user-profile/:userId" component={UserProfile} />
           <Route path="/admin" component={AdminPanel} />
