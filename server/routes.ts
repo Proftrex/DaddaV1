@@ -110,7 +110,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/kyc/submit', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const kycData = insertKycDocumentSchema.parse(req.body);
+      
+      // Parse the request body without userId (we'll add it manually)
+      const kycData = insertKycDocumentSchema.omit({ userId: true }).parse(req.body);
       
       const kycDoc = await storage.createKycDocument({
         ...kycData,
