@@ -29,6 +29,12 @@ export function PaymentConfirmationModal({
 }: PaymentConfirmationModalProps) {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
+  
+  // Safety check - don't render if consultation data is missing
+  if (!consultation) {
+    return null;
+  }
+  
   const startTime = new Date(consultation.startTime);
   const endTime = new Date(consultation.endTime);
   const actualDurationSeconds = Math.floor((endTime.getTime() - startTime.getTime()) / 1000);
