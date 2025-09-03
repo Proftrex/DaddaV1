@@ -103,6 +103,28 @@ export default function ProfessionalSetup() {
     updateProfessionalMutation.mutate(data);
   };
 
+  const addWorkHistory = () => {
+    setWorkHistories([...workHistories, {
+      companyName: "",
+      jobTitle: "",
+      startDate: "",
+      endDate: "",
+      description: "",
+      isCurrentJob: false,
+    }]);
+  };
+
+  const removeWorkHistory = (index: number) => {
+    setWorkHistories(workHistories.filter((_, i) => i !== index));
+  };
+
+  const updateWorkHistory = (index: number, field: string, value: any) => {
+    const updated = workHistories.map((work, i) => 
+      i === index ? { ...work, [field]: value } : work
+    );
+    setWorkHistories(updated);
+  };
+
 
 
   if (user?.userType !== "professional") {
