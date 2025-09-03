@@ -227,7 +227,8 @@ export default function Chat() {
       // 1. We haven't rated yet
       // 2. Rating modal is not already showing
       // 3. End confirmation modal is not showing (to avoid multiple prompts)
-      if (!hasUserRated && !showRatingModal && !showEndConfirmation) {
+      // 4. Payment modal is not showing (to avoid conflicts)
+      if (!hasUserRated && !showRatingModal && !showEndConfirmation && !showPaymentModal) {
         // Determine the target name and rating type
         const targetName = isUserSession 
           ? `${consultation.professional.user.firstName} ${consultation.professional.user.lastName}`
@@ -240,7 +241,7 @@ export default function Chat() {
         setShowRatingModal(true);
       }
     }
-  }, [consultation, consultationId, user?.id, showRatingModal, showEndConfirmation]);
+  }, [consultation?.status, consultation?.userRating, consultation?.professionalRating, user?.id, showRatingModal, showEndConfirmation, showPaymentModal]);
 
   // Handle redirect when no consultation found on pending route
   useEffect(() => {

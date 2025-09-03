@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle, Wallet, Clock } from "lucide-react";
+import { useLocation } from "wouter";
 
 interface PaymentConfirmationModalProps {
   isOpen: boolean;
@@ -25,11 +26,18 @@ export function PaymentConfirmationModal({
   isUserView,
   paymentMessage,
 }: PaymentConfirmationModalProps) {
+  const [, setLocation] = useLocation();
   const startTime = new Date(consultation.startTime);
   const endTime = new Date(consultation.endTime);
   const actualDurationSeconds = Math.floor((endTime.getTime() - startTime.getTime()) / 1000);
   const billingSeconds = Math.max(actualDurationSeconds, 10);
   const totalCost = parseFloat(consultation.totalCost);
+
+  const handleContinue = () => {
+    onClose();
+    // Redirect to History tab
+    setLocation("/dashboard/user?tab=history");
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -113,11 +121,11 @@ export function PaymentConfirmationModal({
             <p>Session ended: {endTime.toLocaleString()}</p>
           </div>
 
-          {/* Close Button */}
+          {/* Continue Button */}
           <Button 
-            onClick={onClose} 
+            onClick={handleContinue} 
             className="w-full"
-            data-testid="button-close-payment"
+            data-testid="button-continue-to-history"
           >
             Continue
           </Button>
