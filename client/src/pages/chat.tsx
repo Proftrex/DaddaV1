@@ -163,7 +163,7 @@ export default function Chat() {
                   {consultation.communicationMethod} Session Started
                 </span>
                 <span className="font-semibold" data-testid="text-session-rate">
-                  ${consultation.rate}/{consultation.communicationMethod === 'chat' ? 'hour' : 'minute'}
+                  ₱{consultation.rate}/{consultation.communicationMethod === 'chat' ? 'hour' : 'minute'}
                 </span>
               </div>
               <div className="flex items-center justify-between text-sm mt-1">
@@ -171,7 +171,7 @@ export default function Chat() {
                   Duration: {durationMinutes} minutes
                 </span>
                 <span className="text-muted-foreground" data-testid="text-session-cost">
-                  Cost: ${currentCost.toFixed(2)}
+                  Cost: ₱{currentCost.toFixed(2)}
                 </span>
               </div>
             </CardContent>

@@ -118,7 +118,7 @@ export default function ProfessionalProfile() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold" data-testid="text-chat-rate">${professional.chatRate}/hour</p>
+                        <p className="font-semibold" data-testid="text-chat-rate">₱{professional.chatRate}/hour</p>
                         <Button
                           onClick={handleStartChat}
                           variant="link"
@@ -145,7 +145,7 @@ export default function ProfessionalProfile() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold" data-testid="text-voice-rate">${professional.voiceRate}/minute</p>
+                        <p className="font-semibold" data-testid="text-voice-rate">₱{professional.voiceRate}/minute</p>
                         <Button
                           variant="link"
                           className="text-primary text-sm font-medium p-0"
@@ -171,7 +171,7 @@ export default function ProfessionalProfile() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold" data-testid="text-video-rate">${professional.videoRate}/minute</p>
+                        <p className="font-semibold" data-testid="text-video-rate">₱{professional.videoRate}/minute</p>
                         <Button
                           variant="link"
                           className="text-primary text-sm font-medium p-0"

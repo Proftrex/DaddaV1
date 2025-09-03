@@ -151,11 +151,11 @@ export default function Wallet() {
               <div className="text-center">
                 <p className="text-white/80 mb-2">Available Balance</p>
                 <h2 className="text-4xl font-bold mb-4" data-testid="text-balance">
-                  ${parseFloat(wallet?.balance || "0").toFixed(2)}
+                  ₱{parseFloat(wallet?.balance || "0").toFixed(2)}
                 </h2>
                 {wallet?.escrowBalance && parseFloat(wallet.escrowBalance) > 0 && (
                   <p className="text-white/80 text-sm" data-testid="text-escrow-balance">
-                    Escrow: ${parseFloat(wallet.escrowBalance).toFixed(2)}
+                    Escrow: ₱{parseFloat(wallet.escrowBalance).toFixed(2)}
                   </p>
                 )}
               </div>
@@ -213,7 +213,7 @@ export default function Wallet() {
                         onClick={() => setDepositAmount(amount.toString())}
                         data-testid={`button-quick-${amount}`}
                       >
-                        ${amount}
+                        ₱{amount}
                       </Button>
                     ))}
                   </div>
