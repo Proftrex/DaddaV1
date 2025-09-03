@@ -33,9 +33,6 @@ class PayMongoService {
                 'grab_pay',
                 'billease',
                 'dob',
-                'dob_ubp',
-                'brankas_landbank',
-                'brankas_metrobank',
               ],
               payment_method_options: {
                 card: {
