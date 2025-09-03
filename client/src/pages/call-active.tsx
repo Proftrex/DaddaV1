@@ -558,7 +558,12 @@ export default function CallActive() {
   const handlePaymentModalClose = () => {
     setShowPaymentModal(false);
     setPaymentData(null);
-    setLocation("/history");
+    // Redirect based on user type
+    if (user?.userType === 'professional') {
+      setLocation("/dashboard/professional");
+    } else {
+      setLocation("/history");
+    }
   };
 
   if (!activeCall) {
