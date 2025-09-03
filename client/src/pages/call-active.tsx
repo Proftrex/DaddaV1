@@ -523,22 +523,43 @@ export default function CallActive() {
 
   // This effect is no longer needed since we handle rating modal in endCallMutation.onSuccess
   
-  // Check if call ended by other party and no active call
+  // Check if call ended by other party and show rating modal or redirect
   useEffect(() => {
     const gracePeriod = 5000; // 5 second grace period for new sessions
     const timeSincePageLoad = Date.now() - pageLoadTime;
     
-    // Only redirect if:
-    // 1. We previously had an active call and now it's gone (real disconnect)
-    // 2. OR we're past the grace period and never found a call (failed to connect)
-    const shouldRedirect = !activeCall && callDuration > 0 && !showRatingModal && !showPaymentModal && 
-      (everHadActiveCall || timeSincePageLoad > gracePeriod);
+    // Check if call ended (activeCall is null but we had a call before)
+    const callEnded = !activeCall && callDuration > 0 && everHadActiveCall && timeSincePageLoad > gracePeriod;
     
-    if (shouldRedirect) {
-      console.log('Call ended, redirecting to history');
+    if (callEnded && !hasShownRatingModal && !showRatingModal && !showPaymentModal) {
+      // Show rating modal instead of redirecting immediately
+      if (user?.id && endedCallData) {
+        const isUserSession = endedCallData.userId === user.id;
+        const targetName = isUserSession 
+          ? `${endedCallData.professional.user.firstName} ${endedCallData.professional.user.lastName}`
+          : "Client";
+        
+        console.log('Call ended by other party, showing rating modal for:', targetName);
+        setRatingTarget({ 
+          name: targetName, 
+          isUserRating: isUserSession 
+        });
+        setShowRatingModal(true);
+        setHasShownRatingModal(true);
+      } else {
+        // Fallback: redirect if no rating modal can be shown
+        console.log('Call ended, redirecting to history (no rating data)');
+        setLocation("/history");
+      }
+    } else if (callEnded && (hasShownRatingModal || showPaymentModal)) {
+      // If rating modal was already shown or payment modal is active, wait for those to complete
+      return;
+    } else if (!activeCall && callDuration > 0 && !everHadActiveCall && timeSincePageLoad > gracePeriod) {
+      // Failed to connect case
+      console.log('Failed to connect, redirecting to history');
       setLocation("/history");
     }
-  }, [activeCall, callDuration, showRatingModal, showPaymentModal, setLocation, everHadActiveCall, pageLoadTime]);
+  }, [activeCall, callDuration, showRatingModal, showPaymentModal, setLocation, everHadActiveCall, pageLoadTime, user, endedCallData, hasShownRatingModal]);
 
   const formatDuration = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
