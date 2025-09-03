@@ -58,15 +58,16 @@ export default function Chat() {
     consultation = [...safePendingConsultations, ...safeActiveConsultations]
       .filter((c: any) => c.userId === user?.id)
       .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
-    
-    // If consultation became active, redirect to the actual consultation ID
-    if (consultation && consultation.status === "active") {
-      setLocation(`/chat/${consultation.id}`);
-      return null;
-    }
   } else {
     consultation = consultations.find((c: any) => c.id === consultationId);
   }
+
+  // Handle automatic redirect when consultation becomes active
+  useEffect(() => {
+    if (consultationId === "pending" && consultation && consultation.status === "active") {
+      setLocation(`/chat/${consultation.id}`);
+    }
+  }, [consultationId, consultation, setLocation]);
 
   // Handle pending consultation - show waiting state
   const isPending = consultation?.status === "pending";
