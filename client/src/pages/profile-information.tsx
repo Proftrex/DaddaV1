@@ -1,0 +1,294 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { PhilippineAddressForm } from "@/components/PhilippineAddressForm";
+
+export default function ProfileInformation() {
+  const [, setLocation] = useLocation();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [isEditing, setIsEditing] = useState(false);
+
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest("PATCH", "/api/users/profile", data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      toast({
+        title: "Profile updated",
+        description: "Your profile information has been successfully updated.",
+      });
+      setIsEditing(false);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Update failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    
+    const profileData = {
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      mobileNumber: formData.get("mobileNumber"),
+      region: formData.get("region"),
+      province: formData.get("province"),
+      municipality: formData.get("municipality"),
+      barangay: formData.get("barangay"),
+      houseNumberStreet: formData.get("houseNumberStreet"),
+    };
+
+    updateProfileMutation.mutate(profileData);
+  };
+
+  if (!isEditing) {
+    return (
+      <div className="mobile-container">
+        <div className="bg-background min-h-screen">
+          {/* Header */}
+          <div className="flex items-center justify-between p-6 border-b border-border">
+            <Button
+              variant="ghost"
+              onClick={() => setLocation("/settings")}
+              className="text-muted-foreground"
+              data-testid="button-back"
+            >
+              ← Back
+            </Button>
+            <h1 className="text-xl font-semibold">Profile Information</h1>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsEditing(true)}
+              data-testid="button-edit"
+            >
+              Edit
+            </Button>
+          </div>
+
+          <div className="p-6 space-y-6">
+            {/* Personal Details */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Personal Details</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm text-muted-foreground">First Name</Label>
+                    <p className="font-medium" data-testid="text-first-name">
+                      {user?.firstName || "Not provided"}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Last Name</Label>
+                    <p className="font-medium" data-testid="text-last-name">
+                      {user?.lastName || "Not provided"}
+                    </p>
+                  </div>
+                </div>
+                
+                <div>
+                  <Label className="text-sm text-muted-foreground">Email</Label>
+                  <p className="font-medium" data-testid="text-email">
+                    {user?.email}
+                  </p>
+                </div>
+
+                <div>
+                  <Label className="text-sm text-muted-foreground">Mobile Number</Label>
+                  <p className="font-medium" data-testid="text-mobile">
+                    {user?.mobileNumber || "Not provided"}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Address Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Address Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Region</Label>
+                    <p className="font-medium" data-testid="text-region">
+                      {user?.region || "Not provided"}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Province</Label>
+                    <p className="font-medium" data-testid="text-province">
+                      {user?.province || "Not provided"}
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Municipality/City</Label>
+                    <p className="font-medium" data-testid="text-municipality">
+                      {user?.municipality || "Not provided"}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Barangay</Label>
+                    <p className="font-medium" data-testid="text-barangay">
+                      {user?.barangay || "Not provided"}
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <Label className="text-sm text-muted-foreground">House Number/Street</Label>
+                  <p className="font-medium" data-testid="text-address">
+                    {user?.houseNumberStreet || "Not provided"}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Account Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Account Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Account Type</Label>
+                    <p className="font-medium capitalize" data-testid="text-account-type">
+                      {user?.userType}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-sm text-muted-foreground">Account Status</Label>
+                    <p className="font-medium capitalize" data-testid="text-account-status">
+                      {user?.accountStatus}
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mobile-container">
+      <div className="bg-background min-h-screen">
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b border-border">
+          <Button
+            variant="ghost"
+            onClick={() => setIsEditing(false)}
+            className="text-muted-foreground"
+            data-testid="button-cancel"
+          >
+            ← Cancel
+          </Button>
+          <h1 className="text-xl font-semibold">Edit Profile</h1>
+          <div></div>
+        </div>
+
+        <div className="p-6">
+          <form onSubmit={handleSubmit} className="space-y-6" data-testid="form-profile">
+            {/* Personal Details */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Personal Details</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="firstName">First Name</Label>
+                    <Input
+                      id="firstName"
+                      name="firstName"
+                      defaultValue={user?.firstName}
+                      required
+                      data-testid="input-first-name"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="lastName">Last Name</Label>
+                    <Input
+                      id="lastName"
+                      name="lastName"
+                      defaultValue={user?.lastName}
+                      required
+                      data-testid="input-last-name"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="mobileNumber">Mobile Number</Label>
+                  <Input
+                    id="mobileNumber"
+                    name="mobileNumber"
+                    type="tel"
+                    placeholder="+639XX XXX XXXX"
+                    pattern="^\+639\d{2} \d{3} \d{4}$"
+                    defaultValue={user?.mobileNumber}
+                    required
+                    data-testid="input-mobile"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Format: +639XX XXX XXXX
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Address Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Address Information</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <PhilippineAddressForm 
+                  defaultValues={{
+                    region: user?.region,
+                    province: user?.province,
+                    municipality: user?.municipality,
+                    barangay: user?.barangay,
+                    houseNumberStreet: user?.houseNumberStreet
+                  }}
+                />
+              </CardContent>
+            </Card>
+
+            <Button 
+              type="submit" 
+              className="w-full" 
+              disabled={updateProfileMutation.isPending}
+              data-testid="button-save"
+            >
+              {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
+            </Button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -30,6 +30,7 @@ export interface IStorage {
   // User operations (mandatory for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateUserProfile(id: string, profileData: Partial<UpsertUser>): Promise<User>;
   
   // Professional operations
   createProfessional(professionalData: InsertProfessional & { userId: string }): Promise<Professional>;
@@ -100,6 +101,15 @@ export class DatabaseStorage implements IStorage {
       .update(users)
       .set({ userType, updatedAt: new Date() })
       .where(eq(users.id, id));
+  }
+
+  async updateUserProfile(id: string, profileData: Partial<UpsertUser>): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set(profileData)
+      .where(eq(users.id, id))
+      .returning();
+    return user;
   }
 
   // Professional operations

@@ -50,7 +50,7 @@ export default function AccountSettings() {
     {
       title: "Account",
       items: [
-        { label: "Profile Information", action: () => {} },
+        { label: "Profile Information", action: () => setLocation("/profile-information") },
         { label: "Change Password", action: () => {} },
         { label: "Two-Factor Authentication", action: () => {} },
       ],

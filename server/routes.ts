@@ -40,6 +40,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update user profile
+  app.patch('/api/users/profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      const updateData = {
+        firstName: req.body.firstName,
+        lastName: req.body.lastName,
+        mobileNumber: req.body.mobileNumber,
+        region: req.body.region,
+        province: req.body.province,
+        municipality: req.body.municipality,
+        barangay: req.body.barangay,
+        houseNumberStreet: req.body.houseNumberStreet,
+        updatedAt: new Date(),
+      };
+      
+      const user = await storage.updateUserProfile(userId, updateData);
+      res.json(user);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
   // User registration and profile
   app.post('/api/users/register', isAuthenticated, async (req: any, res) => {
     try {
