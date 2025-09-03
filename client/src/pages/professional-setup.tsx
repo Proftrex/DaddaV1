@@ -99,13 +99,18 @@ export default function ProfessionalSetup() {
       return response.json();
     },
     onSuccess: () => {
+      // Invalidate all relevant queries to refresh data
       queryClient.invalidateQueries({ queryKey: ["/api/professionals/profile"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/professionals/work-history"] });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       toast({
         title: "Profile updated successfully",
-        description: "Your professional profile has been updated.",
+        description: "Your professional profile and work history have been updated.",
       });
-      setLocation("/professional-dashboard");
+      // Don't redirect immediately, let user see the updated form
+      setTimeout(() => {
+        setLocation("/professional-dashboard");
+      }, 1000);
     },
     onError: (error: any) => {
       toast({
