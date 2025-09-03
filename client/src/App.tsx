@@ -16,6 +16,7 @@ import AdminPanel from "@/pages/admin-panel";
 import KycVerification from "@/pages/kyc-verification";
 import AccountSettings from "@/pages/account-settings";
 import ProfileInformation from "@/pages/profile-information";
+import ProfilePictureEdit from "@/pages/profile-picture-edit";
 import Wallet from "@/pages/wallet";
 import NotFound from "@/pages/not-found";
 
@@ -52,6 +53,7 @@ function Router() {
           <Route path="/settings" component={AccountSettings} />
           <Route path="/account-settings" component={AccountSettings} />
           <Route path="/profile-information" component={ProfileInformation} />
+          <Route path="/profile-picture-edit" component={ProfilePictureEdit} />
           <Route path="/wallet" component={Wallet} />
         </>
       )}

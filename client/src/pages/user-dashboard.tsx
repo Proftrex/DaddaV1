@@ -18,14 +18,7 @@ export default function UserDashboard() {
     queryKey: ["/api/wallet"],
   });
 
-  const { data: professionals = [] } = useQuery<Array<{
-    id: string;
-    user: { firstName?: string; lastName?: string };
-    profession: string;
-    averageRating: number;
-    chatRate: string;
-    isAvailable: boolean;
-  }>>({
+  const { data: professionals = [] } = useQuery<Array<any>>({
     queryKey: ["/api/professionals/available"],
   });
 
@@ -43,15 +36,26 @@ export default function UserDashboard() {
         <div className="bg-card border-b border-border p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center space-x-4">
-              <Avatar className="w-16 h-16" data-testid="avatar-user">
-                <AvatarImage 
-                  src={user?.profileImageUrl} 
-                  alt={`${user?.firstName || 'User'}'s profile`}
-                />
-                <AvatarFallback className="text-lg font-semibold bg-primary/10 text-primary">
-                  {user?.firstName?.[0] || 'U'}{user?.lastName?.[0] || ''}
-                </AvatarFallback>
-              </Avatar>
+              <div className="relative">
+                <Avatar className="w-12 h-12" data-testid="avatar-user">
+                  <AvatarImage 
+                    src={user?.profileImageUrl || undefined} 
+                    alt={`${user?.firstName || 'User'}'s profile`}
+                  />
+                  <AvatarFallback className="text-sm font-semibold bg-primary/10 text-primary">
+                    {user?.firstName?.[0] || 'U'}{user?.lastName?.[0] || ''}
+                  </AvatarFallback>
+                </Avatar>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="absolute -bottom-1 -right-1 w-6 h-6 p-0 bg-background border border-border rounded-full shadow-sm hover:bg-muted"
+                  onClick={() => setLocation("/profile-picture-edit")}
+                  data-testid="button-edit-avatar"
+                >
+                  ✏️
+                </Button>
+              </div>
               <div>
                 <h1 className="text-2xl font-bold" data-testid="text-greeting">
                   Hi, {user?.firstName || 'User'}! 👋

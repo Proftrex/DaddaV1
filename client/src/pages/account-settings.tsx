@@ -8,7 +8,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import ProfilePictureUpload from "@/components/ProfilePictureUpload";
 
 export default function AccountSettings() {
   const { user } = useAuth();
@@ -132,8 +131,6 @@ export default function AccountSettings() {
             </CardContent>
           </Card>
 
-          {/* Profile Picture Upload */}
-          <ProfilePictureUpload />
 
           {/* Account Type Switching */}
           {user?.userType !== "admin" && (
