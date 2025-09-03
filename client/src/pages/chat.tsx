@@ -31,12 +31,22 @@ export default function Chat() {
   
   const { data: pendingConsultations = [] } = useQuery({
     queryKey: ["/api/consultations/pending"], 
+    queryFn: () => apiRequest("GET", "/api/consultations/pending?userType=user"),
     refetchInterval: 2000, // Check for status updates frequently
   });
 
   const consultations = [...activeConsultations, ...pendingConsultations];
 
-  const consultation = consultations.find((c: any) => c.id === consultationId);
+  // Handle fallback case when consultationId is "pending"
+  let consultation;
+  if (consultationId === "pending") {
+    // Find the most recent pending consultation for this user
+    consultation = [...pendingConsultations, ...activeConsultations]
+      .filter((c: any) => c.userId === user?.id)
+      .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+  } else {
+    consultation = consultations.find((c: any) => c.id === consultationId);
+  }
 
   // Handle pending consultation - show waiting state
   const isPending = consultation?.status === "pending";

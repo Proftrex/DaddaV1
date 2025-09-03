@@ -399,7 +399,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/consultations/pending', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const pendingConsultations = await storage.getPendingConsultations(userId);
+      const { userType } = req.query;
+      
+      let pendingConsultations;
+      if (userType === 'user') {
+        // Get pending consultations created by this user
+        pendingConsultations = await storage.getUserPendingConsultations(userId);
+      } else {
+        // Get pending consultations for this professional
+        pendingConsultations = await storage.getPendingConsultations(userId);
+      }
+      
       res.json(pendingConsultations);
     } catch (error) {
       console.error("Error fetching pending consultations:", error);

@@ -58,6 +58,7 @@ export interface IStorage {
   createConsultation(consultationData: InsertConsultation): Promise<Consultation>;
   getActiveConsultations(userId: string): Promise<(Consultation & { professional: Professional & { user: User } })[]>;
   getPendingConsultations(professionalUserId: string): Promise<(Consultation & { user: User })[]>;
+  getUserPendingConsultations(userId: string): Promise<(Consultation & { professional: Professional & { user: User } })[]>;
   acceptConsultation(consultationId: string): Promise<void>;
   cancelConsultation(consultationId: string): Promise<void>;
   getConsultationHistory(userId: string): Promise<(Consultation & { professional: Professional & { user: User } })[]>;
@@ -317,6 +318,27 @@ export class DatabaseStorage implements IStorage {
     return results.map(result => ({
       ...result.consultations,
       user: result.users,
+    }));
+  }
+
+  async getUserPendingConsultations(userId: string): Promise<(Consultation & { professional: Professional & { user: User } })[]> {
+    const results = await db
+      .select()
+      .from(consultations)
+      .innerJoin(professionals, eq(consultations.professionalId, professionals.id))
+      .innerJoin(users, eq(professionals.userId, users.id))
+      .where(and(
+        eq(consultations.userId, userId),
+        eq(consultations.status, "pending")
+      ))
+      .orderBy(desc(consultations.createdAt));
+    
+    return results.map(result => ({
+      ...result.consultations,
+      professional: {
+        ...result.professionals,
+        user: result.users,
+      },
     }));
   }
 
