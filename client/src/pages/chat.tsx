@@ -29,19 +29,32 @@ export default function Chat() {
     queryKey: ["/api/consultations/active"],
   });
   
-  const { data: pendingConsultations = [] } = useQuery({
+  const { data: pendingConsultationsData = [], isError: pendingError } = useQuery({
     queryKey: ["/api/consultations/pending"], 
-    queryFn: () => apiRequest("GET", "/api/consultations/pending?userType=user"),
+    queryFn: async () => {
+      const result = await apiRequest("GET", "/api/consultations/pending?userType=user");
+      console.log("API response for pending consultations:", result);
+      return result;
+    },
     refetchInterval: 2000, // Check for status updates frequently
+    staleTime: 0, // Always refetch
+    cacheTime: 0, // Don't cache
   });
 
-  const consultations = [...(activeConsultations || []), ...(pendingConsultations || [])];
+  // Ensure data is properly parsed as arrays
+  const safeActiveConsultations = Array.isArray(activeConsultations) ? activeConsultations : [];
+  const safePendingConsultations = Array.isArray(pendingConsultationsData) ? pendingConsultationsData : [];
+  
+  console.log("Active consultations:", safeActiveConsultations);
+  console.log("Pending consultations:", safePendingConsultations);
+
+  const consultations = [...safeActiveConsultations, ...safePendingConsultations];
 
   // Handle fallback case when consultationId is "pending"
   let consultation;
   if (consultationId === "pending") {
     // Find the most recent pending consultation for this user
-    consultation = [...pendingConsultations, ...activeConsultations]
+    consultation = [...safePendingConsultations, ...safeActiveConsultations]
       .filter((c: any) => c.userId === user?.id)
       .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
   } else {
