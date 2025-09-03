@@ -330,11 +330,18 @@ export default function CallActive() {
         // Determine if this user is the initiator (the one who made the call)
         const isUserInitiator = activeCall.userId === user?.id;
         setIsInitiator(isUserInitiator);
+        
+        // If this is the initiator and peer connection is ready, create offer
+        if (isUserInitiator && peerConnectionRef.current) {
+          console.log('Initiator creating WebRTC offer...');
+          setTimeout(() => createOffer(), 1000); // Small delay to ensure both parties are connected
+        }
       }
     };
     
     websocketRef.current.onmessage = (event) => {
       const data = JSON.parse(event.data);
+      console.log('WebSocket message received:', data);
       handleSignalingMessage(data);
     };
     
@@ -391,12 +398,11 @@ export default function CallActive() {
       console.log('WebRTC connection state:', pc.connectionState);
     };
     
-    // Create offer after a delay to ensure both parties are connected
-    setTimeout(() => {
-      if (isInitiator) {
-        createOffer();
-      }
-    }, 2000);
+    // Peer connection is ready - if WebSocket is also ready and we're initiator, create offer
+    if (websocketRef.current?.readyState === WebSocket.OPEN && isInitiator) {
+      console.log('Peer connection ready, creating offer as initiator...');
+      setTimeout(() => createOffer(), 1000);
+    }
   };
   
   // Create WebRTC offer
