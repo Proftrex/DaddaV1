@@ -30,6 +30,21 @@ export default function ProfessionalProfile() {
 
   const initials = `${professional.user.firstName?.[0] || ''}${professional.user.lastName?.[0] || ''}`;
 
+  const renderStars = (rating: string) => {
+    const numRating = parseFloat(rating);
+    const fullStars = Math.floor(numRating);
+    const hasHalfStar = numRating % 1 !== 0;
+    const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+    
+    return (
+      <span className="text-accent">
+        {"★".repeat(fullStars)}
+        {hasHalfStar && "☆"}
+        {"☆".repeat(emptyStars)}
+      </span>
+    );
+  };
+
   return (
     <div className="mobile-container">
       <div className="bg-background min-h-screen">
@@ -64,7 +79,7 @@ export default function ProfessionalProfile() {
               <p className="text-white/90 mb-2" data-testid="text-profession">{professional.profession}</p>
               <div className="flex items-center space-x-4 text-sm">
                 <div className="flex items-center">
-                  <span className="text-accent">★★★★★</span>
+                  {renderStars(professional.averageRating || "0.0")}
                   <span className="ml-1">({professional.averageRating || "0.0"})</span>
                 </div>
                 <span data-testid="text-experience">{professional.yearsOfExperience} years exp.</span>
