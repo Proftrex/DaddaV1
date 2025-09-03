@@ -341,14 +341,18 @@ function PendingRequestCard({ consultation }: { consultation: any }) {
       queryClient.invalidateQueries({ queryKey: ["/api/consultations/pending"] });
       queryClient.invalidateQueries({ queryKey: ["/api/consultations/active"] });
       
-      // Redirect based on communication method
-      if (consultation.communicationMethod === 'voice') {
-        setLocation('/call/active');
-      } else if (consultation.communicationMethod === 'video') {
-        setLocation('/video/active');
-      } else {
-        setLocation(`/chat/${consultation.id}`);
-      }
+      // Add a small delay to ensure queries are updated before redirect
+      setTimeout(() => {
+        // Redirect based on communication method
+        if (consultation.communicationMethod === 'voice') {
+          console.log('Redirecting professional to voice call active page');
+          setLocation('/call/active');
+        } else if (consultation.communicationMethod === 'video') {
+          setLocation('/video/active');
+        } else {
+          setLocation(`/chat/${consultation.id}`);
+        }
+      }, 100);
     },
     onError: (error) => {
       toast({
