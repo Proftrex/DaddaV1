@@ -239,7 +239,7 @@ export default function ProfessionalSetup() {
                   <Select onValueChange={(value) => {
                     setSelectedIndustry(value);
                     setSelectedProfession(""); // Reset profession when industry changes
-                  }} defaultValue={selectedIndustry}>
+                  }} value={selectedIndustry}>
                     <SelectTrigger data-testid="select-industry">
                       <SelectValue placeholder="Select your industry" />
                     </SelectTrigger>
