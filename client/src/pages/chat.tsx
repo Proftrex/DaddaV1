@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import ChatBubble from "@/components/chat-bubble";
 import { RatingModal } from "@/components/RatingModal";
 import { PaymentConfirmationModal } from "@/components/PaymentConfirmationModal";
+import { EndSessionConfirmationModal } from "@/components/EndSessionConfirmationModal";
 
 export default function Chat() {
   const { consultationId } = useParams();
@@ -24,6 +25,7 @@ export default function Chat() {
   const [ratingTarget, setRatingTarget] = useState<{ name: string; isUserRating: boolean } | null>(null);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [paymentData, setPaymentData] = useState<{ paymentMessage: string; consultation: any } | null>(null);
+  const [showEndConfirmation, setShowEndConfirmation] = useState(false);
 
   const { data: messages = [] } = useQuery({
     queryKey: [`/api/chat/${consultationId}/messages`],
@@ -168,13 +170,10 @@ export default function Chat() {
       });
     },
     onSuccess: () => {
-      toast({
-        title: "Consultation ended",
-        description: `Session completed! Total cost: ₱${currentCost.toFixed(2)} (${billingSeconds}s billing). Please rate your experience.`,
-        duration: 6000,
-      });
-      // The automatic rating modal will appear via the useEffect that detects completed status
-      // Both parties will see the rating modal when the consultation status becomes "completed"
+      // Close end confirmation modal
+      setShowEndConfirmation(false);
+      // The rating modal will appear automatically when status becomes "completed"
+      // via the useEffect that detects completed status
     },
     onError: (error) => {
       toast({
@@ -193,6 +192,10 @@ export default function Chat() {
   };
 
   const handleEndSession = () => {
+    setShowEndConfirmation(true);
+  };
+
+  const handleConfirmEndSession = () => {
     endConsultationMutation.mutate();
   };
 
@@ -220,7 +223,11 @@ export default function Chat() {
       const isUserSession = consultation.userId === user?.id;
       const hasUserRated = isUserSession ? consultation.userRating : consultation.professionalRating;
       
-      if (!hasUserRated && !showRatingModal) {
+      // Only show rating modal if:
+      // 1. We haven't rated yet
+      // 2. Rating modal is not already showing
+      // 3. End confirmation modal is not showing (to avoid multiple prompts)
+      if (!hasUserRated && !showRatingModal && !showEndConfirmation) {
         // Determine the target name and rating type
         const targetName = isUserSession 
           ? `${consultation.professional.user.firstName} ${consultation.professional.user.lastName}`
@@ -233,7 +240,7 @@ export default function Chat() {
         setShowRatingModal(true);
       }
     }
-  }, [consultation, consultationId, user?.id, showRatingModal]);
+  }, [consultation, consultationId, user?.id, showRatingModal, showEndConfirmation]);
 
   // Handle redirect when no consultation found on pending route
   useEffect(() => {
@@ -471,6 +478,14 @@ export default function Chat() {
             paymentMessage={paymentData.paymentMessage}
           />
         )}
+
+        {/* End Session Confirmation Modal */}
+        <EndSessionConfirmationModal
+          isOpen={showEndConfirmation}
+          onClose={() => setShowEndConfirmation(false)}
+          onConfirm={handleConfirmEndSession}
+          isEnding={endConsultationMutation.isPending}
+        />
       </div>
     </div>
   );
