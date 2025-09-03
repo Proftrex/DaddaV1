@@ -41,12 +41,19 @@ export default function ProfilePictureUpload() {
   });
 
   const handleGetUploadParameters = async () => {
-    const response = await apiRequest("POST", "/api/objects/upload");
-    const data = await response.json();
-    return {
-      method: "PUT" as const,
-      url: data.uploadURL,
-    };
+    console.log("Getting upload parameters...");
+    try {
+      const response = await apiRequest("POST", "/api/objects/upload");
+      const data = await response.json();
+      console.log("Upload parameters received:", data);
+      return {
+        method: "PUT" as const,
+        url: data.uploadURL,
+      };
+    } catch (error) {
+      console.error("Error getting upload parameters:", error);
+      throw error;
+    }
   };
 
   const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
@@ -61,6 +68,7 @@ export default function ProfilePictureUpload() {
   };
 
   const handleUploadStart = () => {
+    console.log("Upload started");
     setIsUploading(true);
   };
 
@@ -71,7 +79,7 @@ export default function ProfilePictureUpload() {
           <div className="relative">
             <Avatar className="w-32 h-32" data-testid="avatar-preview">
               <AvatarImage 
-                src={user?.profileImageUrl} 
+                src={user?.profileImageUrl || undefined} 
                 alt={`${user?.firstName || 'User'}'s profile`}
               />
               <AvatarFallback className="text-2xl font-semibold bg-primary/10 text-primary">
