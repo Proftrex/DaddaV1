@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { industryOptions, professionsByIndustry, getAvailableProfessions, findIndustryByProfession } from "@/utils/professions";
 
 export default function ProfessionalSetup() {
   const { user } = useAuth();
@@ -25,6 +26,7 @@ export default function ProfessionalSetup() {
   const queryClient = useQueryClient();
   
   const [selectedExpertise, setSelectedExpertise] = useState<string[]>([]);
+  const [selectedIndustry, setSelectedIndustry] = useState<string>("");
   const [selectedProfession, setSelectedProfession] = useState<string>("");
 
   const { data: professional } = useQuery<{
@@ -41,6 +43,17 @@ export default function ProfessionalSetup() {
     queryKey: ["/api/professionals/profile"],
     enabled: !!user?.userType && user.userType === "professional",
   });
+
+  // Set industry and profession when professional data loads
+  useEffect(() => {
+    if (professional?.profession && !selectedIndustry) {
+      const industry = findIndustryByProfession(professional.profession);
+      if (industry) {
+        setSelectedIndustry(industry);
+        setSelectedProfession(professional.profession);
+      }
+    }
+  }, [professional, selectedIndustry]);
 
   const updateProfessionalMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -70,7 +83,7 @@ export default function ProfessionalSetup() {
     const formData = new FormData(e.currentTarget);
     
     const data = {
-      profession: selectedProfession || professional?.profession,
+      profession: selectedProfession,
       expertise: selectedExpertise,
       bio: formData.get("bio"),
       yearsOfExperience: parseInt(formData.get("yearsOfExperience") as string) || 1,
@@ -83,21 +96,6 @@ export default function ProfessionalSetup() {
     updateProfessionalMutation.mutate(data);
   };
 
-  const professionOptions = [
-    // Health
-    "Doctor", "Nurse", "Psychiatrist", "Psychologist", "Nutritionist", "Physical Therapist", "Healthcare Professional",
-    
-    // Legal
-    "Lawyer", "Attorney", "Legal Counsel", "Paralegal", "Legal Advisor", "Judge", "Legal Consultant",
-    
-    // Public Servants (Government Agencies)
-    "BIR Officer", "SEC Officer", "LTO Officer", "DTI Officer", "PRC Officer", "PSA Officer", 
-    "SSS Officer", "PhilHealth Officer", "Pag-IBIG Officer", "DOLE Officer", "DOF Officer",
-    "BSP Officer", "LTFRB Officer", "Government Employee", "Public Administrator", "Civil Servant",
-    
-    // Academicians
-    "Professor", "Associate Professor", "Assistant Professor", "Instructor", "Academic", "Researcher", "Teacher", "Educator", "Lecturer", "Scholar"
-  ];
 
   const expertiseOptions = [
     // Health
@@ -181,13 +179,36 @@ export default function ProfessionalSetup() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <Label htmlFor="profession">Profession</Label>
-                  <Select onValueChange={setSelectedProfession} defaultValue={professional?.profession}>
-                    <SelectTrigger data-testid="select-profession">
-                      <SelectValue placeholder="Select your profession" />
+                  <Label htmlFor="industry">Industry</Label>
+                  <Select onValueChange={(value) => {
+                    setSelectedIndustry(value);
+                    setSelectedProfession(""); // Reset profession when industry changes
+                  }} defaultValue={selectedIndustry}>
+                    <SelectTrigger data-testid="select-industry">
+                      <SelectValue placeholder="Select your industry" />
                     </SelectTrigger>
                     <SelectContent>
-                      {professionOptions.map((profession) => (
+                      {industryOptions.map((industry) => (
+                        <SelectItem key={industry.id} value={industry.id}>
+                          {industry.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div>
+                  <Label htmlFor="profession">Specific Profession</Label>
+                  <Select 
+                    onValueChange={setSelectedProfession} 
+                    value={selectedProfession}
+                    disabled={!selectedIndustry}
+                  >
+                    <SelectTrigger data-testid="select-profession">
+                      <SelectValue placeholder={selectedIndustry ? "Select your specific profession" : "Select industry first"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {getAvailableProfessions(selectedIndustry).map((profession) => (
                         <SelectItem key={profession} value={profession}>
                           {profession}
                         </SelectItem>
