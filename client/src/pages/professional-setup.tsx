@@ -368,6 +368,7 @@ export default function ProfessionalSetup() {
                             type="month"
                             value={work.startDate}
                             onChange={(e) => updateWorkHistory(index, 'startDate', e.target.value)}
+                            placeholder="YYYY-MM"
                             data-testid={`input-start-date-${index}`}
                           />
                         </div>
@@ -379,7 +380,7 @@ export default function ProfessionalSetup() {
                             value={work.endDate}
                             onChange={(e) => updateWorkHistory(index, 'endDate', e.target.value)}
                             disabled={work.isCurrentJob}
-                            placeholder={work.isCurrentJob ? "Current position" : "Select end date"}
+                            placeholder={work.isCurrentJob ? "Current position" : "YYYY-MM"}
                             data-testid={`input-end-date-${index}`}
                           />
                         </div>
