@@ -130,15 +130,21 @@ export default function ProfessionalSetup() {
       preferredCommunicationMethods: Array.from(formData.getAll("communicationMethods")),
     };
 
+    console.log("Form submission data:", profileData);
+    console.log("Work histories to save:", workHistories);
+
     try {
       // Update professional profile
       await updateProfessionalMutation.mutateAsync(profileData);
       
       // Save work history entries if any exist
       if (workHistories.length > 0) {
+        console.log("Saving work history entries...");
         for (const workHistory of workHistories) {
           if (workHistory.companyName && workHistory.jobTitle) {
-            await apiRequest("POST", "/api/professionals/work-history", workHistory);
+            console.log("Saving work history:", workHistory);
+            const result = await apiRequest("POST", "/api/professionals/work-history", workHistory);
+            console.log("Work history save result:", result);
           }
         }
       }
