@@ -393,6 +393,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Switch account type
+  app.patch('/api/users/account-type', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { userType } = req.body;
+      
+      if (!['personal', 'professional'].includes(userType)) {
+        return res.status(400).json({ message: 'Invalid account type' });
+      }
+      
+      await storage.updateUserType(userId, userType);
+      res.json({ success: true, userType });
+    } catch (error) {
+      console.error('Error updating account type:', error);
+      res.status(500).json({ message: 'Failed to update account type' });
+    }
+  });
+  
+  // Create or update professional profile
+  app.post('/api/professionals/become-professional', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Check if user already has a professional profile
+      const existingProfessional = await storage.getProfessionalByUserId(userId);
+      
+      if (existingProfessional) {
+        // Switch to professional mode
+        await storage.updateUserType(userId, 'professional');
+        res.json({ professional: existingProfessional });
+      } else {
+        // Create basic professional profile and switch account type
+        const professionalData = {
+          userId,
+          profession: 'General Professional',
+          expertise: ['General Consultation'],
+          bio: 'Professional consultant ready to help you.',
+          yearsOfExperience: 1,
+          chatRate: '10.00',
+          voiceRate: '15.00',
+          videoRate: '20.00',
+          preferredCommunicationMethods: ['chat', 'voice', 'video'],
+          isAvailable: true,
+          availabilityStatus: 'available' as const,
+        };
+        
+        const professional = await storage.createProfessional(professionalData);
+        await storage.updateUserType(userId, 'professional');
+        
+        res.json({ professional });
+      }
+    } catch (error) {
+      console.error('Error becoming professional:', error);
+      res.status(500).json({ message: 'Failed to activate professional mode' });
+    }
+  });
+  
+  // Get professional profile
+  app.get('/api/professionals/profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const professional = await storage.getProfessionalByUserId(userId);
+      
+      if (!professional) {
+        return res.status(404).json({ message: 'Professional profile not found' });
+      }
+      
+      res.json(professional);
+    } catch (error) {
+      console.error('Error fetching professional profile:', error);
+      res.status(500).json({ message: 'Failed to fetch professional profile' });
+    }
+  });
+  
+  // Update professional profile
+  app.patch('/api/professionals/profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const professional = await storage.getProfessionalByUserId(userId);
+      
+      if (!professional) {
+        return res.status(404).json({ message: 'Professional profile not found' });
+      }
+      
+      const updateData = {
+        profession: req.body.profession,
+        expertise: req.body.expertise,
+        bio: req.body.bio,
+        yearsOfExperience: req.body.yearsOfExperience,
+        chatRate: req.body.chatRate,
+        voiceRate: req.body.voiceRate,
+        videoRate: req.body.videoRate,
+        preferredCommunicationMethods: req.body.preferredCommunicationMethods,
+      };
+      
+      await storage.updateProfessionalProfile(professional.id, updateData);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error updating professional profile:', error);
+      res.status(500).json({ message: 'Failed to update professional profile' });
+    }
+  });
+
   // PayMongo webhook handler
   app.post('/api/webhooks/paymongo', async (req, res) => {
     try {

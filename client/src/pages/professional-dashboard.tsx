@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useLocation } from "wouter";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import BottomNav from "@/components/bottom-nav";
@@ -21,14 +21,46 @@ export default function ProfessionalDashboard() {
     queryKey: ["/api/wallet"],
   });
 
-  const { data: activeConsultations = [] } = useQuery({
+  const { data: activeConsultations = [] } = useQuery<Array<{
+    id: string;
+    user?: { firstName?: string };
+    communicationMethod: string;
+    status: string;
+    createdAt: string;
+  }>>({
     queryKey: ["/api/consultations/active"],
   });
+  
+  const { data: transactions = [] } = useQuery<Array<{
+    id: string;
+    amount: string;
+    type: string;
+    createdAt: string;
+  }>>({
+    queryKey: ["/api/transactions"],
+  });
+  
+  // Calculate today's earnings
+  const todaysEarnings = transactions
+    .filter(t => {
+      const transactionDate = new Date(t.createdAt).toDateString();
+      const today = new Date().toDateString();
+      return transactionDate === today && t.type === 'earning';
+    })
+    .reduce((total, t) => total + parseFloat(t.amount), 0);
+    
+  // Get professional data from user
+  const professional = (user as any)?.professional;
+  
+  useEffect(() => {
+    if (professional?.availabilityStatus) {
+      setAvailabilityStatus(professional.availabilityStatus);
+    }
+  }, [professional]);
 
   const updateAvailabilityMutation = useMutation({
     mutationFn: async (status: "available" | "busy" | "offline") => {
-      const professional = user?.professional;
-      if (!professional) throw new Error("Professional profile not found");
+      if (!professional?.id) throw new Error("Professional profile not found");
       
       await apiRequest("PATCH", `/api/professionals/${professional.id}/availability`, {
         status,
@@ -58,22 +90,22 @@ export default function ProfessionalDashboard() {
 
   const stats = [
     {
-      value: user?.professional?.totalConsultations || 0,
+      value: professional?.totalConsultations || 0,
       label: "Total Consultations",
       color: "text-primary",
     },
     {
-      value: user?.professional?.averageRating || "0.0",
+      value: professional?.averageRating ? professional.averageRating.toFixed(1) : "0.0",
       label: "Average Rating",
       color: "text-secondary",
     },
     {
-      value: "$156", // Mock today's earnings
+      value: `₱${todaysEarnings.toFixed(2)}`,
       label: "Today's Earnings",
       color: "text-accent",
     },
     {
-      value: "12", // Mock pending requests
+      value: activeConsultations.filter(c => c.status === 'pending').length.toString(),
       label: "Pending Requests",
       color: "text-primary",
     },
@@ -93,13 +125,13 @@ export default function ProfessionalDashboard() {
                 }
               </h1>
               <p className="text-muted-foreground" data-testid="text-profession">
-                {user?.professional?.profession || "Professional"}
+                {professional?.profession || "Professional"}
               </p>
             </div>
             <div className="flex items-center space-x-3">
               <div className="bg-muted px-3 py-1 rounded-full" data-testid="earnings-balance">
                 <span className="text-sm font-medium">
-                  ${parseFloat(wallet?.balance || "0").toFixed(2)}
+                  ₱{parseFloat(wallet?.balance || "0").toFixed(2)}
                 </span>
               </div>
               <Button
@@ -164,11 +196,11 @@ export default function ProfessionalDashboard() {
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center space-x-3">
                         <div className="w-10 h-10 bg-muted rounded-full flex items-center justify-center text-sm font-semibold">
-                          {consultation.professional?.user?.firstName?.[0] || "U"}
+                          {consultation.user?.firstName?.[0] || "U"}
                         </div>
                         <div>
                           <p className="font-medium" data-testid={`consultation-user-${consultation.id}`}>
-                            {consultation.professional?.user?.firstName || "User"}
+                            {consultation.user?.firstName || "User"}
                           </p>
                           <p className="text-sm text-muted-foreground">
                             {consultation.communicationMethod} consultation

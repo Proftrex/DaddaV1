@@ -9,6 +9,7 @@ import Home from "@/pages/home";
 import Register from "@/pages/register";
 import UserDashboard from "@/pages/user-dashboard";
 import ProfessionalDashboard from "@/pages/professional-dashboard";
+import ProfessionalSetup from "@/pages/professional-setup";
 import Chat from "@/pages/chat";
 import ProfessionalProfile from "@/pages/professional-profile";
 import AdminPanel from "@/pages/admin-panel";
@@ -41,6 +42,8 @@ function Router() {
           <Route path="/register" component={Register} />
           <Route path="/dashboard/user" component={UserDashboard} />
           <Route path="/dashboard/professional" component={ProfessionalDashboard} />
+          <Route path="/professional-dashboard" component={ProfessionalDashboard} />
+          <Route path="/professional-setup" component={ProfessionalSetup} />
           <Route path="/chat/:consultationId" component={Chat} />
           <Route path="/professional/:id" component={ProfessionalProfile} />
           <Route path="/admin" component={AdminPanel} />

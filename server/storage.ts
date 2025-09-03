@@ -67,6 +67,9 @@ export interface IStorage {
   createReport(reportData: InsertReport): Promise<Report>;
   getReports(status?: "pending" | "investigating" | "resolved" | "dismissed"): Promise<(Report & { reporter: User; reportedUser: User })[]>;
   updateReportStatus(id: string, status: "investigating" | "resolved" | "dismissed", reviewerId: string, resolution?: string): Promise<void>;
+  
+  // User type management
+  updateUserType(id: string, userType: "personal" | "professional" | "admin"): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -89,6 +92,13 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return user;
+  }
+  
+  async updateUserType(id: string, userType: "personal" | "professional" | "admin"): Promise<void> {
+    await db
+      .update(users)
+      .set({ userType, updatedAt: new Date() })
+      .where(eq(users.id, id));
   }
 
   // Professional operations
@@ -134,6 +144,13 @@ export class DatabaseStorage implements IStorage {
     await db
       .update(professionals)
       .set({ availabilityStatus: status, updatedAt: new Date() })
+      .where(eq(professionals.id, id));
+  }
+  
+  async updateProfessionalProfile(id: string, data: Partial<Professional>): Promise<void> {
+    await db
+      .update(professionals)
+      .set({ ...data, updatedAt: new Date() })
       .where(eq(professionals.id, id));
   }
 

@@ -4,14 +4,47 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useLocation } from "wouter";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AccountSettings() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const handleLogout = () => {
     window.location.href = "/api/logout";
   };
+  
+  const switchAccountTypeMutation = useMutation({
+    mutationFn: async (newType: "personal" | "professional") => {
+      const response = await apiRequest("PATCH", "/api/users/account-type", { userType: newType });
+      return response.json();
+    },
+    onSuccess: (_, newType) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      toast({
+        title: "Account type changed",
+        description: `You are now using ${newType} mode`,
+      });
+      
+      // Redirect to appropriate dashboard
+      if (newType === "professional") {
+        setLocation("/professional-dashboard");
+      } else {
+        setLocation("/");
+      }
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to switch account type",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
 
   const settingsGroups = [
     {
@@ -108,13 +141,46 @@ export default function AccountSettings() {
                     </div>
                     <Switch
                       checked={user?.userType === "professional"}
-                      disabled
+                      onCheckedChange={(checked) => {
+                        if (checked && user?.userType === "personal") {
+                          setLocation("/register?mode=professional");
+                        } else if (!checked && user?.userType === "professional") {
+                          switchAccountTypeMutation.mutate("personal");
+                        }
+                      }}
+                      disabled={switchAccountTypeMutation.isPending}
                       data-testid="switch-professional-mode"
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    Contact support to switch account types
-                  </p>
+                  
+                  {user?.userType === "professional" && (
+                    <div className="mt-4 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+                      <p className="text-sm font-medium text-green-600 dark:text-green-400">✓ Professional mode active</p>
+                      <p className="text-xs text-green-600/80 dark:text-green-400/80 mt-1">
+                        You can now receive consultation requests
+                      </p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="mt-2 border-green-200 text-green-700 hover:bg-green-50"
+                        onClick={() => setLocation("/professional-dashboard")}
+                      >
+                        Go to Professional Dashboard
+                      </Button>
+                    </div>
+                  )}
+                  
+                  {switchAccountTypeMutation.isPending && (
+                    <p className="text-xs text-blue-600">
+                      Switching account type...
+                    </p>
+                  )}
+                  
+                  {user?.userType === "personal" && (
+                    <p className="text-xs text-muted-foreground">
+                      Switch to professional mode to start offering your services
+                    </p>
+                  )}
                 </div>
               </CardContent>
             </Card>

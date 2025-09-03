@@ -11,11 +11,20 @@ export default function UserDashboard() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
 
-  const { data: wallet } = useQuery({
+  const { data: wallet } = useQuery<{
+    balance: string;
+  }>({
     queryKey: ["/api/wallet"],
   });
 
-  const { data: professionals = [] } = useQuery({
+  const { data: professionals = [] } = useQuery<Array<{
+    id: string;
+    user: { firstName?: string; lastName?: string };
+    profession: string;
+    averageRating: number;
+    chatRate: string;
+    isAvailable: boolean;
+  }>>({
     queryKey: ["/api/professionals/available"],
   });
 
@@ -41,9 +50,22 @@ export default function UserDashboard() {
             <div className="flex items-center space-x-3">
               <div className="bg-muted px-3 py-1 rounded-full" data-testid="wallet-balance">
                 <span className="text-sm font-medium">
-                  ${parseFloat(wallet?.balance || "0").toFixed(2)}
+                  ₱{parseFloat(wallet?.balance || "0").toFixed(2)}
                 </span>
               </div>
+              
+              {user?.userType === "professional" && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setLocation("/professional-dashboard")}
+                  className="bg-primary text-primary-foreground rounded-full px-3 py-1"
+                  data-testid="button-professional-mode"
+                >
+                  💼 Pro
+                </Button>
+              )}
+              
               <Button
                 variant="ghost"
                 size="sm"
@@ -96,7 +118,7 @@ export default function UserDashboard() {
           </div>
           
           <div className="space-y-4" data-testid="professionals-list">
-            {professionals.map((professional: any) => (
+            {professionals.map((professional) => (
               <ProfessionalCard
                 key={professional.id}
                 professional={professional}
