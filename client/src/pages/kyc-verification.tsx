@@ -123,8 +123,8 @@ export default function KycVerification() {
     );
   }
 
-  // Show verification information if user already has KYC documents
-  if (kycStatus) {
+  // Show verification information only if user has submitted KYC documents (not null status)
+  if (kycStatus && kycStatus.status !== null) {
     return (
       <div className="mobile-container">
         <div className="bg-background min-h-screen">
