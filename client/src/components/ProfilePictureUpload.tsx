@@ -22,13 +22,18 @@ export default function ProfilePictureUpload() {
       });
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log("Profile picture update successful:", data);
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       toast({
         title: "Profile picture updated",
         description: "Your profile picture has been updated successfully.",
       });
       setIsUploading(false);
+      // Force a page refresh to ensure the new image displays
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
     },
     onError: (error: any) => {
       toast({
@@ -56,10 +61,12 @@ export default function ProfilePictureUpload() {
     }
   };
 
-  const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+  const handleUploadComplete = (result: any) => {
+    console.log("Upload complete result:", result);
     if (result.successful && result.successful.length > 0) {
       const uploadedFile = result.successful[0];
       const profileImageUrl = uploadedFile.uploadURL;
+      console.log("Profile image URL to save:", profileImageUrl);
       
       if (profileImageUrl) {
         updateProfilePictureMutation.mutate(profileImageUrl);

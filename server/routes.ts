@@ -74,16 +74,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { profileImageUrl } = req.body;
       
       // If profileImageUrl is provided, set the ACL policy for the uploaded image
+      let processedImageUrl = profileImageUrl;
       if (profileImageUrl) {
         const objectStorageService = new ObjectStorageService();
-        await objectStorageService.trySetObjectEntityAclPolicy(profileImageUrl, {
+        processedImageUrl = await objectStorageService.trySetObjectEntityAclPolicy(profileImageUrl, {
           owner: userId,
           visibility: "public", // Profile pictures are public
         });
+        console.log("Processed profile image URL:", processedImageUrl);
       }
       
       const updateData = {
-        profileImageUrl: profileImageUrl || null,
+        profileImageUrl: processedImageUrl || null,
         updatedAt: new Date(),
       };
       
