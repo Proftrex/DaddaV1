@@ -26,7 +26,7 @@ export default function Chat() {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [paymentData, setPaymentData] = useState<{ paymentMessage: string; consultation: any } | null>(null);
   const [showEndConfirmation, setShowEndConfirmation] = useState(false);
-  const hasShownRatingModalRef = useRef<string | null>(null);
+  const [hasShownRatingModal, setHasShownRatingModal] = useState(false);
 
   const { data: messages = [] } = useQuery({
     queryKey: [`/api/chat/${consultationId}/messages`],
@@ -202,8 +202,6 @@ export default function Chat() {
 
   const handleRatingModalClose = () => {
     setShowRatingModal(false);
-    // Reset the ref when modal is manually closed
-    hasShownRatingModalRef.current = null;
   };
 
   const handlePaymentProcessed = (data: { paymentProcessed: boolean; paymentMessage: string; consultation: any }) => {
@@ -219,48 +217,7 @@ export default function Chat() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Handle automatic rating modal when session ends (by either party)
-  useEffect(() => {
-    if (!consultation || consultation.status !== "completed" || consultationId === "pending" || !user?.id) {
-      return;
-    }
-    
-    // Check if we haven't already rated
-    const isUserSession = consultation.userId === user?.id;
-    const hasUserRated = isUserSession ? consultation.userRating : consultation.professionalRating;
-    
-    // Create unique key combining consultation ID and user ID to prevent cross-user duplicates
-    const uniqueModalKey = `${consultation.id}-${user.id}`;
-    
-    // Only show rating modal if:
-    // 1. We haven't rated yet
-    // 2. No other modals are showing
-    // 3. We haven't already shown the modal for this specific user and consultation
-    if (!hasUserRated && !showRatingModal && !showEndConfirmation && !showPaymentModal && hasShownRatingModalRef.current !== uniqueModalKey) {
-      // Mark that we're showing the modal for this specific user and consultation
-      hasShownRatingModalRef.current = uniqueModalKey;
-      
-      // Determine the target name and rating type
-      const targetName = isUserSession 
-        ? `${consultation.professional.user.firstName} ${consultation.professional.user.lastName}`
-        : "Client";
-      
-      setRatingTarget({ 
-        name: targetName, 
-        isUserRating: isUserSession 
-      });
-      setShowRatingModal(true);
-    }
-  }, [
-    consultation?.id, 
-    consultation?.status, 
-    consultation?.userRating, 
-    consultation?.professionalRating, 
-    user?.id, 
-    showRatingModal, 
-    showEndConfirmation, 
-    showPaymentModal
-  ]);
+  // Reset rating modal flag when consultation changes\n  useEffect(() => {\n    setHasShownRatingModal(false);\n  }, [consultationId]);\n\n  // Handle automatic rating modal when session ends (by either party)\n  useEffect(() => {\n    if (!consultation || consultation.status !== \"completed\" || consultationId === \"pending\" || !user?.id || hasShownRatingModal) {\n      return;\n    }\n    \n    // Check if we haven't already rated\n    const isUserSession = consultation.userId === user?.id;\n    const hasUserRated = isUserSession ? consultation.userRating : consultation.professionalRating;\n    \n    // Only show rating modal if:\n    // 1. We haven't rated yet\n    // 2. No other modals are showing\n    // 3. We haven't already shown the modal for this consultation\n    if (!hasUserRated && !showRatingModal && !showEndConfirmation && !showPaymentModal) {\n      // Mark that we're showing the modal\n      setHasShownRatingModal(true);\n      \n      // Determine the target name and rating type\n      const targetName = isUserSession \n        ? `${consultation.professional.user.firstName} ${consultation.professional.user.lastName}`\n        : \"Client\";\n      \n      setRatingTarget({ \n        name: targetName, \n        isUserRating: isUserSession \n      });\n      setShowRatingModal(true);\n    }\n  }, [\n    consultation?.status, \n    consultation?.userRating, \n    consultation?.professionalRating, \n    user?.id, \n    hasShownRatingModal,\n    showRatingModal,\n    showEndConfirmation,\n    showPaymentModal\n  ]);"}]
 
   // Handle redirect when no consultation found on pending route
   useEffect(() => {
