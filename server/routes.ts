@@ -455,7 +455,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           chatRate: '10.00',
           voiceRate: '15.00',
           videoRate: '20.00',
-          preferredCommunicationMethods: ['chat', 'voice', 'video'],
+          communicationMethods: ['chat', 'voice', 'video'] as ('chat' | 'voice' | 'video')[],
           isAvailable: true,
           availabilityStatus: 'available' as const,
         };
