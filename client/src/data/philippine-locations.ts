@@ -221,6 +221,329 @@ export const philippineLocations: PhilippineLocation = {
                 "Santa Teresita", "Santa Trinidad", "Santo Cristo", "Santo Domingo", "Sapalibutad",
                 "Sapangbato", "Tabun", "Timog", "Urdaneta", "Villa Sol"
               ]
+            },
+            {
+              code: "035419",
+              name: "San Fernando City",
+              barangays: [
+                "Alasas", "Baliti", "Bulaon", "Calulut", "Del Carmen", "Del Pilar", "Del Rosario",
+                "Dolores", "Juliana", "Lara", "Lourdes", "Magliman", "Malino", "Panipuan",
+                "Quebiawan", "Saguin", "San Agustin", "San Felipe", "San Isidro", "San Jose",
+                "San Juan", "San Nicolas", "San Pedro", "Santa Lucia", "Santa Teresita", "Santo Niño",
+                "Santo Rosario", "Sindalan", "Telabastagan"
+              ]
+            },
+            {
+              code: "035401",
+              name: "Apalit",
+              barangays: [
+                "Balucuc", "Calantipe", "Cansinala", "Capalangan", "Colgante", "Paligui",
+                "Panicuason", "San Juan", "San Vicente", "Sucad", "Sulipan", "Tabuyuc"
+              ]
+            },
+            {
+              code: "035402",
+              name: "Arayat",
+              barangays: [
+                "Bano", "Buensuceso", "Candating", "Gatiawin", "La Paz", "Lacmit", "Mangga",
+                "Paralaya", "Plazang Luma", "San Agustin Norte", "San Agustin Sur", "San Antonio",
+                "San Jose Mesulo", "San Juan Bano", "San Mateo", "San Nicolas", "San Roque Bitas",
+                "Santa Ana", "Santo Niño", "Suclayin", "Telapayong"
+              ]
+            },
+            {
+              code: "035403",
+              name: "Bacolor",
+              barangays: [
+                "Cabambangan", "Cabetican", "Cabalantian", "Calibutbut", "Concepcion", "Duat",
+                "Maimpis", "San Vicente", "Saguin", "Santa Barbara", "Santa Ines", "Dolores"
+              ]
+            },
+            {
+              code: "035407",
+              name: "Guagua",
+              barangays: [
+                "Ascomo", "Bancal", "Betis", "Dezas", "Estacion", "Lambac", "Nambalan",
+                "Plaza Burgos", "San Agustin", "San Jose", "San Nicolas", "San Roque",
+                "Santa Filomena", "Santo Cristo", "Sto. Rosario"
+              ]
+            },
+            {
+              code: "035414",
+              name: "Mabalacat City",
+              barangays: [
+                "Atlu Bola", "Bical", "Bundagul", "Cacutud", "Camachiles", "Dapdap",
+                "Dau", "Dolores", "Duquit", "Escaler", "Lakandula", "Mabiga", "Macabacle",
+                "Magalang", "Poblacion", "Poblacion I", "Poblacion II", "San Francisco",
+                "San Joaquin", "Santo Rosario", "Sapang Biabas", "Sapang Uwak", "Tabun"
+              ]
+            },
+            {
+              code: "035413",
+              name: "Lubao",
+              barangays: [
+                "Bancal Pugad", "Bancal Sinubli", "Baruya", "Lourdes", "Prado Siongco",
+                "Saguin", "San Antonio", "San Matias", "San Nicolas 1st", "San Nicolas 2nd",
+                "Santa Catalina", "Santa Cruz", "Santo Tomas"
+              ]
+            }
+          ]
+        },
+        {
+          code: "0349",
+          name: "Bataan",
+          municipalities: [
+            {
+              code: "034901",
+              name: "Abucay",
+              barangays: [
+                "Bangkal", "Calaylayan", "Capitangan", "Gabon", "Laon", "Mabatang", "Omboy",
+                "Salian", "Wawa"
+              ]
+            },
+            {
+              code: "034902",
+              name: "Bagac",
+              barangays: [
+                "Bagumbayan", "Binuangan", "Ibaba", "Pag-asa", "Parang", "Quinawan", "Saysain",
+                "Bagac", "Binukawan", "Paysawan"
+              ]
+            },
+            {
+              code: "034903",
+              name: "Balanga City",
+              barangays: [
+                "Bagong Silang", "Bagumbayan", "Cabog-Cabog", "Central", "Cupang North",
+                "Cupang Proper", "Cupang West", "Dangcol", "Doña Francisca", "Ibayo",
+                "Lote", "Malabia", "Munting Batangas", "Poblacion", "Port Area", "Pto. Rivas Ibaba",
+                "Pto. Rivas Itaas", "San Jose", "Sibacan", "Talisay", "Tanato", "Tenejero",
+                "Tortugas", "Tuyo"
+              ]
+            },
+            {
+              code: "034911",
+              name: "Mariveles",
+              barangays: [
+                "Alas-asin", "Alasasin", "Alon-Alon", "Balon-Anito", "Barangay 1", "Barangay 2",
+                "Barangay 3", "Barangay 4", "Barangay 5", "Batangas II", "Biaan", "Cabcaben",
+                "Camaya", "Lucanin", "Malaya", "Mt. View", "Poblacion", "San Carlos", "San Isidro",
+                "Sisiman", "Townsite"
+              ]
+            }
+          ]
+        },
+        {
+          code: "0355",
+          name: "Bulacan",
+          municipalities: [
+            {
+              code: "035501",
+              name: "Angat",
+              barangays: [
+                "Banaban", "Binagbag", "Donacion", "Encanto", "Laog", "Niugan", "Poblacion",
+                "San Pedro", "Sulit", "Wawa"
+              ]
+            },
+            {
+              code: "035518",
+              name: "Malolos City",
+              barangays: [
+                "Anilao", "Atlag", "Babatnin", "Bagna", "Bagong Nayon", "Bangkal", "Barihan",
+                "Bulihan", "Caingin", "Calero", "Caliligawan", "Canalate", "Caniogan",
+                "Catmon", "Cofradia", "Dakila", "Guinhawa", "Ligas", "Liyang", "Longos",
+                "Look 1st", "Look 2nd", "Lugam", "Mambog", "Masile", "Matimbo", "Mojon",
+                "Namayan", "Niugan", "Pamarawan", "Panasahan", "Pinaod", "San Agustin",
+                "San Gabriel", "San Juan", "San Vicente", "Santiago", "Santol", "Su-ngay",
+                "Sumapang Bata", "Sumapang Matanda", "Taal", "Tikay"
+              ]
+            },
+            {
+              code: "035515",
+              name: "Meycauayan City",
+              barangays: [
+                "Bagbaguin", "Bahay Pare", "Bancal", "Banga", "Bayugo", "Calvario", "Camalig",
+                "Hulo", "Iba", "Langka", "Lias", "Libtong", "Liputan", "Malhacan", "Pajo",
+                "Pantoc", "Poblacion", "Saluysoy", "St. Francis", "Tugatog", "Ubihan", "Zamora"
+              ]
+            },
+            {
+              code: "035519",
+              name: "San Jose del Monte City",
+              barangays: [
+                "Assumption", "Bagong Buhay I", "Bagong Buhay II", "Bagong Buhay III", "Ciudad Real",
+                "Dulong Bayan", "Fatima I", "Fatima II", "Fatima III", "Fatima IV", "Fatima V",
+                "Francisco Homes-Guijo", "Francisco Homes-Mulawin", "Francisco Homes-Narra",
+                "Francisco Homes-Yakal", "Gaya-gaya", "Graceville", "Kaypian", "Kaybanban",
+                "Lawang Pare", "Maharlika", "Minuyan Proper", "Minuyan I", "Minuyan II",
+                "Minuyan III", "Minuyan IV", "Minuyan V", "Paradise III", "Poblacion",
+                "Poblacion I", "San Isidro", "San Manuel", "San Martin de Porres", "San Pedro",
+                "San Rafael I", "San Rafael II", "San Rafael III", "San Rafael IV", "San Rafael V",
+                "Santa Cruz", "Santo Cristo", "Santo Niño I", "Santo Niño II", "Sapang Palay",
+                "St. Martin de Porres", "Tungkong Mangga"
+              ]
+            }
+          ]
+        },
+        {
+          code: "0356",
+          name: "Nueva Ecija",
+          municipalities: [
+            {
+              code: "035601",
+              name: "Aliaga",
+              barangays: [
+                "Bibiclat", "Bucot", "Pinamalisan", "Poblacion East", "Poblacion West", "San Carlos",
+                "San Emilio", "San Felipe", "San Gregorio Norte", "San Gregorio Sur", "San Juan",
+                "Santo Tomas"
+              ]
+            },
+            {
+              code: "035604",
+              name: "Cabanatuan City",
+              barangays: [
+                "Aduas Norte", "Aduas Sur", "Bagong Sikat", "Bakero", "Barrera", "Bitas",
+                "Camp Tinio", "Caudillo", "Centro East", "Centro West", "Daang Sarile",
+                "Dicarma", "Dolores", "H. Concepcion", "Lagare", "Mahipon", "Magsaysay Norte",
+                "Magsaysay Sur", "Maizemnet", "Malapit", "Malayantoc", "Mambog Norte",
+                "Mambog Sur", "Palusapis", "Poblacion", "Pury", "Rosales", "Sabani",
+                "San Antonio", "San Josef Sur", "San Roque", "Sangitan East", "Sangitan West",
+                "Santa Arcadia", "Santa Rita", "Sarmiento", "Sumacab Este", "Sumacab Norte",
+                "Sumacab Sur", "Talipapa", "Terminal", "Valle Cruz", "Ward I", "Ward II",
+                "Ward III", "Zulueta"
+              ]
+            },
+            {
+              code: "035621",
+              name: "Palayan City",
+              barangays: [
+                "Atate", "Cabuaan", "Doña Josefa", "Gonzales East", "Gonzales West", "Imelda Valley",
+                "Kaliwanagan", "Kibungan", "Langca", "Malate", "Maligaya", "Marcos",
+                "Minuyan Norte", "Minuyan Sur", "Naugarayan", "Palayan City Proper",
+                "Singalat", "Villa Floresta", "Villa Marina"
+              ]
+            },
+            {
+              code: "035608",
+              name: "Gapan City",
+              barangays: [
+                "Bayanihan", "Bungo", "Calabalabaan", "Kapaang", "Liwanag", "Mangino",
+                "Pambuan", "Pangkaliwaan", "San Lorenzo", "San Nicolas", "San Vicente",
+                "Santa Cruz", "Santo Cristo Norte", "Santo Cristo Sur", "Santo Niño Norte",
+                "Santo Niño Sur", "Tabang", "Tabog"
+              ]
+            },
+            {
+              code: "035625",
+              name: "San Antonio",
+              barangays: [
+                "Buliran", "Cama Juan", "Lawang Kupang", "Luyos", "Papaya", "Poblacion East",
+                "Poblacion West", "San Bartolome", "San Mariano", "San Nicolas", "San Roque",
+                "Santa Barbara", "Santo Cristo", "Taguig", "Tarukan"
+              ]
+            }
+          ]
+        },
+        {
+          code: "0357",
+          name: "Tarlac",
+          municipalities: [
+            {
+              code: "035701",
+              name: "Anao",
+              barangays: [
+                "Poblacion East", "Poblacion West", "San Antonio", "San Joaquin", "San Nicolas",
+                "San Vicente", "Santa Lucia", "Santo Domingo"
+              ]
+            },
+            {
+              code: "035717",
+              name: "Tarlac City",
+              barangays: [
+                "Aguso", "Alvindia Segundo", "Amucao", "Armenia", "Asturias", "Atioc", "Balete",
+                "Balite", "Balingcanaway", "Banaba", "Baras", "Batang-batang", "Binauganan",
+                "Bora", "Bularit", "Buhay na Tubig", "Calingcuan", "Cut-cut I", "Cut-cut II",
+                "Dalayap", "Dela Paz", "Dolores", "Laoang", "Ligtasan", "Lourdes", "Maliwalo",
+                "Mapalacsiao", "Matatalaib", "Paraiso", "Poblacion", "Salapungan", "San Carlos",
+                "San Francisco", "San Isidro", "San Jose", "San Jose de Urquico", "San Juan de Mata",
+                "San Luis", "San Manuel", "San Miguel", "San Nicolas", "San Pascual",
+                "San Rafael", "San Roque", "San Sebastian", "San Vicente", "Santa Cruz",
+                "Santa Maria", "Santo Cristo", "Santo Domingo", "Santo Niño", "Sapang Maragul",
+                "Sepung Calzada", "Sinait", "Suizo", "Tariji", "Tibag", "Ungot", "Villa Bacolor"
+              ]
+            },
+            {
+              code: "035704",
+              name: "Bamban",
+              barangays: [
+                "Anupul", "Bangcud", "Culubasa", "Dapdap", "Lourdes", "Magsaysay", "Poblacion",
+                "San Roque", "Santo Niño", "Sto. Rosario", "Talaga"
+              ]
+            },
+            {
+              code: "035705",
+              name: "Capas",
+              barangays: [
+                "Aranguren", "Armenia", "Bueno", "Cristo Rey", "Cutcut", "Dolores", "Lawy",
+                "Manlapig", "Maruglu", "O'Donnell", "Patling", "Pio Quinto", "Poblacion",
+                "Santa Juliana", "Santa Lucia", "Santa Rita", "Santo Domingo I", "Santo Domingo II",
+                "Santo Rosario", "Talaga"
+              ]
+            }
+          ]
+        },
+        {
+          code: "0369",
+          name: "Zambales",
+          municipalities: [
+            {
+              code: "036901",
+              name: "Botolan",
+              barangays: [
+                "Bangan", "Batonlapoc", "Burgos", "Carael", "Dalisay", "Danacbunga", "Loob-Bunga",
+                "Mambog", "Moraza", "Oyang", "Parel", "Poblacion", "Porac", "San Isidro",
+                "Villar"
+              ]
+            },
+            {
+              code: "036905",
+              name: "Olongapo City",
+              barangays: [
+                "Asinan", "Banicain", "Barretto", "East Bajac-bajac", "East Tapinac", "Gordon Heights",
+                "Kalaklan", "Mabayuan", "New Cabalan", "New Ilalim", "New Kababae", "New Kalsada",
+                "Old Cabalan", "Pag-asa", "Santa Rita", "West Bajac-bajac", "West Tapinac"
+              ]
+            },
+            {
+              code: "036915",
+              name: "Subic",
+              barangays: [
+                "Aningway", "Baraca-camachile", "Batiawan", "Calapandayan", "Cawag",
+                "Gunner's Loop", "Matain", "Naugsol", "Pamatawan", "San Isidro", "Wawandue"
+              ]
+            }
+          ]
+        },
+        {
+          code: "0371",
+          name: "Aurora",
+          municipalities: [
+            {
+              code: "037101",
+              name: "Baler",
+              barangays: [
+                "Barangay I (Poblacion)", "Barangay II (Poblacion)", "Barangay III (Poblacion)",
+                "Barangay IV (Poblacion)", "Buhangin", "Calabuanan", "Obligacion", "Pingit",
+                "Reserva", "Sabang", "Suklayin", "Zabali"
+              ]
+            },
+            {
+              code: "037103",
+              name: "Casiguran",
+              barangays: [
+                "Barangay 1 (Poblacion)", "Barangay 2 (Poblacion)", "Barangay 3 (Poblacion)",
+                "Barangay 4 (Poblacion)", "Bianoan", "Cozo", "Culat", "Dibacong", "Ditinagyan",
+                "Esperanza", "Lual", "Marikit", "Tabas", "Tinib"
+              ]
             }
           ]
         }
