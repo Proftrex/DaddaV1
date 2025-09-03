@@ -193,15 +193,11 @@ export default function History() {
 
             const otherRating = isUserSession ? consultation.professionalRating : consultation.userRating;
             const displayName = isProfessional ? "Client" : `${otherParty.firstName} ${otherParty.lastName}`;
-            // Fix the amount display - totalCost is a string from database
-            let amount = 0;
-            if (consultation.totalCost) {
-              const costStr = String(consultation.totalCost);
-              if (costStr !== "0.00" && costStr !== "null") {
-                amount = parseFloat(costStr);
-              }
-            }
-            console.log('Amount calculation:', { totalCost: consultation.totalCost, amount });
+            // Calculate amount - ensure it's properly parsed
+            const rawAmount = consultation.totalCost;
+            const amount = rawAmount && rawAmount !== "0.00" && rawAmount !== null 
+              ? Number(rawAmount) 
+              : 0;
             
             const amountText = isUserSession 
               ? `Amount Spent: ₱${amount.toFixed(2)}`
