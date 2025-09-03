@@ -399,13 +399,19 @@ export default function ProfessionalSetup() {
                             id={`current-job-${index}`}
                             checked={work.isCurrentJob}
                             onChange={(e) => {
-                              console.log('Checkbox clicked:', e.target.checked);
-                              console.log('Before update:', work.isCurrentJob);
-                              updateWorkHistory(index, 'isCurrentJob', e.target.checked);
-                              if (e.target.checked) {
-                                updateWorkHistory(index, 'endDate', '');
-                              }
-                              console.log('After update should be:', e.target.checked);
+                              const isChecked = e.target.checked;
+                              console.log('Checkbox clicked:', isChecked);
+                              // Update both fields in one go to avoid stale state
+                              const updatedWork = {
+                                ...work,
+                                isCurrentJob: isChecked,
+                                endDate: isChecked ? '' : work.endDate
+                              };
+                              const newWorkHistories = workHistories.map((w, i) => 
+                                i === index ? updatedWork : w
+                              );
+                              setWorkHistories(newWorkHistories);
+                              console.log('Updated to:', updatedWork);
                             }}
                             className="w-4 h-4 rounded"
                             data-testid={`checkbox-current-job-${index}`}
