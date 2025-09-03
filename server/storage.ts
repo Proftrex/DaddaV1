@@ -104,6 +104,38 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
+  // Helper function to calculate actual ratings and consultation counts
+  private async calculateProfessionalStats(professionalId: string): Promise<{ totalConsultations: number; averageRating: string }> {
+    const statsResult = await db
+      .select({
+        totalConsultations: sql<number>`COUNT(*)::int`,
+        averageRating: sql<number>`COALESCE(AVG(user_rating::numeric), 0)::numeric`,
+      })
+      .from(consultations)
+      .where(
+        and(
+          eq(consultations.professionalId, professionalId),
+          eq(consultations.status, "completed"),
+          isNotNull(consultations.userRating)
+        )
+      );
+
+    const stats = statsResult[0] || { totalConsultations: 0, averageRating: 0 };
+    return {
+      totalConsultations: stats.totalConsultations,
+      averageRating: Number(stats.averageRating).toFixed(1),
+    };
+  }
+
+  // Helper function to enrich a single professional with real stats
+  private async enrichProfessionalWithStats(professional: Professional & { user: User }): Promise<Professional & { user: User }> {
+    const stats = await this.calculateProfessionalStats(professional.id);
+    return {
+      ...professional,
+      totalConsultations: stats.totalConsultations,
+      averageRating: stats.averageRating,
+    };
+  }
   // User operations (mandatory for Replit Auth)
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
@@ -178,10 +210,12 @@ export class DatabaseStorage implements IStorage {
     }
     
     const result = results[0];
-    return {
+    const professional = {
       ...result.professionals,
       user: result.users,
     };
+    
+    return await this.enrichProfessionalWithStats(professional);
   }
 
   async getAvailableProfessionals(): Promise<(Professional & { user: User })[]> {
@@ -192,32 +226,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(professionals.availabilityStatus, "available"))
       .orderBy(desc(professionals.averageRating));
     
-    // Calculate actual ratings and consultation counts from consultation data
+    // Calculate actual ratings and consultation counts for all professionals
     const professionalsWithStats = await Promise.all(
       results.map(async (result) => {
-        // Get consultation stats for this professional
-        const statsResult = await db
-          .select({
-            totalConsultations: sql<number>`COUNT(*)::int`,
-            averageRating: sql<number>`COALESCE(AVG(user_rating::numeric), 0)::numeric`,
-          })
-          .from(consultations)
-          .where(
-            and(
-              eq(consultations.professionalId, result.professionals.id),
-              eq(consultations.status, "completed"),
-              isNotNull(consultations.userRating)
-            )
-          );
-
-        const stats = statsResult[0] || { totalConsultations: 0, averageRating: 0 };
-        
-        return {
+        return await this.enrichProfessionalWithStats({
           ...result.professionals,
-          totalConsultations: stats.totalConsultations,
-          averageRating: Number(stats.averageRating).toFixed(1),
           user: result.users,
-        };
+        });
       })
     );
     
@@ -472,13 +487,22 @@ export class DatabaseStorage implements IStorage {
       ))
       .orderBy(desc(consultations.endTime));
     
-    return results.map(result => ({
-      ...result.consultations,
-      professional: {
-        ...result.professionals,
-        user: result.users,
-      },
-    }));
+    // Enrich professionals with actual stats
+    const consultationsWithStats = await Promise.all(
+      results.map(async (result) => {
+        const enrichedProfessional = await this.enrichProfessionalWithStats({
+          ...result.professionals,
+          user: result.users,
+        });
+        
+        return {
+          ...result.consultations,
+          professional: enrichedProfessional,
+        };
+      })
+    );
+    
+    return consultationsWithStats;
   }
 
   async endConsultation(id: string, durationMinutes: number, totalCost: number): Promise<void> {
@@ -857,10 +881,17 @@ export class DatabaseStorage implements IStorage {
       .where(eq(userFavorites.userId, userId))
       .orderBy(desc(userFavorites.createdAt));
     
-    return result.map(row => ({
-      ...row.professionals,
-      user: row.favoriteUsers
-    }));
+    // Calculate actual ratings and consultation counts for all favorite professionals
+    const favoritesWithStats = await Promise.all(
+      result.map(async (row) => {
+        return await this.enrichProfessionalWithStats({
+          ...row.professionals,
+          user: row.favoriteUsers
+        });
+      })
+    );
+    
+    return favoritesWithStats;
   }
 
   async isFavorite(userId: string, professionalId: string): Promise<boolean> {
