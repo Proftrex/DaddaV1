@@ -820,48 +820,18 @@ export class DatabaseStorage implements IStorage {
   async getUserFavorites(userId: string): Promise<(Professional & { user: User })[]> {
     const favoriteUsers = alias(users, 'favoriteUsers');
     
-    return await db
-      .select({
-        id: professionals.id,
-        userId: professionals.userId,
-        profession: professionals.profession,
-        expertise: professionals.expertise,
-        yearsOfExperience: professionals.yearsOfExperience,
-        bio: professionals.bio,
-        chatRate: professionals.chatRate,
-        voiceRate: professionals.voiceRate,
-        videoRate: professionals.videoRate,
-        communicationMethods: professionals.communicationMethods,
-        availabilityStatus: professionals.availabilityStatus,
-        totalConsultations: professionals.totalConsultations,
-        averageRating: professionals.averageRating,
-        createdAt: professionals.createdAt,
-        updatedAt: professionals.updatedAt,
-        user: {
-          id: favoriteUsers.id,
-          email: favoriteUsers.email,
-          firstName: favoriteUsers.firstName,
-          lastName: favoriteUsers.lastName,
-          profileImageUrl: favoriteUsers.profileImageUrl,
-          userType: favoriteUsers.userType,
-          mobileNumber: favoriteUsers.mobileNumber,
-          dateOfBirth: favoriteUsers.dateOfBirth,
-          mothersMaidenName: favoriteUsers.mothersMaidenName,
-          region: favoriteUsers.region,
-          province: favoriteUsers.province,
-          municipality: favoriteUsers.municipality,
-          barangay: favoriteUsers.barangay,
-          houseNumberStreet: favoriteUsers.houseNumberStreet,
-          location: favoriteUsers.location,
-          createdAt: favoriteUsers.createdAt,
-          updatedAt: favoriteUsers.updatedAt,
-        }
-      })
+    const result = await db
+      .select()
       .from(userFavorites)
       .innerJoin(professionals, eq(userFavorites.professionalId, professionals.id))
       .innerJoin(favoriteUsers, eq(professionals.userId, favoriteUsers.id))
       .where(eq(userFavorites.userId, userId))
       .orderBy(desc(userFavorites.createdAt));
+    
+    return result.map(row => ({
+      ...row.professionals,
+      user: row.favoriteUsers
+    }));
   }
 
   async isFavorite(userId: string, professionalId: string): Promise<boolean> {

@@ -159,10 +159,15 @@ export default function History() {
     }
   };
 
-  const handleFavoriteClick = (e: React.MouseEvent, consultationId: string) => {
+  const handleFavoriteClick = (e: React.MouseEvent, consultation: Consultation) => {
     e.stopPropagation();
-    // TODO: Implement favorites functionality
-    console.log('Add to favorites:', consultationId);
+    // Add professional to favorites - only works for users viewing professionals
+    const isUserSession = consultation.userId === user?.id;
+    if (isUserSession) {
+      console.log('Add to favorites:', consultation.professional.id);
+      // Navigate to professional profile where they can add to favorites
+      setLocation(`/professional/${consultation.professional.id}`);
+    }
   };
 
   const handleReportClick = (e: React.MouseEvent, consultationId: string) => {
@@ -247,7 +252,7 @@ export default function History() {
                         variant="ghost"
                         size="sm"
                         className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600"
-                        onClick={(e) => handleFavoriteClick(e, consultation.id)}
+                        onClick={(e) => handleFavoriteClick(e, consultation)}
                         data-testid={`button-favorite-${consultation.id}`}
                       >
                         <Heart className="w-4 h-4" />

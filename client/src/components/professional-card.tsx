@@ -39,10 +39,7 @@ export default function ProfessionalCard({ professional, onClick }: Professional
   
   // Add to favorites mutation
   const addToFavoritesMutation = useMutation({
-    mutationFn: () => apiRequest(`/api/favorites`, {
-      method: "POST",
-      body: { professionalId: professional.id },
-    }),
+    mutationFn: () => apiRequest('/api/favorites', 'POST', { professionalId: professional.id }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/favorites/${professional.id}/check`] });
       queryClient.invalidateQueries({ queryKey: ['/api/favorites'] });
@@ -70,9 +67,7 @@ export default function ProfessionalCard({ professional, onClick }: Professional
   
   // Remove from favorites mutation
   const removeFromFavoritesMutation = useMutation({
-    mutationFn: () => apiRequest(`/api/favorites/${professional.id}`, {
-      method: "DELETE",
-    }),
+    mutationFn: () => apiRequest(`/api/favorites/${professional.id}`, 'DELETE'),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/favorites/${professional.id}/check`] });
       queryClient.invalidateQueries({ queryKey: ['/api/favorites'] });
