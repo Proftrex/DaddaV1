@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,8 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { RatingModal } from "@/components/RatingModal";
 import BottomNav from "@/components/bottom-nav";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface Consultation {
   id: string;
@@ -41,6 +43,7 @@ export default function History() {
   const [, setLocation] = useLocation();
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [selectedConsultation, setSelectedConsultation] = useState<Consultation | null>(null);
+  const { toast } = useToast();
 
   const { data: consultations = [], isLoading } = useQuery({
     queryKey: ["/api/consultations/history"],
@@ -48,6 +51,33 @@ export default function History() {
   });
 
   const isProfessional = user?.userType === 'professional';
+
+  // Add to favorites mutation
+  const addToFavoritesMutation = useMutation({
+    mutationFn: (professionalId: string) => apiRequest('/api/favorites', 'POST', { professionalId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/favorites'] });
+      toast({
+        title: "Added to favorites",
+        description: "Professional added to your favorites list.",
+      });
+    },
+    onError: (error: any) => {
+      if (error.message?.includes("Already in favorites")) {
+        toast({
+          title: "Already favorited",
+          description: "This professional is already in your favorites.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to add to favorites. Please try again.",
+          variant: "destructive",
+        });
+      }
+    },
+  });
 
   const handleRateClick = (consultation: Consultation) => {
     setSelectedConsultation(consultation);
@@ -165,8 +195,7 @@ export default function History() {
     const isUserSession = consultation.userId === user?.id;
     if (isUserSession) {
       console.log('Add to favorites:', consultation.professional.id);
-      // Navigate to professional profile where they can add to favorites
-      setLocation(`/professional/${consultation.professional.id}`);
+      addToFavoritesMutation.mutate(consultation.professional.id);
     }
   };
 
