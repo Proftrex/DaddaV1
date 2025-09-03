@@ -121,17 +121,6 @@ export function RatingModal({
             <p className="text-gray-600 dark:text-gray-300 mb-2">
               How was your experience with <strong>{targetName}</strong>?
             </p>
-            <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 mt-3">
-              <p className="text-sm text-blue-800 dark:text-blue-200 font-medium">
-                💰 Payment Processing
-              </p>
-              <p className="text-xs text-blue-600 dark:text-blue-300 mt-1">
-                {isUserRating 
-                  ? "Your rating is required to complete payment to the professional"
-                  : "Your rating is required to finalize payment processing"
-                }
-              </p>
-            </div>
           </div>
 
           {/* Star Rating */}

@@ -37,26 +37,24 @@ export function PaymentConfirmationModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-green-600 dark:text-green-400">
             <CheckCircle className="w-5 h-5" />
-            Payment {isUserView ? "Processed" : "Received"}
+            Payment Complete
           </DialogTitle>
         </DialogHeader>
         
         <div className="space-y-4">
-          {/* Payment Status */}
+          {/* Thank you message */}
           <Card className="bg-green-50 dark:bg-green-950/20 border-green-200 dark:border-green-800">
             <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center">
-                  <Wallet className="w-5 h-5 text-green-600 dark:text-green-400" />
+              <div className="text-center">
+                <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Wallet className="w-6 h-6 text-green-600 dark:text-green-400" />
                 </div>
-                <div>
-                  <p className="font-medium text-green-800 dark:text-green-200">
-                    {isUserView ? "Payment Sent" : "Payment Received"}
-                  </p>
-                  <p className="text-sm text-green-600 dark:text-green-300">
-                    {paymentMessage}
-                  </p>
-                </div>
+                <p className="font-medium text-green-800 dark:text-green-200 mb-2">
+                  Thanks for your rating!
+                </p>
+                <p className="text-sm text-green-600 dark:text-green-300">
+                  The payment amounting to <strong>₱{totalCost.toFixed(2)}</strong> will now be {isUserView ? "transferred to the professional" : "added to your wallet"}.
+                </p>
               </div>
             </CardContent>
           </Card>
