@@ -40,6 +40,17 @@ export default function ProfessionalDashboard() {
   }>>({
     queryKey: ["/api/consultations/active"],
   });
+
+  const { data: pendingConsultations = [] } = useQuery<Array<{
+    id: string;
+    user?: { firstName?: string };
+    communicationMethod: string;
+    status: string;
+    createdAt: string;
+  }>>({
+    queryKey: ["/api/consultations/pending"],
+    refetchInterval: 2000, // Check for new requests frequently
+  });
   
   const { data: transactions = [] } = useQuery<Array<{
     id: string;
@@ -115,7 +126,7 @@ export default function ProfessionalDashboard() {
       color: "text-accent",
     },
     {
-      value: activeConsultations.filter(c => c.status === 'pending').length.toString(),
+      value: pendingConsultations.length.toString(),
       label: "Pending Requests",
       color: "text-primary",
     },
@@ -276,22 +287,32 @@ export default function ProfessionalDashboard() {
           )}
         </div>
         
-        {/* Recent Requests - Mock data for now */}
+        {/* Pending Consultation Requests */}
         <div className="px-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold">Recent Requests</h3>
-            <Button variant="link" className="text-primary text-sm font-medium">
-              See all
-            </Button>
+            <h3 className="font-semibold">Pending Requests</h3>
+            {pendingConsultations.length > 0 && (
+              <span className="bg-primary text-primary-foreground px-2 py-1 rounded-full text-xs">
+                {pendingConsultations.length}
+              </span>
+            )}
           </div>
           
-          <Card>
-            <CardContent className="p-4 text-center">
-              <p className="text-muted-foreground" data-testid="text-no-recent-requests">
-                No recent requests
-              </p>
-            </CardContent>
-          </Card>
+          {pendingConsultations.length > 0 ? (
+            <div className="space-y-3">
+              {pendingConsultations.map((consultation: any) => (
+                <PendingRequestCard key={consultation.id} consultation={consultation} />
+              ))}
+            </div>
+          ) : (
+            <Card>
+              <CardContent className="p-4 text-center">
+                <p className="text-muted-foreground" data-testid="text-no-pending-requests">
+                  No pending requests
+                </p>
+              </CardContent>
+            </Card>
+          )}
         </div>
         
         <BottomNav activeTab="dashboard" userType="professional" />
@@ -299,5 +320,114 @@ export default function ProfessionalDashboard() {
         <div className="h-20"></div> {/* Spacer for fixed bottom nav */}
       </div>
     </div>
+  );
+}
+
+// Pending Request Card Component
+function PendingRequestCard({ consultation }: { consultation: any }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
+
+  const acceptMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/consultations/${consultation.id}/accept`);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Request Accepted",
+        description: "Starting consultation session...",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/consultations/pending"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/consultations/active"] });
+      setLocation(`/chat/${consultation.id}`);
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to Accept",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const declineMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/consultations/${consultation.id}/cancel`);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Request Declined",
+        description: "The user will be notified.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/consultations/pending"] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to Decline",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const timeAgo = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+    
+    if (diffInSeconds < 60) return 'Just now';
+    const diffInMinutes = Math.floor(diffInSeconds / 60);
+    if (diffInMinutes < 60) return `${diffInMinutes} min ago`;
+    const diffInHours = Math.floor(diffInMinutes / 60);
+    return `${diffInHours} hr ago`;
+  };
+
+  return (
+    <Card className="bg-yellow-50 border-yellow-200">
+      <CardContent className="p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-semibold text-sm">
+              {consultation.user?.firstName?.[0] || "U"}
+            </div>
+            <div>
+              <p className="font-medium" data-testid={`pending-user-${consultation.id}`}>
+                {consultation.user?.firstName || "User"} {consultation.user?.lastName || ""}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {consultation.communicationMethod} consultation • {timeAgo(consultation.createdAt)}
+              </p>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className="font-semibold text-yellow-600">Pending</p>
+            <p className="text-sm text-muted-foreground">
+              ₱{consultation.rate}/{consultation.communicationMethod === 'chat' ? 'hr' : 'min'}
+            </p>
+          </div>
+        </div>
+        
+        <div className="flex space-x-2">
+          <Button 
+            onClick={() => acceptMutation.mutate()}
+            disabled={acceptMutation.isPending}
+            className="flex-1 bg-green-600 hover:bg-green-700 text-white"
+            data-testid={`button-accept-${consultation.id}`}
+          >
+            {acceptMutation.isPending ? "Accepting..." : "Accept"}
+          </Button>
+          <Button 
+            onClick={() => declineMutation.mutate()}
+            disabled={declineMutation.isPending}
+            variant="outline"
+            className="flex-1"
+            data-testid={`button-decline-${consultation.id}`}
+          >
+            {declineMutation.isPending ? "Declining..." : "Decline"}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
