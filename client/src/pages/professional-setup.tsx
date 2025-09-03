@@ -387,15 +387,18 @@ export default function ProfessionalSetup() {
                       
                       <div className="space-y-2">
                         <div className="flex items-center space-x-2">
-                          <Checkbox
+                          <input
+                            type="checkbox"
                             id={`current-job-${index}`}
                             checked={work.isCurrentJob}
-                            onCheckedChange={(checked) => {
-                              updateWorkHistory(index, 'isCurrentJob', checked);
-                              if (checked) {
+                            onChange={(e) => {
+                              console.log('Checkbox clicked:', e.target.checked);
+                              updateWorkHistory(index, 'isCurrentJob', e.target.checked);
+                              if (e.target.checked) {
                                 updateWorkHistory(index, 'endDate', '');
                               }
                             }}
+                            className="w-4 h-4 rounded"
                             data-testid={`checkbox-current-job-${index}`}
                           />
                           <Label htmlFor={`current-job-${index}`} className="cursor-pointer">
