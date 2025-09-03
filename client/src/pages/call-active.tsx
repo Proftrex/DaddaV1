@@ -197,15 +197,14 @@ export default function CallActive() {
         localAudioRef.current.muted = true;
       }
       
-      // Just capture microphone for transmission, no local feedback
-      console.log('Microphone captured for voice transmission - no local feedback');
-      
-      setAudioConnected(true);
-      setConnectionState('connected');
-      console.log('Voice call ready - microphone active, no local feedback');
+      // Set up WebRTC peer connection and signaling for real voice communication
+      setupWebSocketConnection();
+      setupPeerConnection(stream);
       
       // Set up audio output devices
       await setupAudioOutputDevices();
+      
+      console.log('Voice call ready - microphone active, waiting for other party...');
       
     } catch (error) {
       console.error('Failed to setup local audio test:', error);
@@ -362,37 +361,18 @@ export default function CallActive() {
     
     // Handle remote stream
     pc.ontrack = (event) => {
-      console.log('Received remote audio stream!');
+      console.log('Received remote audio stream from other party!');
       if (remoteAudioRef.current) {
         remoteAudioRef.current.srcObject = event.streams[0];
+        remoteAudioRef.current.muted = false; // Make sure we can hear them
         remoteAudioRef.current.play().catch(e => console.log('Remote audio play failed:', e));
+        console.log('You can now hear the other person!');
       }
       setAudioConnected(true);
       setConnectionState('connected');
     };
     
-    // For testing: Create local feedback after 3 seconds if no remote connection
-    setTimeout(() => {
-      if (!audioConnected && remoteAudioRef.current && localStreamRef.current) {
-        console.log('Creating local audio feedback for testing...');
-        // Clone the local stream for feedback (with reduced volume)
-        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-        const source = audioContext.createMediaStreamSource(localStreamRef.current);
-        const gainNode = audioContext.createGain();
-        const destination = audioContext.createMediaStreamDestination();
-        
-        source.connect(gainNode);
-        gainNode.connect(destination);
-        gainNode.gain.value = 0.3; // Reduce volume to prevent feedback loop
-        
-        remoteAudioRef.current.srcObject = destination.stream;
-        remoteAudioRef.current.play().catch(e => console.log('Local feedback play failed:', e));
-        
-        setAudioConnected(true);
-        setConnectionState('connected');
-        console.log('Local audio feedback active - you should hear your own voice with delay');
-      }
-    }, 3000);
+    // No local feedback - only real remote audio from other party
     
     // Handle ICE candidates
     pc.onicecandidate = (event) => {
