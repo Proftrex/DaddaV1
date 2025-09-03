@@ -292,10 +292,31 @@ export class DatabaseStorage implements IStorage {
           eq(consultations.userId, userId), // User's consultations
           eq(professionals.userId, userId)  // Professional's consultations
         ),
+        eq(consultations.status, "active") // Only truly active consultations
+      ))
+      .orderBy(desc(consultations.startTime));
+    
+    return results.map(result => ({
+      ...result.consultations,
+      professional: {
+        ...result.professionals,
+        user: result.users,
+      },
+    }));
+  }
+
+  async getConsultationsForRating(userId: string): Promise<(Consultation & { professional: Professional & { user: User } })[]> {
+    const results = await db
+      .select()
+      .from(consultations)
+      .innerJoin(professionals, eq(consultations.professionalId, professionals.id))
+      .innerJoin(users, eq(professionals.userId, users.id))
+      .where(and(
         or(
-          eq(consultations.status, "active"),
-          eq(consultations.status, "completed") // Include completed for rating
-        )
+          eq(consultations.userId, userId), // User's consultations
+          eq(professionals.userId, userId)  // Professional's consultations
+        ),
+        eq(consultations.status, "completed") // Completed consultations needing rating
       ))
       .orderBy(desc(consultations.startTime));
     
