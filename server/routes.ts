@@ -419,6 +419,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cancel a consultation request
+  app.post('/api/consultations/:id/cancel', isAuthenticated, async (req: any, res) => {
+    try {
+      const consultationId = req.params.id;
+      await storage.cancelConsultation(consultationId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error cancelling consultation:", error);
+      res.status(500).json({ message: "Failed to cancel consultation" });
+    }
+  });
+
   app.get('/api/consultations/history', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;

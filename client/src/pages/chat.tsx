@@ -24,11 +24,22 @@ export default function Chat() {
     refetchInterval: 2000, // Poll for new messages every 2 seconds
   });
 
-  const { data: consultations = [] } = useQuery({
+  // Fetch both active and pending consultations
+  const { data: activeConsultations = [] } = useQuery({
     queryKey: ["/api/consultations/active"],
   });
+  
+  const { data: pendingConsultations = [] } = useQuery({
+    queryKey: ["/api/consultations/pending"], 
+    refetchInterval: 2000, // Check for status updates frequently
+  });
+
+  const consultations = [...activeConsultations, ...pendingConsultations];
 
   const consultation = consultations.find((c: any) => c.id === consultationId);
+
+  // Handle pending consultation - show waiting state
+  const isPending = consultation?.status === "pending";
 
   const sendMessageMutation = useMutation({
     mutationFn: async (messageText: string) => {
@@ -107,6 +118,11 @@ export default function Chat() {
         </div>
       </div>
     );
+  }
+
+  // Show pending consultation waiting screen
+  if (isPending) {
+    return <PendingConsultationScreen consultation={consultation} />;
   }
 
   const professional = consultation.professional;
@@ -246,6 +262,133 @@ export default function Chat() {
             >
               {endConsultationMutation.isPending ? "Ending..." : "End Session"}
             </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Pending Consultation Waiting Screen Component
+function PendingConsultationScreen({ consultation }: { consultation: any }) {
+  const [, setLocation] = useLocation();
+  const [timeLeft, setTimeLeft] = useState(5 * 60); // 5 minutes in seconds
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          // Timer expired
+          toast({
+            title: "Request Timeout",
+            description: "The professional didn't respond within 5 minutes. You can try another professional.",
+            variant: "destructive",
+          });
+          setLocation("/dashboard/user");
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [toast, setLocation]);
+
+  const cancelMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/consultations/${consultation.id}/cancel`);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Request Cancelled",
+        description: "Your consultation request has been cancelled.",
+      });
+      setLocation("/dashboard/user");
+    },
+  });
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const professional = consultation.professional || {
+    user: { firstName: "Professional", lastName: "" }
+  };
+
+  return (
+    <div className="mobile-container">
+      <div className="bg-background min-h-screen">
+        {/* Header */}
+        <div className="bg-card border-b border-border p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <Button
+                variant="ghost"
+                onClick={() => setLocation("/dashboard/user")}
+                className="text-muted-foreground"
+                data-testid="button-back"
+              >
+                ← Back
+              </Button>
+              <div className="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center text-white font-semibold text-sm">
+                {professional.user.firstName?.[0] || "P"}
+              </div>
+              <div>
+                <h3 className="font-semibold" data-testid="text-professional-name">
+                  {professional.user.firstName} {professional.user.lastName}
+                </h3>
+                <div className="flex items-center space-x-1">
+                  <span className="w-2 h-2 bg-yellow-500 rounded-full"></span>
+                  <span className="text-sm text-muted-foreground">Pending Response</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Waiting Content */}
+        <div className="flex-1 flex flex-col items-center justify-center p-6 space-y-6">
+          <div className="text-center space-y-4">
+            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
+              <span className="text-2xl">⏳</span>
+            </div>
+            
+            <h2 className="text-xl font-semibold">Waiting for Professional</h2>
+            <p className="text-muted-foreground max-w-md">
+              Your consultation request has been sent to the professional. They have been notified and will respond soon.
+            </p>
+            
+            <Card className="bg-accent/5 border-accent/20">
+              <CardContent className="p-4">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-primary mb-2">
+                    {formatTime(timeLeft)}
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    Time remaining for response
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                The professional has up to 5 minutes to respond to your request.
+              </p>
+              
+              <Button
+                variant="outline"
+                onClick={() => cancelMutation.mutate()}
+                disabled={cancelMutation.isPending}
+                data-testid="button-cancel-request"
+                className="w-full"
+              >
+                {cancelMutation.isPending ? "Cancelling..." : "Cancel Request & Find Another Professional"}
+              </Button>
+            </div>
           </div>
         </div>
       </div>

@@ -59,6 +59,7 @@ export interface IStorage {
   getActiveConsultations(userId: string): Promise<(Consultation & { professional: Professional & { user: User } })[]>;
   getPendingConsultations(professionalUserId: string): Promise<(Consultation & { user: User })[]>;
   acceptConsultation(consultationId: string): Promise<void>;
+  cancelConsultation(consultationId: string): Promise<void>;
   getConsultationHistory(userId: string): Promise<(Consultation & { professional: Professional & { user: User } })[]>;
   endConsultation(id: string, durationMinutes: number, totalCost: number): Promise<void>;
   rateConsultation(id: string, rating: number, review: string, isFromUser: boolean): Promise<void>;
@@ -323,6 +324,13 @@ export class DatabaseStorage implements IStorage {
     await db
       .update(consultations)
       .set({ status: "active", updatedAt: new Date() })
+      .where(eq(consultations.id, consultationId));
+  }
+
+  async cancelConsultation(consultationId: string): Promise<void> {
+    await db
+      .update(consultations)
+      .set({ status: "cancelled", updatedAt: new Date() })
       .where(eq(consultations.id, consultationId));
   }
 
