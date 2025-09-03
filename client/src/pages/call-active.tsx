@@ -600,7 +600,7 @@ export default function CallActive() {
             <CardContent className="p-6 text-center">
               <p className="text-muted-foreground mb-4">No active call found</p>
               <Button 
-                onClick={() => setLocation("/dashboard/user")} 
+                onClick={() => setLocation(user?.accountType === 'professional' ? "/dashboard/professional" : "/dashboard/user")} 
                 className="w-full"
               >
                 Go to Dashboard
@@ -624,7 +624,7 @@ export default function CallActive() {
               <div className="mb-4">
                 <div className="relative">
                   <div className="w-20 h-20 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center text-white font-semibold text-2xl mx-auto mb-4">
-                    {activeCall.professional.user.firstName[0]}{activeCall.professional.user.lastName[0]}
+                    {activeCall.professional?.user?.firstName?.[0] || 'P'}{activeCall.professional?.user?.lastName?.[0] || 'R'}
                   </div>
                   <div className="absolute -bottom-1 -right-1 bg-green-500 w-6 h-6 rounded-full border-2 border-white">
                     <Phone className="w-3 h-3 text-white m-0.5" />
@@ -632,10 +632,10 @@ export default function CallActive() {
                 </div>
                 
                 <h2 className="text-xl font-semibold mb-1">
-                  {activeCall.professional.user.firstName} {activeCall.professional.user.lastName}
+                  {activeCall.professional?.user?.firstName || 'Professional'} {activeCall.professional?.user?.lastName || ''}
                 </h2>
                 <p className="text-sm text-muted-foreground mb-2">
-                  {activeCall.professional.profession}
+                  {activeCall.professional?.profession || 'Professional'}
                 </p>
                 <div className="inline-block bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
                   Connected
